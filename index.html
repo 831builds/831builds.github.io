@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="lib/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="site.css?v=4">
 </head>
 <body>
 <section class="hero" id="hero">
@@ -32,7 +32,7 @@
   <!-- one hidden link per button, so the pad also works from a keyboard or screen reader -->
   <nav class="keys" id="keys" aria-label="Project buttons"></nav>
 
-  <p class="hint" id="hint"><span class="mouse">Point at a button to see what it is</span><span class="touch">Tap a button. Drag to tilt.</span></p>
+  <p class="hint" id="hint"><span class="touch">Tap a button. Drag to tilt.</span></p>
 
   <div class="card" id="card" hidden>
     <div class="shell"></div>
@@ -46,13 +46,13 @@
 </section>
 
 <main id="all">
-  <h2>Everything so far</h2>
+  <h2>Recent Projects</h2>
   <div class="list" id="list"></div>
   <noscript><p>This page needs JavaScript. <a href="old/">The simple version</a> works without it.</p></noscript>
 </main>
 
 <script src="projects.js?v=4"></script>
 <script src="lib/three.min.js"></script>
-<script src="pad.js?v=2"></script>
+<script src="pad.js?v=3"></script>
 </body>
 </html>

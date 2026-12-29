@@ -45,7 +45,7 @@ h1 { font-size: clamp(40px, 7.1vw, 136px); font-weight: 900; font-stretch: 112%;
 .hint { position: absolute; right: 0; bottom: max(3.5vh, 14px); width: 58vw; text-align: center; color: var(--soft); font-size: 15px; pointer-events: none; transition: opacity .3s; }
 .open .hint { opacity: 0; }
 .hint .touch { display: none; }
-@media (hover: none) { .hint .touch { display: inline; } .hint .mouse { display: none; } }
+@media (hover: none) { .hint .touch { display: inline; } }
 
 .keys { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 

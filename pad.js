@@ -151,12 +151,90 @@ function start() {
   const frame = round(new T.Shape(), CW, CD, .34);
   frame.holes.push(round(new T.Path(), COLS + .02, rows + .02, .16));
   slab(frame, .13, .045, -.045, caseMat);
-  const floor = new T.Mesh(new T.PlaneGeometry(COLS + .1, rows + .1), new T.MeshStandardMaterial({ color: '#0c0e14', roughness: .8 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -.075; floor.receiveShadow = true; pad.add(floor);
+
+  /* what you see before the buttons land: a metal plate full of mechanical switches.
+     Every part of every switch is glued into just two shapes (solid parts and smoky plastic), so it costs almost nothing to draw. */
+  {
+    const bag = () => ({ p: [], n: [], c: [] }), all = bag(), allSmoky = bag(), one = bag(), oneSmoky = bag(), tint = new T.Color();
+    let solid = one, smoky = oneSmoky;
+    // adds a shape to one of the two; lower parts are shaded darker, and "top" narrows it toward the top.
+    // Faces that point straight down can never be seen, so they are left out.
+    const put = (bag, g, color, x, y, z, h = 1, top = 1, low = .55) => {
+      if (g.index) g = g.toNonIndexed();
+      const q = g.attributes.position;
+      for (let i = 0; i < q.count; i++) { const s = 1 + (top - 1) * T.MathUtils.clamp(q.getY(i) / h, 0, 1); q.setX(i, q.getX(i) * s); q.setZ(i, q.getZ(i) * s); }
+      g.computeVertexNormals(); tint.set(color);
+      const n = g.attributes.normal;
+      for (let i = 0; i < q.count; i++) {
+        if (n.getY(i - i % 3) < -.3) continue;
+        const k = 65535 * (low + (1 - low) * T.MathUtils.clamp(q.getY(i) / h, 0, 1));
+        bag.p.push(q.getX(i) + x, q.getY(i) + y, q.getZ(i) + z); bag.c.push(tint.r * k, tint.g * k, tint.b * k);
+        bag.n.push(n.getX(i) * 127, n.getY(i) * 127, n.getZ(i) * 127);
+      }
+      g.dispose();
+    };
+    // a block standing on y = 0 with softened edges, with an optional square hole through it
+    const block = (w, d, h, r, soft, hole) => {
+      const s = round(new T.Shape(), w, d, r);
+      if (hole) s.holes.push(round(new T.Path(), hole, hole, .02));
+      const g = new T.ExtrudeGeometry(s, { depth: h - 2 * soft, bevelEnabled: true, bevelThickness: soft, bevelSize: soft, bevelOffset: -soft, bevelSegments: 1, curveSegments: 3 });
+      g.translate(0, 0, soft); g.rotateX(-Math.PI / 2); return g;
+    };
+    const box = (w, h, d) => { const g = new T.BoxGeometry(w, h, d); g.translate(0, h / 2, 0); return g; };
+    const P0 = -.075, white = '#dedfdf';
+    const cross = (x, z, y, h, size, arm) => { put(solid, box(size, h, arm), white, x, y, z, h, 1, .7); put(solid, box(arm, h, size), white, x, y, z, h, 1, .7); };
+
+    // one switch, made once...
+    put(solid, block(.8, .8, .05, .05, .012), '#1c1f29', 0, P0, 0, .05);            // the lip that sits on the plate
+    put(solid, box(.5, .17, .46), '#0b0c11', 0, P0 + .05, 0, .17, .9);               // works inside, seen through the plastic
+    put(solid, box(.1, .12, .012), '#d99a4a', -.1, P0 + .06, .275, .12);     // copper contacts
+    put(solid, box(.1, .12, .012), '#d99a4a', .1, P0 + .06, .275, .12);
+    put(smoky, block(.74, .74, .1, .05, .014), '#2f3644', 0, P0 + .045, 0, .1, .97);
+    put(smoky, block(.66, .66, .15, .05, .02), '#434c5f', 0, P0 + .13, 0, .15, .86);
+    for (const s of [-1, 1]) put(solid, box(.05, .11, .16), '#343a48', s * .345, P0 + .05, 0, .11); // side clips
+    put(solid, box(.2, .012, .05), '#59647c', 0, P0 + .276, .23, .012);         // light window
+    put(solid, block(.36, .36, .03, .04, .008), '#0d0f15', 0, P0 + .268, 0, .03);   // collar around the stem
+    put(solid, block(.3, .3, .15, .045, .012, .24), white, 0, .19, 0, .15, 1, .45); // stem: a square sleeve with a cross in it
+    cross(0, 0, .19, .135, .245, .07);
+    // ...and stamped under every button
+    const stamp = (from, to, x, z) => { for (let i = 0; i < from.p.length; i += 3) { to.p.push(from.p[i] + x, from.p[i + 1], from.p[i + 2] + z); for (const k of 'nc') to[k].push(from[k][i], from[k][i + 1], from[k][i + 2]); } };
+    solid = all; smoky = allSmoky;
+    const plate = new T.PlaneGeometry(COLS + .1, rows + .1); plate.rotateX(-Math.PI / 2);
+    put(solid, plate, '#1a1d26', 0, P0, 0, 1, 1, 1);
+
+    slots.forEach(({ x, z, w }) => {
+      stamp(one, all, x, z); stamp(oneSmoky, allSmoky, x, z);
+      if (w < 2) return;
+      // a wide button gets a support at each end, joined by a steel wire, like a real space bar
+      const far = w / 2 - .35;
+      for (const s of [-1, 1]) {
+        put(solid, block(.25, .56, .2, .05, .015), '#20242e', x + s * far, P0, z, .2, .92);
+        put(solid, block(.17, .2, .16, .03, .01), '#0d0f15', x + s * far, .1, z - .05, .16);
+        cross(x + s * far, z - .05, .24, .06, .13, .045);
+        put(solid, box(.024, .024, .2), '#7f8695', x + s * far, P0 + .03, z + .32, .03);
+      }
+      put(solid, box(far * 2 + .024, .024, .024), '#7f8695', x, P0 + .03, z + .42, .03);
+    });
+    // small screws where four buttons meet
+    for (let c = 1; c < COLS; c++) for (let r = 1; r < rows - 1; r++) {
+      const sx = c - COLS / 2, sz = r - rows / 2, head = new T.Shape(); head.absarc(0, 0, .05, 0, Math.PI * 2);
+      const g = new T.ExtrudeGeometry(head, { depth: .02, bevelEnabled: false, curveSegments: 5 }); g.rotateX(-Math.PI / 2);
+      put(solid, g, '#3b404d', sx, P0, sz, .02); put(solid, box(.06, .004, .014), '#15171e', sx, P0 + .02, sz, .004);
+    }
+    const Small = Object.getPrototypeOf(T.Float32BufferAttribute); // same thing, but it also takes smaller numbers, which use less memory
+    const build = (bag, opts) => {
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(bag.p, 3));
+      g.setAttribute('normal', new Small(new Int8Array(bag.n), 3, true)); g.setAttribute('color', new Small(new Uint16Array(bag.c), 3, true));
+      const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, ...opts })); m.receiveShadow = true; pad.add(m); return m;
+    };
+    build(solid, { roughness: .5, metalness: .1 }).castShadow = true;
+    build(smoky, { roughness: .1, envMapIntensity: 2.6, transparent: true, opacity: .55, depthWrite: false });
+  }
 
   /* curly cable floating off into space */
   const cable = new T.Group(); pad.add(cable);
-  {
+  const addCable = () => { // phones never show it, so they never build it
     const back = -CD / 2, spine = new T.CatmullRomCurve3([[.9, -.22, back + .1], [.9, -.2, back - .55], [1.35, .1, back - 1.3], [2.7, .3, back - 1.75], [4.6, .1, back - 1.7], [7.5, .7, back - 2.6], [11, 1.2, back - 4]].map(a => new V3(...a)));
     class Coil extends T.Curve {
       getPoint(t, out = new V3()) {
@@ -169,18 +247,17 @@ function start() {
     wire.castShadow = true; cable.add(wire);
     const plug = new T.Mesh(new T.BoxGeometry(.34, .22, .34), new T.MeshPhysicalMaterial({ color: '#0d0f15', roughness: .5 }));
     plug.position.set(.9, -.22, back - .1); cable.add(plug);
-  }
+  };
 
   /* buttons */
+  const caps = {}; // buttons of the same width share one shape
   const maxAniso = renderer.capabilities.getMaxAnisotropy(), hits = [];
   const keys = P.map((p, i) => {
     const s = slots[i], g = new T.Group();
     g.position.set(s.x, 0, s.z); pad.add(g);
     const mat = new T.MeshPhysicalMaterial({ color: '#ffffff', vertexColors: true, roughness: .44, clearcoat: .3, clearcoatRoughness: .35, emissive: '#ffffff', emissiveIntensity: 0 });
-    const cap = new T.Mesh(capGeometry(s.w), mat);
+    const cap = new T.Mesh(caps[s.w] ??= capGeometry(s.w), mat);
     cap.castShadow = cap.receiveShadow = true; g.add(cap);
-    const stem = new T.Mesh(new T.BoxGeometry(.34, .3, .34), new T.MeshStandardMaterial({ color: '#07080b', roughness: .7 }));
-    stem.position.y = .02; g.add(stem);
     // roomy invisible box for the mouse or finger, so there are no dead gaps between buttons
     const hit = new T.Mesh(new T.BoxGeometry(s.w, .6, 1), new T.MeshBasicMaterial());
     hit.position.set(s.x, .3, s.z); hit.visible = false; hit.userData.i = i; pad.add(hit); hits.push(hit);
@@ -264,7 +341,7 @@ function start() {
     renderer.setPixelRatio(dpr); renderer.setSize(W, Hh, false);
     starMat.uniforms.px.value = dpr;
     if (tall.matches) { rest.rotation.set(1.13, 0, 0); pad.rotation.y = .1; } else { rest.rotation.set(1.0, 0, 0); pad.rotation.y = .27; }
-    cable.visible = !tall.matches;
+    cable.visible = !tall.matches; if (cable.visible && !cable.children.length) addCable();
     box = measure();
     cam.aspect = W / Hh;
     retarget(true);
@@ -371,7 +448,7 @@ function start() {
     if (active >= 0) { // is this move mostly toward the bubble?
       const r = place(), gap = m => Math.hypot(Math.max(r.x - m.x, 0, m.x - r.x - r.w), Math.max(r.y - m.y, 0, m.y - r.y - r.h));
       const step = Math.hypot(q.x - mouse.x, q.y - mouse.y);
-      if (step > .5) mouse.closing = gap(mouse) - gap(q) > step * .6 ? performance.now() : Math.min(mouse.closing, performance.now() - 80);
+      if (step > .5) mouse.closing = gap(mouse) - gap(q) > step * .6 ? performance.now() : Math.min(mouse.closing, performance.now() - 140);
     }
     mouse.x = q.x; mouse.y = q.y; mouse.on = true; mouse.moved = performance.now();
     mouse.overCard = card.contains(e.target); mouse.overPad = e.target === canvas;
@@ -419,7 +496,7 @@ function start() {
       if (i === active) { cand = -1; return; }
       if (active < 0) return open(i);
       if (cand !== i) { cand = i; candAt = now; }
-      if (now - mouse.closing > 100 && now - candAt > 20) { cand = -1; open(i); }
+      if (now - mouse.closing > 160 && now - candAt > 20) { cand = -1; open(i); }
     } else {
       cand = -1;
       if (active < 0 || mouse.overCard || $('#keys').contains(document.activeElement) || !mouse.moved) { awayAt = 0; return; }
