@@ -1,0 +1,23 @@
+/* The 831Builds bar at the top of every project site.
+   To put it on a new site, add these two lines:
+     in <head>:            <link rel="stylesheet" href="https://831builds.github.io/header.css">
+     right after <body>:   <a class="home831" href="https://831builds.github.io/">831Builds</a>
+   Changing this file changes the bar on all of them. */
+@font-face { font-family: Archivo831; src: url(https://831builds.github.io/lib/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+a.home831 {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: calc(46px + env(safe-area-inset-top, 0px)); margin: 0; padding: env(safe-area-inset-top, 0px) 16px 0;
+  background: #07080d; border: 0; border-bottom: 1px solid #ffffff1f; border-radius: 0; color: #f5f2ea; text-decoration: none; text-shadow: none; white-space: nowrap;
+  font: 900 20px/1 Archivo831, system-ui, "Segoe UI", sans-serif; font-stretch: 112%; letter-spacing: -.035em; -webkit-tap-highlight-color: transparent;
+}
+/* a little key from the pad, with a back arrow on it */
+a.home831::before {
+  content: "\2190"; box-sizing: border-box; width: 24px; height: 24px; padding-bottom: 3px; display: grid; place-items: center; border-radius: 6px; background: #ffb454; color: #14121c;
+  box-shadow: inset 0 1px 0 #ffffff80, inset 0 -4px 0 #0000003d; font: 700 15px/1 system-ui, "Segoe UI", sans-serif; letter-spacing: 0; transition: transform .15s;
+}
+@supports (content: "x" / "y") { a.home831::before { content: "\2190" / ""; } }
+a.home831:hover { color: #ffb454; text-decoration: none; filter: none; }
+a.home831:hover::before { transform: translateX(-3px); }
+a.home831:active::before { transform: translateY(2px); }
+a.home831:focus-visible { outline: 3px solid #ffb454; outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) { a.home831::before { transition: none; } }
+@media print { a.home831 { display: none; } }
