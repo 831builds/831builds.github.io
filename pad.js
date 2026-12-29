@@ -587,8 +587,8 @@ function start() {
   const local = e => { const r = hero.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 
   /* ---------- pulling a button off ----------
-     Hold a button (or drag it with the mouse) and it comes off in your hand. Let go and it falls or flies away,
-     and two seconds later it comes back and clicks onto its switch. */
+     Hold a button (or drag it with the mouse) and it comes off in your hand. Let go anywhere and the black hole swallows it,
+     then it drops from above onto its switch. With animations turned off it just falls and comes back. */
   const HOLD = 320, AWAY = 2, REACH = 2.6;
   const ease = k => k < .5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2;
   const turn = new T.Group(), axis = new V3(), home = turn.quaternion.clone();
@@ -612,12 +612,12 @@ function start() {
     if (v.length() > 26) v.setLength(26);
     f.spin.set(-v.y * .55 + 1.5 * Math.random(), v.x * .45, -v.x * .5 + Math.random() - .5);
     v.z = Math.min(2.2, v.length() * .12); f.mode = 'free'; f.t = 0;
-    // thrown away from you, or toward the black hole: it heads off into the distance
+    // dropped or thrown, from anywhere: the black hole gets it
     const px = view.z / (2 * Math.tan(cam.fov * Math.PI / 360) * (cam.position.z - REACH)), sp = Math.hypot(v.x, v.y);
     toScreenWorld(keys[grab.i].cap.position, axis);
-    const sx = (axis.x - hole.x) / Hh, sy = (axis.y - hole.y) / Hh, aimed = -(sx * v.x - sy * v.y) / (Math.hypot(sx, sy) * sp + .001);
-    if (!calm && sp > 3.5 && (v.y > sp * .35 || aimed > .8)) {
-      const cap = Math.min(1, 1.05 / (sp * px));
+    const sx = (axis.x - hole.x) / Hh, sy = (axis.y - hole.y) / Hh;
+    if (!calm) {
+      const cap = Math.min(1, 1.05 / (sp * px + .001));
       Object.assign(f, { mode: 'sink', x: sx, y: sy, vx: v.x * px * cap, vy: -v.y * px * cap }); f.way = Math.sign(sx * f.vy - sy * f.vx) || 1;
       keys[grab.i].cap.castShadow = false;
     }
@@ -652,13 +652,14 @@ function start() {
       f.vx += (ux * 3 + uy * swirl) * grip * dt; f.vy += (uy * 3 - ux * swirl) * grip * dt;
       const drag = Math.exp(-dt * 2.4), hug = Math.exp(-dt * 4.4 * T.MathUtils.smoothstep(f.t, .3, 1.3));
       f.vx *= drag; f.vy *= drag; f.x = (f.x + f.vx * dt) * hug; f.y = (f.y + f.vy * dt) * hug;
-      const roof = .07 - hole.y / Hh; if (f.y < roof) f.y += (roof - f.y) * Math.min(1, dt * 14); // stays in sight
-      const now = Math.hypot(f.x, f.y), far = 1 / (1 + 2.7 * T.MathUtils.smoothstep(f.t, 0, 1.2)), size = far * T.MathUtils.clamp((now / R - .4) / 1.1, 0, 1), long = 1 - T.MathUtils.smoothstep(now, R * 1.2, R * 4.5);
+      const wall = (at, lo, hi) => at + (T.MathUtils.clamp(at, lo, hi) - at) * Math.min(1, dt * 14); // stays in sight
+      f.x = wall(f.x, .06 - hole.x / Hh, (W - hole.x) / Hh - .06); f.y = wall(f.y, .07 - hole.y / Hh, 1 - hole.y / Hh - .06);
+      const now = Math.hypot(f.x, f.y), far = 1 / (1 + 2.7 * T.MathUtils.smoothstep(f.t, 0, 1.2)), soon = T.MathUtils.smoothstep(f.t, 0, .65), size = far * T.MathUtils.lerp(1, T.MathUtils.clamp((now / R - .4) / 1.1, 0, 1), soon), long = soon * (1 - T.MathUtils.smoothstep(now, R * 1.2, R * 4.5));
       reach(hole.x + f.x * Hh, hole.y + f.y * Hh, c.position);
       const s = f.spin.length(); if (s > .01) c.rotateOnWorldAxis(axis.copy(f.spin).divideScalar(s), Math.min(s, 9) * dt);
-      if (long > 0) c.quaternion.slerp(turn.quaternion.setFromUnitVectors(UP, axis.set(-f.x / now, f.y / now, .25).normalize()), long * .3);
+      if (long > 0) c.quaternion.slerp(turn.quaternion.setFromUnitVectors(UP, axis.set(-f.x / (now + .001), f.y / (now + .001), .25).normalize()), long * .3);
       c.scale.set(size * (1 - .45 * long), size * (1 + 1.5 * long), size * (1 - .45 * long));
-      if (now < R * .6 || f.t > 3) { c.visible = false; f.mode = 'gone'; f.t = 0; hole.flash = 1; }
+      if (now < R * .6 && f.t > .6 || f.t > 3) { c.visible = false; f.mode = 'gone'; f.t = 0; hole.flash = 1; }
     } else if (f.mode === 'gone') {
       if (f.t > .4) { // and out it comes, high above the keyboard
         const q = toScreen(k.g.position.x, H, k.g.position.z); reach(q.x, -Hh * .3, c.position);
