@@ -14,21 +14,29 @@ const lineColor = p => luma(p.color) < .25 ? '#9fb0d0' : p.color;
 
 /* ---------- plain list and keyboard links ---------- */
 P.forEach((p, i) => {
-  const a = document.createElement('a');
-  a.href = p.url;
+  const a = document.createElement(p.also ? 'div' : 'a'); // two places to go: the words are links, not the whole row
+  a.className = 'row';
+  if (!p.also) a.href = p.url;
   a.style.setProperty('--key', p.color);
   a.style.setProperty('--line', lineColor(p));
   a.innerHTML = `<span class="tile" aria-hidden="true">${svg(p)}</span><div><h3></h3><p></p><b></b></div>`;
   a.querySelector('h3').textContent = p.name;
   a.querySelector('p').textContent = p.text;
   a.querySelector('b').textContent = p.go;
+  if (p.also) {
+    const first = a.querySelector('b'), second = first.cloneNode();
+    first.after(second);
+    [[first, p], [second, p.also]].forEach(([b, o]) => { const l = document.createElement('a'); l.href = o.url; l.textContent = o.go; b.replaceChildren(l); });
+  }
   $('#list').append(a);
 
-  const k = document.createElement('a');
-  k.href = p.url;
-  k.textContent = p.name;
-  k.onfocus = () => { if (k.matches(':focus-visible')) open(i); };
-  $('#keys').append(k);
+  for (const o of p.also ? [p, p.also] : [p]) {
+    const k = document.createElement('a');
+    k.href = o.url;
+    k.textContent = p.also ? `${p.name}: ${o.go}` : p.name;
+    k.onfocus = () => { if (k.matches(':focus-visible')) open(i); };
+    $('#keys').append(k);
+  }
   if (p.img) new Image().src = p.img;
 });
 $('#keys').addEventListener('focusout', e => { if (!hero.contains(e.relatedTarget)) close(); });
@@ -409,7 +417,7 @@ function start() {
         return mix(mix(h(vec2(i.x, a)), h(vec2(i.x + 1., a)), f.x), mix(h(vec2(i.x, b)), h(vec2(i.x + 1., b)), f.x), f.y); }
       vec3 gas(float r, float a){
         float band = smoothstep(1.5, 1.95, r) * smoothstep(5., 2.7, r), y = a / 6.28319 + .5;
-        float s = .5 * noise(vec2(r * 4. + y * 3., fract(y + t * .13) * 9.), 9.) + .5 * noise(vec2(r * 12., fract(y + t * .2) * 14.), 14.);
+        float s = .5 * noise(vec2(r * 4., fract(y + r * .14 + t * .13) * 9.), 9.) + .5 * noise(vec2(r * 12., fract(y + t * .2) * 14.), 14.);
         float heat = smoothstep(4.7, 1.6, r);
         vec3 c = mix(vec3(.62, .1, .03), vec3(1., .55, .16), heat); c = mix(c, vec3(1., .93, .8), heat * heat * heat);
         return c * band * (.16 + 2.1 * s * s) * (.45 + heat);
@@ -546,6 +554,8 @@ function start() {
     body.querySelector('p').textContent = p.text;
     body.querySelector('.go').href = p.url;
     body.querySelector('.go span').textContent = p.go;
+    const also = $('#also'); also.hidden = !p.also; also.parentNode.classList.toggle('two', !!p.also);
+    if (p.also) { also.href = p.also.url; also.textContent = p.also.go; }
     card.hidden = false; hero.classList.add('open');
     glow.color.set(p.color); glow.position.x = slots[i].x; glow.position.z = slots[i].z;
     lead.classList.remove('on');
@@ -728,10 +738,11 @@ function start() {
     const q = local(e), i = pick(q.x, q.y);
     if (i < 0) return close();
     keys[i].v = -6; open(i);
+    if (P[i].also) return; // two places to go: the bubble asks which
     if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(P[i].url, '_blank', 'noopener');
     else setTimeout(() => { location.href = P[i].url; }, calm ? 0 : 170);
   });
-  canvas.addEventListener('auxclick', e => { const q = local(e), i = pick(q.x, q.y); if (e.button === 1 && i >= 0) window.open(P[i].url, '_blank', 'noopener'); });
+  canvas.addEventListener('auxclick', e => { const q = local(e), i = pick(q.x, q.y); if (e.button === 1 && i >= 0 && !P[i].also) window.open(P[i].url, '_blank', 'noopener'); });
 
   /* Moving the mouse from a button to its bubble crosses other buttons.
      While the mouse is heading for the bubble, those are ignored. */

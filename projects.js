@@ -6,6 +6,8 @@
    text   one or two short sentences
    go     what the link button says
    url    where it takes people
+   also   a second link button next to the first, if there are two places to go: { go: "words", url: "address" }
+          Clicking the 3D button then shows both choices instead of picking one.
    img    the picture in the bubble (leave it out and the symbol is shown instead)
    focus  which side of the picture to keep when it is cropped: "left" or "right" (leave out for the middle)
    color  the button color, also used for the bubble. Words on it are white, so pick a fairly deep color.
@@ -28,6 +30,7 @@ window.PROJECTS = [
     text: "A monster-catching RPG about two roommates, $120 in late rent, and a roach who says the kitchen's his.",
     go: "Play on itch.io",
     url: "https://831builds.itch.io/last-call-valley",
+    also: { go: "Play on GitHub", url: "https://831builds.github.io/drizzlekin/game/" },
     img: "img/last-call-valley.jpg",
     color: "#c9560c",
     // the roach
@@ -102,6 +105,16 @@ window.PROJECTS = [
     color: "#946200",
     // the Capitol dome
     icon: `<path fill="#fff" d="M47 5a3 3 0 0 1 6 0v8c14 2 24 13 25 27H22c1-14 11-25 25-27z"/><rect x="16" y="45" width="68" height="9" rx="3" fill="#fff"/><path fill="#fff" d="M22 58h11v22H22zM44.500 58h11v22h-11zM67 58h11v22H67z"/><rect x="8" y="84" width="84" height="11" rx="3" fill="#fff"/><path fill="none" stroke="KEY" stroke-width="4.500" stroke-linecap="round" d="M50 21v13M37 25c-2 3-3 6-3.500 9M63 25c2 3 3 6 3.500 9"/>`
+  },
+  {
+    name: "SC Skim",
+    text: "A skimboarding game set on real beaches. Sprint, drop the board and get barreled. Work in progress.",
+    go: "Watch the trailer",
+    url: "https://831builds.github.io/sc-skim/",
+    img: "img/sc-skim.jpg", focus: "right",
+    color: "#087c9c",
+    // a curling wave with a skimboard under it
+    icon: `<path fill="#fff" d="M3 76C4 36 26 7 57 7c28 0 41 24 32 47-3-14-13-22-25-21-15 1-22 15-17 27 5 11 24 13 50 7v9z"/><path fill="none" stroke="KEY" stroke-width="5" stroke-linecap="round" d="M17 66c2-22 14-38 34-43"/><path fill="#fff" d="M7 89c14-8 28-6 43-6s29-2 43 6c-14 7-28 7-43 7S21 96 7 89z"/>`
   },
   {
     name: "831builds on GitHub",
