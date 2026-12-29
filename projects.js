@@ -74,6 +74,16 @@ window.PROJECTS = [
     icon: `<path fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M12 33V17a5 5 0 0 1 5-5h16M67 12h16a5 5 0 0 1 5 5v16M88 67v16a5 5 0 0 1-5 5H67M33 88H17a5 5 0 0 1-5-5V67"/><circle cx="50" cy="50" r="20" fill="#fff"/>`
   },
   {
+    name: "Screen Assist",
+    text: "Free Windows app. Draw a box around anything on your screen and ask AI about it.",
+    go: "See it and download",
+    url: "https://831builds.github.io/screen-assist/",
+    img: "img/screen-assist.jpg", focus: "right",
+    color: "#4446d6",
+    // a screen with an answer on it and a sparkle
+    icon: `<path fill="#fff" d="M17 14h38a5 5 0 0 1 0 10H18v40h64V49a5 5 0 0 1 10 0v18a7 7 0 0 1-7 7H57v9h10a5 5 0 0 1 0 10H33a5 5 0 0 1 0-10h10v-9H15a7 7 0 0 1-7-7V21a7 7 0 0 1 7-7z"/><path fill="#fff" d="M77 3c2.500 11 6 14.500 17 17-11 2.500-14.500 6-17 17-2.500-11-6-14.500-17-17 11-2.500 14.500-6 17-17z"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" d="M29 38h26M29 51h38"/>`
+  },
+  {
     name: "831builds on GitHub",
     text: "Where the code and downloads for these projects live.",
     go: "Open GitHub",
