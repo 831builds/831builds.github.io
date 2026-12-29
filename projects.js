@@ -94,6 +94,16 @@ window.PROJECTS = [
     icon: `<path fill="#fff" d="M46 36C36 28 22 25 7 27a5 5 0 0 0-4 5v49a5 5 0 0 0 6 5c14-2 26 1 37 9zM54 36c10-8 24-11 39-9a5 5 0 0 1 4 5v49a5 5 0 0 1-6 5c-14-2-26 1-37 9z"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" d="M40 20c6-5 14-5 20 0M29 9c12-10 30-10 42 0"/>`
   },
   {
+    name: "Fund desk",
+    text: "See what Congress, company insiders and famous funds are buying, from their own public filings.",
+    go: "Open in your browser",
+    url: "https://831builds.github.io/fund-desk/",
+    img: "img/fund-desk.jpg",
+    color: "#946200",
+    // the Capitol dome
+    icon: `<path fill="#fff" d="M47 5a3 3 0 0 1 6 0v8c14 2 24 13 25 27H22c1-14 11-25 25-27z"/><rect x="16" y="45" width="68" height="9" rx="3" fill="#fff"/><path fill="#fff" d="M22 58h11v22H22zM44.500 58h11v22h-11zM67 58h11v22H67z"/><rect x="8" y="84" width="84" height="11" rx="3" fill="#fff"/><path fill="none" stroke="KEY" stroke-width="4.500" stroke-linecap="round" d="M50 21v13M37 25c-2 3-3 6-3.500 9M63 25c2 3 3 6 3.500 9"/>`
+  },
+  {
     name: "831builds on GitHub",
     text: "Where the code and downloads for these projects live.",
     go: "Open GitHub",
