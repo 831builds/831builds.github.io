@@ -84,6 +84,16 @@ window.PROJECTS = [
     icon: `<path fill="#fff" d="M17 14h38a5 5 0 0 1 0 10H18v40h64V49a5 5 0 0 1 10 0v18a7 7 0 0 1-7 7H57v9h10a5 5 0 0 1 0 10H33a5 5 0 0 1 0-10h10v-9H15a7 7 0 0 1-7-7V21a7 7 0 0 1 7-7z"/><path fill="#fff" d="M77 3c2.500 11 6 14.500 17 17-11 2.500-14.500 6-17 17-2.500-11-6-14.500-17-17 11-2.500 14.500-6 17-17z"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" d="M29 38h26M29 51h38"/>`
   },
   {
+    name: "SpeakerBook",
+    text: "Free Android app that reads your EPUB and text files aloud, with 27 natural voices.",
+    go: "Hear it and download",
+    url: "https://831builds.github.io/speakerbook/",
+    img: "img/speakerbook.jpg", focus: "left",
+    color: "#1b7a4b",
+    // an open book with sound coming out of it
+    icon: `<path fill="#fff" d="M46 36C36 28 22 25 7 27a5 5 0 0 0-4 5v49a5 5 0 0 0 6 5c14-2 26 1 37 9zM54 36c10-8 24-11 39-9a5 5 0 0 1 4 5v49a5 5 0 0 1-6 5c-14-2-26 1-37 9z"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" d="M40 20c6-5 14-5 20 0M29 9c12-10 30-10 42 0"/>`
+  },
+  {
     name: "831builds on GitHub",
     text: "Where the code and downloads for these projects live.",
     go: "Open GitHub",
