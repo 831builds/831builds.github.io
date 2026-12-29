@@ -132,6 +132,27 @@ function start() {
     return g;
   };
 
+  /* the inside of a keycap, only drawn while a button is off the pad: a hollow shell with the socket that grips the switch */
+  const underParts = w => {
+    const hw = w / 2 - .035, hd = .465, pos = [], col = [], idx = [], top = H - .12;
+    const rings = [[0, 0, .1, 1, .8], [.05, 0, .09, 1, .8], [.05, .001, .09, 1, .6], [.135, top, .1, 1, .3], [.135, top, .1, .0001, .34]];
+    for (const [inset, y, r, k, shade] of rings) for (const [x, z] of outline(hw - inset, hd - inset, r)) { pos.push(x * k, y, z * k); col.push(shade, shade, shade); }
+    const m = pos.length / 3 / rings.length;
+    for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < m; i++) { const a = j * m + i, b = j * m + (i + 1) % m; idx.push(a, b, a + m, b, b + m, a + m); }
+    const shell = new T.BufferGeometry();
+    shell.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); shell.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    shell.setIndex(idx); shell.computeVertexNormals();
+    const posts = (w < 2 ? [0] : [-(w / 2 - .35), 0, w / 2 - .35]).map(x => {
+      const s = new T.Shape(), plus = new T.Path(), a = .024, b = .075; s.absarc(x, 0, .125, 0, Math.PI * 2);
+      [[a, a], [b, a], [b, -a], [a, -a], [a, -b], [-a, -b], [-a, -a], [-b, -a], [-b, a], [-a, a], [-a, b], [a, b]].forEach(([p, q], i) => plus[i ? 'lineTo' : 'moveTo'](x + p, q));
+      plus.closePath(); s.holes.push(plus); return s;
+    });
+    const post = new T.ExtrudeGeometry(posts, { depth: top - .03, bevelEnabled: false, curveSegments: 12 });
+    post.rotateX(-Math.PI / 2); post.translate(0, .03, 0);
+    post.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(post.attributes.position.count * 3).fill(.75), 3));
+    return [shell, post];
+  };
+
   /* case: a body, and a raised rim around the buttons */
   const round = (path, w, d, r) => {
     const x = w / 2, y = d / 2;
@@ -250,7 +271,7 @@ function start() {
   };
 
   /* buttons */
-  const caps = {}; // buttons of the same width share one shape
+  const caps = {}, unders = {}; // buttons of the same width share one shape
   const maxAniso = renderer.capabilities.getMaxAnisotropy(), hits = [];
   const keys = P.map((p, i) => {
     const s = slots[i], g = new T.Group();
@@ -261,7 +282,10 @@ function start() {
     // roomy invisible box for the mouse or finger, so there are no dead gaps between buttons
     const hit = new T.Mesh(new T.BoxGeometry(s.w, .6, 1), new T.MeshBasicMaterial());
     hit.position.set(s.x, .3, s.z); hit.visible = false; hit.userData.i = i; pad.add(hit); hits.push(hit);
-    return { cap, mat, y: calm ? 0 : 3.4, v: 0, press: 0, glow: 0 };
+    const under = new T.Group(), underMat = new T.MeshStandardMaterial({ color: p.color, vertexColors: true, roughness: .55 });
+    for (const part of unders[s.w] ??= underParts(s.w)) under.add(new T.Mesh(part, underMat));
+    under.visible = false; cap.add(under);
+    return { g, cap, under, fly: null, mat, y: calm ? 0 : 3.4, v: 0, press: 0, glow: 0 };
   });
 
   /* print the symbols on the buttons */
@@ -351,7 +375,8 @@ function start() {
   let active = -1, run = 0, anims = [];
   const v = new V3();
   const toScreen = (x, y, z) => { v.set(x, y, z); pad.localToWorld(v).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * Hh }; };
-  const keyPoint = i => toScreen(slots[i].x, H + keys[i].cap.position.y, slots[i].z);
+  const lift = i => keys[i].fly ? 0 : keys[i].cap.position.y;
+  const keyPoint = i => toScreen(slots[i].x, H + lift(i), slots[i].z);
   const keySize = () => .7 * view.z * Hh / 2 / (Math.tan(cam.fov * Math.PI / 360) * 13);
   const place = () => ({ x: card.offsetLeft, y: card.offsetTop, w: card.offsetWidth, h: card.offsetHeight });
   const fromKey = i => { const k = keyPoint(i), r = place(), s = keySize(); return `translate(${k.x - r.x - r.w / 2}px, ${k.y - r.y - r.h / 2}px) scale(${s / r.w}, ${s / r.h})`; };
@@ -430,18 +455,76 @@ function start() {
 
   /* ---------- mouse and touch ---------- */
   const ray = new T.Raycaster(), ptr = new T.Vector2();
-  const pick = (x, y) => { ptr.set(x / W * 2 - 1, 1 - y / Hh * 2); ray.setFromCamera(ptr, cam); const h = ray.intersectObjects(hits)[0]; return h ? h.object.userData.i : -1; };
+  const pick = (x, y) => { ptr.set(x / W * 2 - 1, 1 - y / Hh * 2); ray.setFromCamera(ptr, cam); const h = ray.intersectObjects(hits)[0], i = h ? h.object.userData.i : -1; return i >= 0 && keys[i].fly ? -1 : i; };
   const mouse = { on: false, x: 0, y: 0, closing: -1e4, overCard: false, overPad: false, moved: 0 };
   const want = { x: 0, y: 0 }, lean = { x: 0, y: 0, vx: 0, vy: 0 };
   let held = -1, drag = null, lastType = 'mouse', cand = -1, candAt = 0, awayAt = 0;
   const local = e => { const r = hero.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 
+  /* ---------- pulling a button off ----------
+     Hold a button (or drag it with the mouse) and it comes off in your hand. Let go and it falls or flies away,
+     and two seconds later it comes back and clicks onto its switch. */
+  const HOLD = 320, AWAY = 2, REACH = 2.6;
+  const ease = k => k < .5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2;
+  const turn = new T.Group(), axis = new V3(), home = turn.quaternion.clone();
+  let grab = null, press = null, skipClick = false, quiet = 0;
+  // the point under the mouse or finger, on an upright sheet of glass a little in front of the pad
+  const reach = (x, y, out) => { out.set(x / W * 2 - 1, 1 - y / Hh * 2, .5).unproject(cam).sub(cam.position); return out.multiplyScalar((REACH - cam.position.z) / out.z).add(cam.position); };
+  const pull = (i, id, x, y, touch) => {
+    const k = keys[i];
+    k.fly = { mode: 'held', t: 0, to: new V3(), was: null, v: new V3(), spin: new V3() };
+    scene.attach(k.cap); k.under.visible = k.cap.visible = true;
+    grab = { i, id, x, y, up: touch ? .36 : 0 };
+    held = -1; press = null; drag = null; skipClick = !touch; cand = -1;
+    if (touch) want.x = want.y = 0;
+    try { canvas.setPointerCapture(id); } catch (e) {}
+    canvas.classList.add('grab'); close(); wake();
+  };
+  const letGo = tossed => {
+    const f = keys[grab.i].fly, v = f.v;
+    if (!tossed) v.set(0, 0, 0);
+    if (v.length() > 26) v.setLength(26);
+    f.spin.set(-v.y * .55 + 1.5 * Math.random(), v.x * .45, -v.x * .5 + Math.random() - .5);
+    v.z = Math.min(2.2, v.length() * .12); f.mode = 'free'; f.t = 0;
+    grab = null; quiet = performance.now() + 600; canvas.classList.remove('grab'); wake();
+  };
+  // a flying button can be caught again
+  const caught = (x, y) => { ptr.set(x / W * 2 - 1, 1 - y / Hh * 2); ray.setFromCamera(ptr, cam); const out = keys.filter(k => k.fly && k.fly.mode === 'free').map(k => k.cap), h = out.length && ray.intersectObjects(out, false)[0]; return h ? keys.findIndex(k => k.cap === h.object) : -1; };
+  const fly = (k, dt) => {
+    const f = k.fly, c = k.cap; f.t += dt;
+    if (f.mode === 'held') {
+      reach(grab.x, grab.y, f.to); f.to.y += grab.up / view.z;
+      if (f.was) f.v.lerp(axis.copy(f.to).sub(f.was).divideScalar(dt), 1 - Math.exp(-dt * 28)); else f.was = new V3();
+      f.was.copy(f.to);
+      c.position.lerp(f.to, 1 - Math.exp(-dt * 20));
+      turn.rotation.set(T.MathUtils.clamp(.75 - f.v.y * .07, -.5, 1.6), pad.rotation.y + T.MathUtils.clamp(f.v.x * .05, -.7, .7), T.MathUtils.clamp(-f.v.x * .06, -.8, .8));
+      c.quaternion.slerp(turn.quaternion, 1 - Math.exp(-dt * 11));
+    } else if (f.mode === 'free') {
+      const hh = 3 / view.z + 1.6, hw = hh * W / Hh + 1.6;
+      if (c.visible) {
+        f.v.y -= 17 / Math.max(view.z, .6) * dt; c.position.addScaledVector(f.v, dt); c.position.z = Math.min(c.position.z, 5);
+        const s = f.spin.length(); if (s > .01 && !calm) c.rotateOnWorldAxis(axis.copy(f.spin).divideScalar(s), s * dt);
+        // out of sight: wait just past the edge of the screen
+        if (c.position.y < -hh || Math.abs(c.position.x) > hw || c.position.y > hh * 2.5) { c.position.x = T.MathUtils.clamp(c.position.x, -hw, hw); c.position.y = T.MathUtils.clamp(c.position.y, -hh, hh); c.visible = false; }
+      }
+      if (f.t > AWAY) { f.mode = 'back'; f.t = 0; k.g.attach(c); c.visible = true; f.from = c.position.clone(); f.turn = c.quaternion.clone(); }
+    } else {
+      const a = calm ? 1 : Math.min(1, f.t / .5), b = ease(a);
+      c.position.lerpVectors(f.from, axis.set(0, .95, 0), b); c.quaternion.copy(f.turn).slerp(home, Math.min(1, b * 1.15));
+      if (a === 1) { c.quaternion.copy(home); c.position.set(0, 0, 0); k.under.visible = false; k.fly = null; k.y = calm ? 0 : .95; k.v = calm ? 0 : -11; if (!calm) lean.vy += .9; }
+    }
+  };
+  canvas.addEventListener('touchmove', e => { if (grab && e.cancelable) e.preventDefault(); }, { passive: false }); // no page scrolling while a button is in hand
+  canvas.addEventListener('contextmenu', e => { if (grab || lastType === 'touch') e.preventDefault(); });
+
   hero.addEventListener('pointermove', e => {
     const q = local(e);
+    if (grab && e.pointerId === grab.id) { grab.x = q.x; grab.y = q.y; }
+    else if (press && e.pointerType !== 'touch' && e.pointerId === press.id && Math.hypot(q.x - press.x, q.y - press.y) > 14) pull(press.i, press.id, q.x, q.y, false);
     if (e.pointerType === 'touch') {
       if (!drag || drag.id !== e.pointerId) return;
       const dx = q.x - drag.x, dy = q.y - drag.y;
-      if (!drag.far && Math.hypot(dx, dy) > 9) { drag.far = true; held = -1; }
+      if (!drag.far && Math.hypot(dx, dy) > 9) { drag.far = true; held = -1; press = null; }
       if (drag.far) { want.x = T.MathUtils.clamp(dx / W * 2.2, -1.5, 1.5); want.y = T.MathUtils.clamp(dy / W * 2, -1.3, 1.3); }
       return wake();
     }
@@ -461,11 +544,18 @@ function start() {
   canvas.addEventListener('pointerdown', e => {
     lastType = e.pointerType; const q = local(e);
     if (e.button > 0) return;
+    skipClick = false;
+    if (grab) return;
+    const again = caught(q.x, q.y);
+    if (again >= 0) return pull(again, e.pointerId, q.x, q.y, e.pointerType === 'touch');
     held = pick(q.x, q.y);
+    press = held >= 0 ? { i: held, id: e.pointerId, x: q.x, y: q.y, at: performance.now(), touch: e.pointerType === 'touch' } : null;
     if (e.pointerType === 'touch') drag = { id: e.pointerId, x: q.x, y: q.y, far: false };
     wake();
   });
   const release = e => {
+    if (grab) { if (e.pointerId === grab.id) letGo(e.type === 'pointerup'); return; }
+    press = null;
     if (drag && drag.id === e.pointerId) {
       if (e.type === 'pointerup' && !drag.far) { const i = held; if (i >= 0) { keys[i].v = -5; open(i); } else close(); }
       drag = null; want.x = want.y = 0;
@@ -477,6 +567,7 @@ function start() {
   // with a mouse, clicking the 3D button itself also opens the project. Touch only opens the bubble.
   canvas.addEventListener('click', e => {
     if (lastType === 'touch') return;
+    if (skipClick) { skipClick = false; return; }
     const q = local(e), i = pick(q.x, q.y);
     if (i < 0) return close();
     keys[i].v = -6; open(i);
@@ -488,7 +579,7 @@ function start() {
   /* Moving the mouse from a button to its bubble crosses other buttons.
      While the mouse is heading for the bubble, those are ignored. */
   const hover = now => {
-    if (lastType === 'touch' && !mouse.on) return;
+    if (lastType === 'touch' && !mouse.on || now < quiet) return;
     const i = mouse.on && mouse.overPad ? pick(mouse.x, mouse.y) : -1;
     canvas.classList.toggle('hit', i >= 0);
     if (i >= 0) {
@@ -517,6 +608,7 @@ function start() {
       springTo(lean, 'x', 'vx', want.x, 60, 10, half); springTo(lean, 'y', 'vy', want.y, 60, 10, half);
       for (const a of ['z', 'x', 'y']) { vel[a] += ((aim[a] - view[a]) * 90 - vel[a] * 17) * half; view[a] += vel[a] * half; }
       keys.forEach((k, i) => {
+        if (k.fly) return;
         const ready = calm || now - t0 > 250 + i * 85;
         const to = held === i ? -.13 : active === i ? .1 : 0;
         if (ready) springTo(k, 'y', 'v', to, 260, 20, half);
@@ -528,8 +620,7 @@ function start() {
     tilt.rotation.z = Math.sin(clock * .41) * .012 * idle;
     tilt.position.y = Math.sin(clock * .9) * .05 * idle;
     keys.forEach((k, i) => {
-      k.cap.position.y = Math.max(-.14, k.y);
-      k.cap.visible = k.y < 3.39;
+      if (!k.fly) { k.cap.position.y = Math.max(-.14, k.y); k.cap.visible = k.y < 3.39; }
       k.glow += ((active === i ? 1 : 0) - k.glow) * Math.min(1, dt * 12);
       k.mat.emissiveIntensity = k.glow * .16;
     });
@@ -539,11 +630,13 @@ function start() {
     cam.zoom = view.z;
     cam.setViewOffset(W, Hh, -view.x, -view.y, W, Hh);
     scene.updateMatrixWorld();
-    if (!drag) hover(now);
+    if (press && now - press.at > HOLD) pull(press.i, press.id, press.x, press.y, press.touch);
+    keys.forEach(k => k.fly && fly(k, dt));
+    if (!drag && !grab) hover(now);
     if (active >= 0) {
       // the line runs through the gap in front of the button, so it never covers a symbol, then drops to the bubble
       const s = slots[active], r = place(), side = tall.matches && s.x > .1 ? 1 : -1;
-      const a = toScreen(s.x, .3 + keys[active].cap.position.y, s.z + .46), b = toScreen(side * (CW / 2 + .1), .12, s.z + .5);
+      const a = toScreen(s.x, .3 + lift(active), s.z + .46), b = toScreen(side * (CW / 2 + .1), .12, s.z + .5);
       const len = Math.hypot(b.x - a.x, b.y - a.y), out = tall.matches ? 22 : 60;
       const cx = b.x + (b.x - a.x) / len * out, cy = b.y + (b.y - a.y) / len * out;
       const low = cy > r.y - 30 && b.x > r.x + r.w; // level with the bubble: join its side instead of its top
@@ -555,12 +648,12 @@ function start() {
     renderer.render(scene, cam);
     if (!calm || busy()) wake();
   };
-  const busy = () => mouse.on || active >= 0 || Math.abs(lean.vx) + Math.abs(lean.vy) > .001 || clock < 2 || glow.intensity > .02;
+  const busy = () => mouse.on || press || keys.some(k => k.fly) || active >= 0 || Math.abs(lean.vx) + Math.abs(lean.vy) > .001 || clock < 2 || glow.intensity > .02;
   function wake() { if (!ticking) { ticking = true; requestAnimationFrame(frame_); } }
 
   new IntersectionObserver(e => { visible = e[0].isIntersecting; last = performance.now(); wake(); }).observe(hero);
   document.addEventListener('visibilitychange', () => { last = performance.now(); wake(); });
-  addEventListener('pageshow', e => { if (e.persisted) { held = -1; close(); wake(); } });
+  addEventListener('pageshow', e => { if (e.persisted) { held = -1; press = null; if (grab) letGo(false); close(); wake(); } });
   layout();
   new ResizeObserver(layout).observe(hero);
   document.fonts.ready.then(() => retarget(true));
