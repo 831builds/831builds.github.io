@@ -272,7 +272,6 @@ function start() {
 
   /* ---------- open and close the bubble ---------- */
   let active = -1, run = 0, anims = [];
-  const spring = getComputedStyle(document.documentElement).getPropertyValue('--spring').trim();
   const v = new V3();
   const toScreen = (x, y, z) => { v.set(x, y, z); pad.localToWorld(v).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * Hh }; };
   const keyPoint = i => toScreen(slots[i].x, H + keys[i].cap.position.y, slots[i].z);
@@ -281,14 +280,41 @@ function start() {
   const fromKey = i => { const k = keyPoint(i), r = place(), s = keySize(); return `translate(${k.x - r.x - r.w / 2}px, ${k.y - r.y - r.h / 2}px) scale(${s / r.w}, ${s / r.h})`; };
   const stop = () => { anims.forEach(a => a.cancel()); anims = []; };
 
+  /* The bubble never waits for its picture. Until the picture is ready its spot shows a tiny pad
+     with a wave running over the keys, then the keys pop off and the picture is underneath. */
+  const pic = body.querySelector('.pic'), art = document.createElement('div'), mini = document.createElement('div');
+  art.className = 'art'; mini.className = 'mini'; pic.append(art, mini);
+  let picAnims = [];
+  const loadPic = (p, me) => {
+    picAnims.forEach(a => a.cancel()); picAnims = [];
+    const cols = tall.matches ? 4 : 6, tiles = [];
+    mini.style.setProperty('--cols', cols);
+    for (let n = 0; n < cols * 4; n++) { const t = document.createElement('i'), d = n % cols + Math.floor(n / cols); t.style.setProperty('--d', d); tiles.push([t, d]); }
+    mini.replaceChildren(...tiles.map(t => t[0]));
+    mini.hidden = calm; art.style.opacity = calm ? 1 : 0; pic.classList.toggle('loading', !calm);
+    let ready;
+    if (p.img) {
+      const im = new Image(); im.alt = ''; im.src = p.img; im.style.objectPosition = p.focus || 'center';
+      art.replaceChildren(im);
+      ready = im.decode().catch(() => { if (me === run && !im.naturalWidth) art.innerHTML = svg(p); }); // no picture: show the symbol
+    } else { art.innerHTML = svg(p); ready = Promise.resolve(); }
+    if (calm) return;
+    Promise.all([ready, new Promise(r => setTimeout(r, 240))]).then(() => {
+      if (me !== run) return;
+      pic.classList.remove('loading'); art.style.opacity = 1;
+      picAnims.push(art.animate([{ opacity: 0, transform: 'scale(1.1)' }, { opacity: 1, offset: .4 }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }));
+      const off = tiles.map(([t, d]) => t.animate([{ transform: 'scale(1.12)', opacity: 1, offset: .3 }, { transform: 'translateY(45%) scale(.2)', opacity: 0 }], { duration: 280, delay: d * 26, easing: 'ease-in', fill: 'forwards' }));
+      picAnims.push(...off);
+      off[off.length - 1].onfinish = () => { if (me === run) mini.hidden = true; };
+    });
+  };
+
   open = i => {
     if (i === active) return;
     const p = P[i], me = ++run;
     active = i; stop();
     card.style.setProperty('--key', p.color);
     hero.style.setProperty('--line', lineColor(p));
-    const pic = body.querySelector('.pic');
-    if (p.img) { const im = new Image(); im.alt = ''; im.src = p.img; im.style.objectPosition = p.focus || 'center'; pic.replaceChildren(im); } else pic.innerHTML = svg(p);
     body.querySelector('h2').textContent = p.name;
     body.querySelector('p').textContent = p.text;
     body.querySelector('.go').href = p.url;
@@ -297,14 +323,16 @@ function start() {
     glow.color.set(p.color); glow.position.x = slots[i].x; glow.position.z = slots[i].z;
     lead.classList.remove('on');
     if (!calm) {
-      // the button's color flies out and stretches into the bubble, then the words float in
-      anims.push(shell.animate([{ transform: fromKey(i) }, { transform: 'none' }], { duration: 620, easing: spring }));
-      [...body.children, card.querySelector('.x')].forEach((el, n) => anims.push(el.animate(
-        [{ opacity: 0, transform: 'translateY(18px) scale(.96)' }, { opacity: 1, transform: 'none' }],
-        { duration: 420, delay: 230 + n * 55, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })));
+      // the button's color snaps out into the bubble and the words come with it, all in the first blink
+      anims.push(shell.animate([{ transform: fromKey(i) }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.15,.9,.25,1)' }));
+      for (const el of [body, card.querySelector('.x')]) anims.push(el.animate(
+        [{ opacity: 0, transform: 'translateY(10px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+        { duration: 130, delay: 25, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
     }
-    setTimeout(() => { if (me === run) lead.classList.add('on'); }, calm ? 0 : 170);
+    loadPic(p, me);
     retarget();
+    lead.getBoundingClientRect(); // lets the line start over from the new button
+    lead.classList.add('on');
   };
   close = () => {
     if (active < 0) return;
@@ -343,7 +371,7 @@ function start() {
     if (active >= 0) { // is this move mostly toward the bubble?
       const r = place(), gap = m => Math.hypot(Math.max(r.x - m.x, 0, m.x - r.x - r.w), Math.max(r.y - m.y, 0, m.y - r.y - r.h));
       const step = Math.hypot(q.x - mouse.x, q.y - mouse.y);
-      if (step > .5) mouse.closing = gap(mouse) - gap(q) > step * .6 ? performance.now() : Math.min(mouse.closing, performance.now() - 120);
+      if (step > .5) mouse.closing = gap(mouse) - gap(q) > step * .6 ? performance.now() : Math.min(mouse.closing, performance.now() - 80);
     }
     mouse.x = q.x; mouse.y = q.y; mouse.on = true; mouse.moved = performance.now();
     mouse.overCard = card.contains(e.target); mouse.overPad = e.target === canvas;
@@ -391,7 +419,7 @@ function start() {
       if (i === active) { cand = -1; return; }
       if (active < 0) return open(i);
       if (cand !== i) { cand = i; candAt = now; }
-      if (now - mouse.closing > 230 && now - candAt > 45) { cand = -1; open(i); }
+      if (now - mouse.closing > 100 && now - candAt > 20) { cand = -1; open(i); }
     } else {
       cand = -1;
       if (active < 0 || mouse.overCard || $('#keys').contains(document.activeElement) || !mouse.moved) { awayAt = 0; return; }
