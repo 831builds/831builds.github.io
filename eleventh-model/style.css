@@ -1054,3 +1054,224 @@ button:focus-visible {
   font-size: 11.5px;
   font-weight: 700;
 }
+
+/* ---------- Mini games, levels and the workshop ---------- */
+.pad {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.strain {
+  background: #0a0e18b3;
+  height: 2px;
+  overflow: hidden;
+}
+.strain i {
+  background: var(--gold);
+  height: 100%;
+  display: block;
+  transition: width 0.25s;
+}
+.plate.fix .strain {
+  width: 130px;
+  margin: 0 auto;
+}
+.strain.brim {
+  box-shadow: 0 0 7px var(--gold);
+}
+.st.ready {
+  background: var(--gold);
+}
+.big.jump {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.big.no {
+  opacity: 0.25;
+}
+/* what a robot has saved up: one to three dots after its name */
+.card b u {
+  background: radial-gradient(circle at 3px 50%, var(--c) 2.5px, transparent 3px) 0 / 8px 100% repeat-x;
+  width: 0;
+  height: 8px;
+  position: absolute;
+  top: -9px;
+  left: 4px;
+}
+.card b u.c1 {
+  width: 8px;
+}
+.card b u.c2 {
+  width: 16px;
+}
+.card b u.c3 {
+  width: 24px;
+}
+.shop-open {
+  border-left-color: var(--cy);
+}
+.shop-open.has span {
+  color: var(--gold);
+}
+.xp {
+  background: #7896c838;
+  border-radius: 3px;
+  height: 5px;
+  overflow: hidden;
+}
+.xp i {
+  background: var(--cy);
+  height: 100%;
+  display: block;
+}
+.gain {
+  display: grid;
+  gap: 5px;
+}
+.gain span {
+  color: var(--dim);
+  font-size: 13px;
+}
+.gain p {
+  color: var(--gold);
+  font-size: 13.5px;
+}
+.box.shop {
+  gap: 8px;
+  width: min(780px, 100%);
+  padding: 10px 14px;
+}
+.shophead {
+  align-items: center;
+  gap: 12px;
+  display: flex;
+}
+.shophead h2 {
+  font-size: 21px;
+}
+.shophead h3 {
+  font-size: 15px;
+}
+.shophead span {
+  color: var(--dim);
+  flex: 1;
+  font-size: 12.5px;
+}
+.shophead button {
+  background: #d65c12;
+  border-radius: 5px;
+  min-width: 84px;
+  min-height: 40px;
+  font-weight: 700;
+}
+.bots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  display: grid;
+}
+.bot {
+  border-top: 3px solid var(--c);
+  background: #0b122099;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 7px 7px;
+  display: flex;
+  position: relative;
+}
+.bot em {
+  color: var(--dim);
+  font-size: 11.5px;
+  font-style: normal;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.bot em.has {
+  color: var(--gold);
+}
+.part {
+  text-align: left;
+  background: #223150;
+  border-radius: 4px;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 40px;
+  padding: 3px 8px;
+  line-height: 1.1;
+  display: flex;
+}
+.part.off {
+  background: #1a253c;
+}
+.part b {
+  font-size: 13.5px;
+  display: block;
+}
+.part small,
+.bot .rule {
+  color: var(--dim);
+  font-size: 11px;
+}
+.part i {
+  gap: 2px;
+  display: flex;
+}
+.part u {
+  background: #7896c833;
+  width: 6px;
+  height: 14px;
+}
+.part u.on {
+  background: var(--c);
+}
+.part.habit {
+  border: 1px dashed var(--line);
+  background: none;
+  min-height: 46px;
+}
+.habits {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px;
+  display: grid;
+}
+.habits div {
+  opacity: 0.65;
+  background: #0b122099;
+  border-radius: 4px;
+  padding: 5px 8px;
+  line-height: 1.15;
+}
+.habits .known {
+  opacity: 1;
+  box-shadow: inset 2px 0 var(--gold);
+}
+.habits b {
+  font-size: 13px;
+  display: block;
+}
+.habits small {
+  color: var(--dim);
+  font-size: 11.5px;
+}
+.box .row {
+  flex-shrink: 0;
+}
+/* the enemy's bar at the top: what is wrong with it stands beside the bar, not under it */
+.plate.fix > div:not(.hp, .strain) {
+  position: absolute;
+  left: calc(50% + 70px);
+  top: 7px;
+  white-space: nowrap;
+}
+.duo {
+  gap: 7px;
+  display: flex;
+}
+.duo .fight {
+  flex: 1;
+}
+.over-time {
+  border-left-color: #ff3d8b;
+}

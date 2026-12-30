@@ -4369,6 +4369,1235 @@ void main() {
 	}
 
 }`,px=class{constructor(){this.texture=null,this.mesh=null,this.depthNear=0,this.depthFar=0}init(e,t){if(this.texture===null){let n=new nh(e.texture);(e.depthNear!==t.depthNear||e.depthFar!==t.depthFar)&&(this.depthNear=e.depthNear,this.depthFar=e.depthFar),this.texture=n}}getMesh(e){if(this.texture!==null&&this.mesh===null){let t=e.cameras[0].viewport,n=new r_({vertexShader:dx,fragmentShader:fx,uniforms:{depthColor:{value:this.texture},depthWidth:{value:t.z},depthHeight:{value:t.w}}});this.mesh=new lf(new lg(20,20),n)}return this.mesh}reset(){this.texture=null,this.mesh=null}getDepthTexture(){return this.texture}},mx=class extends gn{constructor(e,t){super();let n=this,r=null,i=1,a=null,o=`local-floor`,s=1,c=null,l=null,d=null,f=null,p=null,m=null,g=typeof XRWebGLBinding<`u`,_=new px,v={},y=t.getContextAttributes(),x=null,S=null,C=[],w=[],ee=new U,O=null,k=null,A=new a0;A.viewport=new oi;let te=new a0;te.viewport=new oi;let j=[A,te],M=new m0,ne=null,re=null;function N(e){let t=w.indexOf(e.inputSource);if(t===-1)return;let n=C[t];n!==void 0&&(n.update(e.inputSource,e.frame,c||a),n.dispatchEvent({type:e.type,data:e.inputSource}))}function P(){r.removeEventListener(`select`,N),r.removeEventListener(`selectstart`,N),r.removeEventListener(`selectend`,N),r.removeEventListener(`squeeze`,N),r.removeEventListener(`squeezestart`,N),r.removeEventListener(`squeezeend`,N),r.removeEventListener(`end`,P),r.removeEventListener(`inputsourceschange`,ie);for(let e=0;e<C.length;e++){let t=w[e];t!==null&&(w[e]=null,C[e].disconnect(t))}ne=null,re=null,_.reset();for(let e in v)delete v[e];if(e.setRenderTarget(x),p=null,f=null,d=null,r=null,S=null,oe.stop(),n.isPresenting=!1,e.setPixelRatio(O),e.setSize(ee.width,ee.height,!1),k!==null){let e=k.camera;e.fov=k.fov,e.zoom=k.zoom,e.updateProjectionMatrix(),k=null}n.dispatchEvent({type:`sessionend`})}function ie(e){for(let t=0;t<e.removed.length;t++){let n=e.removed[t],r=w.indexOf(n);r>=0&&(w[r]=null,C[r].disconnect(n))}for(let t=0;t<e.added.length;t++){let n=e.added[t],r=w.indexOf(n);if(r===-1){for(let e=0;e<C.length;e++)if(e>=w.length){w.push(n),r=e;break}else if(w[e]===null){w[e]=n,r=e;break}if(r===-1)break}let i=C[r];i&&i.connect(n)}}function F(e,t){t===null?e.matrixWorld.copy(e.matrix):e.matrixWorld.multiplyMatrices(t.matrixWorld,e.matrix),e.matrixWorldInverse.copy(e.matrixWorld).invert()}this.cameraAutoUpdate=!0,this.enabled=!1,this.isPresenting=!1,this.getController=function(e){let t=C[e];return t===void 0&&(t=new so,C[e]=t),t.getTargetRaySpace()},this.getControllerGrip=function(e){let t=C[e];return t===void 0&&(t=new so,C[e]=t),t.getGripSpace()},this.getHand=function(e){let t=C[e];return t===void 0&&(t=new so,C[e]=t),t.getHandSpace()},this.setFramebufferScaleFactor=function(e){i=e,n.isPresenting===!0&&B(`WebXRManager: Cannot change framebuffer scale while presenting.`)},this.setReferenceSpaceType=function(e){o=e,n.isPresenting===!0&&B(`WebXRManager: Cannot change reference space type while presenting.`)},this.getReferenceSpace=function(){return c||a},this.setReferenceSpace=function(e){c=e},this.getBaseLayer=function(){return f===null?p:f},this.getBinding=function(){return d===null&&g&&(d=new XRWebGLBinding(r,t)),d},this.getFrame=function(){return m},this.getSession=function(){return r},this.setSession=async function(l){if((r=l)!==null){if(x=e.getRenderTarget(),r.addEventListener(`select`,N),r.addEventListener(`selectstart`,N),r.addEventListener(`selectend`,N),r.addEventListener(`squeeze`,N),r.addEventListener(`squeezestart`,N),r.addEventListener(`squeezeend`,N),r.addEventListener(`end`,P),r.addEventListener(`inputsourceschange`,ie),y.xrCompatible!==!0&&await t.makeXRCompatible(),O=e.getPixelRatio(),e.getSize(ee),g&&`createProjectionLayer`in XRWebGLBinding.prototype){let n=null,a=null,o=null;y.depth&&(o=y.stencil?t.DEPTH24_STENCIL8:t.DEPTH_COMPONENT24,n=y.stencil?D:E,a=y.stencil?b:h);let s={colorFormat:t.RGBA8,depthFormat:o,scaleFactor:i};d=this.getBinding(),f=d.createProjectionLayer(s),r.updateRenderState({layers:[f]}),e.setPixelRatio(1),e.setSize(f.textureWidth,f.textureHeight,!1),S=new ci(f.textureWidth,f.textureHeight,{format:T,type:u,depthTexture:new eh(f.textureWidth,f.textureHeight,a,void 0,void 0,void 0,void 0,void 0,void 0,n),stencilBuffer:y.stencil,colorSpace:e.outputColorSpace,samples:y.antialias?4:0,resolveDepthBuffer:f.ignoreDepthValues===!1,resolveStencilBuffer:f.ignoreDepthValues===!1,storeMultisampledDepthBuffer:f.ignoreDepthValues===!1,storeMultisampledStencilBuffer:f.ignoreDepthValues===!1})}else{let n={antialias:y.antialias,alpha:!0,depth:y.depth,stencil:y.stencil,framebufferScaleFactor:i};p=new XRWebGLLayer(r,t,n),r.updateRenderState({baseLayer:p}),e.setPixelRatio(1),e.setSize(p.framebufferWidth,p.framebufferHeight,!1),S=new ci(p.framebufferWidth,p.framebufferHeight,{format:T,type:u,colorSpace:e.outputColorSpace,stencilBuffer:y.stencil,resolveDepthBuffer:p.ignoreDepthValues===!1,resolveStencilBuffer:p.ignoreDepthValues===!1,storeMultisampledDepthBuffer:p.ignoreDepthValues===!1,storeMultisampledStencilBuffer:p.ignoreDepthValues===!1})}S.isXRRenderTarget=!0,this.setFoveation(s),c=null,a=await r.requestReferenceSpace(o),oe.setContext(r),oe.start(),n.isPresenting=!0,n.dispatchEvent({type:`sessionstart`})}},this.getEnvironmentBlendMode=function(){if(r!==null)return r.environmentBlendMode},this.getDepthTexture=function(){return _.getDepthTexture()},this.updateCamera=function(e){if(r===null)return;let t=e.near,n=e.far;_.texture!==null&&(_.depthNear>0&&(t=_.depthNear),_.depthFar>0&&(n=_.depthFar)),M.near=te.near=A.near=t,M.far=te.far=A.far=n,(ne!==M.near||re!==M.far)&&(r.updateRenderState({depthNear:M.near,depthFar:M.far}),ne=M.near,re=M.far),M.layers.mask=e.layers.mask|6,A.layers.mask=M.layers.mask&-5,te.layers.mask=M.layers.mask&-3;let i=e.parent,a=M.cameras;F(M,i);for(let e=0;e<a.length;e++)F(a[e],i);M.projectionMatrix.copy(A.projectionMatrix),M.projectionMatrixInverse.copy(A.projectionMatrixInverse),k===null&&e.isPerspectiveCamera&&(k={camera:e,fov:e.fov,zoom:e.zoom}),function(e,t,n){n===null?e.matrix.copy(t.matrixWorld):(e.matrix.copy(n.matrixWorld),e.matrix.invert(),e.matrix.multiply(t.matrixWorld)),e.matrix.decompose(e.position,e.quaternion,e.scale),e.updateMatrixWorld(!0),e.projectionMatrix.copy(t.projectionMatrix),e.projectionMatrixInverse.copy(t.projectionMatrixInverse),e.isPerspectiveCamera&&(e.fov=tr*2*Math.atan(1/e.projectionMatrix.elements[5]),e.zoom=1)}(e,M,i)},this.getCamera=function(){return M},this.getFoveation=function(){if(f!==null||p!==null)return s},this.setFoveation=function(e){s=e,f!==null&&(f.fixedFoveation=e),p!==null&&p.fixedFoveation!==void 0&&(p.fixedFoveation=e)},this.hasDepthSensing=function(){return _.texture!==null},this.getDepthSensingMesh=function(){return _.getMesh(M)},this.getCameraTexture=function(e){return v[e]};let ae=null,oe=new cv;oe.setAnimationLoop(function(t,i){if(l=i.getViewerPose(c||a),m=i,l!==null){let t=l.views;p!==null&&(e.setRenderTargetFramebuffer(S,p.framebuffer),e.setRenderTarget(S));let i=!1;t.length!==M.cameras.length&&(M.cameras.length=0,i=!0);for(let n=0;n<t.length;n++){let r=t[n],a=null;if(p!==null)a=p.getViewport(r);else{let t=d.getViewSubImage(f,r);a=t.viewport,n===0&&(e.setRenderTargetTextures(S,t.colorTexture,t.depthStencilTexture),e.setRenderTarget(S))}let o=j[n];o===void 0&&(o=new a0,o.layers.enable(n),o.viewport=new oi,j[n]=o),o.matrix.fromArray(r.transform.matrix),o.matrix.decompose(o.position,o.quaternion,o.scale),o.projectionMatrix.fromArray(r.projectionMatrix),o.projectionMatrixInverse.copy(o.projectionMatrix).invert(),o.viewport.set(a.x,a.y,a.width,a.height),n===0&&(M.matrix.copy(o.matrix),M.matrix.decompose(M.position,M.quaternion,M.scale)),i===!0&&M.cameras.push(o)}let a=r.enabledFeatures;if(a&&a.includes(`depth-sensing`)&&r.depthUsage==`gpu-optimized`&&g){d=n.getBinding();let e=d.getDepthInformation(t[0]);e&&e.isValid&&e.texture&&_.init(e,r.renderState)}if(a&&a.includes(`camera-access`)&&g){e.state.unbindTexture(),d=n.getBinding();for(let e=0;e<t.length;e++){let n=t[e].camera;if(n){let e=v[n];e||(e=new nh,v[n]=e);let t=d.getCameraImage(n);e.sourceTexture=t}}}}for(let e=0;e<C.length;e++){let t=w[e],n=C[e];t!==null&&n!==void 0&&n.update(t,i,c||a)}ae&&ae(t,i),i.detectedPlanes&&n.dispatchEvent({type:`planesdetected`,data:i}),m=null}),this.setAnimationLoop=function(e){ae=e},this.dispose=function(){}}},hx=new di,gx=new G;gx.set(-1,0,0,0,1,0,0,0,1);function _x(e,t){function n(e,t){e.matrixAutoUpdate===!0&&e.updateMatrix(),t.value.copy(e.matrix)}function r(e,r){e.opacity.value=r.opacity,r.color&&e.diffuse.value.copy(r.color),r.emissive&&e.emissive.value.copy(r.emissive).multiplyScalar(r.emissiveIntensity),r.map&&(e.map.value=r.map,n(r.map,e.mapTransform)),r.alphaMap&&(e.alphaMap.value=r.alphaMap,n(r.alphaMap,e.alphaMapTransform)),r.bumpMap&&(e.bumpMap.value=r.bumpMap,n(r.bumpMap,e.bumpMapTransform),e.bumpScale.value=r.bumpScale,r.side===1&&(e.bumpScale.value*=-1)),r.normalMap&&(e.normalMap.value=r.normalMap,n(r.normalMap,e.normalMapTransform),e.normalScale.value.copy(r.normalScale),r.side===1&&e.normalScale.value.negate()),r.displacementMap&&(e.displacementMap.value=r.displacementMap,n(r.displacementMap,e.displacementMapTransform),e.displacementScale.value=r.displacementScale,e.displacementBias.value=r.displacementBias),r.emissiveMap&&(e.emissiveMap.value=r.emissiveMap,n(r.emissiveMap,e.emissiveMapTransform)),r.specularMap&&(e.specularMap.value=r.specularMap,n(r.specularMap,e.specularMapTransform)),r.alphaTest>0&&(e.alphaTest.value=r.alphaTest);let i=t.get(r),a=i.envMap,o=i.envMapRotation;a&&(e.envMap.value=a,e.envMapRotation.value.setFromMatrix4(hx.makeRotationFromEuler(o)).transpose(),a.isCubeTexture&&a.isRenderTargetTexture===!1&&e.envMapRotation.value.premultiply(gx),e.reflectivity.value=r.reflectivity,e.ior.value=r.ior,e.refractionRatio.value=r.refractionRatio),r.lightMap&&(e.lightMap.value=r.lightMap,e.lightMapIntensity.value=r.lightMapIntensity,n(r.lightMap,e.lightMapTransform)),r.aoMap&&(e.aoMap.value=r.aoMap,e.aoMapIntensity.value=r.aoMapIntensity,n(r.aoMap,e.aoMapTransform))}return{refreshFogUniforms:function(t,n){n.color.getRGB(t.fogColor.value,_g(e)),n.isFog?(t.fogNear.value=n.near,t.fogFar.value=n.far):n.isFogExp2&&(t.fogDensity.value=n.density)},refreshMaterialUniforms:function(e,i,a,o,s){i.isNodeMaterial?i.uniformsNeedUpdate=!1:i.isMeshBasicMaterial?r(e,i):i.isMeshLambertMaterial?(r(e,i),i.envMap&&(e.envMapIntensity.value=i.envMapIntensity)):i.isMeshToonMaterial?(r(e,i),function(e,t){t.gradientMap&&(e.gradientMap.value=t.gradientMap)}(e,i)):i.isMeshPhongMaterial?(r(e,i),function(e,t){e.specular.value.copy(t.specular),e.shininess.value=Math.max(t.shininess,1e-4)}(e,i),i.envMap&&(e.envMapIntensity.value=i.envMapIntensity)):i.isMeshStandardMaterial?(r(e,i),function(e,t){e.metalness.value=t.metalness,t.metalnessMap&&(e.metalnessMap.value=t.metalnessMap,n(t.metalnessMap,e.metalnessMapTransform)),e.roughness.value=t.roughness,t.roughnessMap&&(e.roughnessMap.value=t.roughnessMap,n(t.roughnessMap,e.roughnessMapTransform)),t.envMap&&(e.envMapIntensity.value=t.envMapIntensity)}(e,i),i.isMeshPhysicalMaterial&&function(e,t,r){e.ior.value=t.ior,t.diffuseRoughness>0&&(e.diffuseRoughness.value=t.diffuseRoughness,t.diffuseRoughnessMap&&(e.diffuseRoughnessMap.value=t.diffuseRoughnessMap,n(t.diffuseRoughnessMap,e.diffuseRoughnessMapTransform))),t.sheen>0&&(e.sheenColor.value.copy(t.sheenColor).multiplyScalar(t.sheen),e.sheenRoughness.value=t.sheenRoughness,t.sheenColorMap&&(e.sheenColorMap.value=t.sheenColorMap,n(t.sheenColorMap,e.sheenColorMapTransform)),t.sheenRoughnessMap&&(e.sheenRoughnessMap.value=t.sheenRoughnessMap,n(t.sheenRoughnessMap,e.sheenRoughnessMapTransform))),t.clearcoat>0&&(e.clearcoat.value=t.clearcoat,e.clearcoatRoughness.value=t.clearcoatRoughness,t.clearcoatMap&&(e.clearcoatMap.value=t.clearcoatMap,n(t.clearcoatMap,e.clearcoatMapTransform)),t.clearcoatRoughnessMap&&(e.clearcoatRoughnessMap.value=t.clearcoatRoughnessMap,n(t.clearcoatRoughnessMap,e.clearcoatRoughnessMapTransform)),t.clearcoatNormalMap&&(e.clearcoatNormalMap.value=t.clearcoatNormalMap,n(t.clearcoatNormalMap,e.clearcoatNormalMapTransform),e.clearcoatNormalScale.value.copy(t.clearcoatNormalScale),t.side===1&&e.clearcoatNormalScale.value.negate())),t.dispersion>0&&(e.dispersion.value=t.dispersion),t.retroreflectivity>0&&(e.retroreflectivity.value=t.retroreflectivity),t.iridescence>0&&(e.iridescence.value=t.iridescence,e.iridescenceIOR.value=t.iridescenceIOR,e.iridescenceThicknessMinimum.value=t.iridescenceThicknessMinimum,e.iridescenceThicknessMaximum.value=t.iridescenceThicknessMaximum,t.iridescenceMap&&(e.iridescenceMap.value=t.iridescenceMap,n(t.iridescenceMap,e.iridescenceMapTransform)),t.iridescenceThicknessMap&&(e.iridescenceThicknessMap.value=t.iridescenceThicknessMap,n(t.iridescenceThicknessMap,e.iridescenceThicknessMapTransform))),t.transmission>0&&(e.transmission.value=t.transmission,e.transmissionSamplerMap.value=r.texture,e.transmissionSamplerSize.value.set(r.width,r.height),t.transmissionMap&&(e.transmissionMap.value=t.transmissionMap,n(t.transmissionMap,e.transmissionMapTransform)),e.thickness.value=t.thickness,t.thicknessMap&&(e.thicknessMap.value=t.thicknessMap,n(t.thicknessMap,e.thicknessMapTransform)),e.attenuationDistance.value=t.attenuationDistance,e.attenuationColor.value.copy(t.attenuationColor)),t.anisotropy>0&&(e.anisotropyVector.value.set(t.anisotropy*Math.cos(t.anisotropyRotation),t.anisotropy*Math.sin(t.anisotropyRotation)),t.anisotropyMap&&(e.anisotropyMap.value=t.anisotropyMap,n(t.anisotropyMap,e.anisotropyMapTransform))),e.specularIntensity.value=t.specularIntensity,e.specularColor.value.copy(t.specularColor),t.specularColorMap&&(e.specularColorMap.value=t.specularColorMap,n(t.specularColorMap,e.specularColorMapTransform)),t.specularIntensityMap&&(e.specularIntensityMap.value=t.specularIntensityMap,n(t.specularIntensityMap,e.specularIntensityMapTransform))}(e,i,s)):i.isMeshMatcapMaterial?(r(e,i),function(e,t){t.matcap&&(e.matcap.value=t.matcap)}(e,i)):i.isMeshDepthMaterial?r(e,i):i.isMeshDistanceMaterial?(r(e,i),function(e,n){let r=t.get(n).light;e.referencePosition.value.setFromMatrixPosition(r.matrixWorld),e.nearDistance.value=r.shadow.camera.near,e.farDistance.value=r.shadow.camera.far}(e,i)):i.isMeshNormalMaterial?r(e,i):i.isLineBasicMaterial?(function(e,t){e.diffuse.value.copy(t.color),e.opacity.value=t.opacity,t.map&&(e.map.value=t.map,n(t.map,e.mapTransform))}(e,i),i.isLineDashedMaterial&&function(e,t){e.dashSize.value=t.dashSize,e.totalSize.value=t.dashSize+t.gapSize,e.scale.value=t.scale}(e,i)):i.isPointsMaterial?function(e,t,r,i){e.diffuse.value.copy(t.color),e.opacity.value=t.opacity,e.size.value=t.size*r,e.scale.value=i*.5,t.map&&(e.map.value=t.map,n(t.map,e.uvTransform)),t.alphaMap&&(e.alphaMap.value=t.alphaMap,n(t.alphaMap,e.alphaMapTransform)),t.alphaTest>0&&(e.alphaTest.value=t.alphaTest)}(e,i,a,o):i.isSpriteMaterial?function(e,t){e.diffuse.value.copy(t.color),e.opacity.value=t.opacity,e.rotation.value=t.rotation,t.map&&(e.map.value=t.map,n(t.map,e.mapTransform)),t.alphaMap&&(e.alphaMap.value=t.alphaMap,n(t.alphaMap,e.alphaMapTransform)),t.alphaTest>0&&(e.alphaTest.value=t.alphaTest)}(e,i):i.isShadowMaterial?(e.color.value.copy(i.color),e.opacity.value=i.opacity):i.isShaderMaterial&&(i.uniformsNeedUpdate=!1)}}}function e5(e,t,n,r){let i={},a={};function o(t,n,r,i){if(function(e,t,n,r){let i=e.value,a=t+`_`+n;if(Array.isArray(i)){r[a]===void 0&&(r[a]=[]);let e=r[a],t=!1;for(let n=0;n<i.length;n++)c(i[n],e,n)===!0&&(t=!0);return t}return c(i,r,a)}(t,n,r,i)===!0){let n=t.__offset,r=t.value;if(Array.isArray(r)){let e=0;for(let n=0;n<r.length;n++){let i=r[n],a=l(i,!0);s(i,t.__data,e),e+=a.storage/Float32Array.BYTES_PER_ELEMENT}}else s(r,t.__data,0);e.bufferSubData(e.UNIFORM_BUFFER,n,t.__data)}}function s(e,t,n){typeof e==`number`||typeof e==`boolean`?t[n]=e:e.isMatrix3?(t[n]=e.elements[0],t[n+1]=e.elements[1],t[n+2]=e.elements[2],t[n+3]=0,t[n+4]=e.elements[3],t[n+5]=e.elements[4],t[n+6]=e.elements[5],t[n+7]=0,t[n+8]=e.elements[6],t[n+9]=e.elements[7],t[n+10]=e.elements[8],t[n+11]=0):ArrayBuffer.isView(e)?t.set(e.subarray(0,t.length-n),n):e.toArray(t,n)}function c(e,t,n){if(t[n]===void 0)return t[n]=typeof e==`number`||typeof e==`boolean`?e:ArrayBuffer.isView(e)?e.slice():e.clone(),!0;{let r=t[n];if(typeof e==`number`||typeof e==`boolean`){if(r!==e)return t[n]=e,!0}else if(ArrayBuffer.isView(e))return!0;else if(r.equals(e)===!1)return r.copy(e),!0}return!1}function l(e,t){let n={boundary:0,storage:0};return typeof e==`number`||typeof e==`boolean`?(n.boundary=4,n.storage=4):e.isVector2?(n.boundary=8,n.storage=8):e.isVector3||e.isColor?(n.boundary=16,n.storage=12):e.isVector4?(n.boundary=16,n.storage=16):e.isMatrix3?(n.boundary=16,n.storage=48):e.isMatrix4?(n.boundary=16,n.storage=64):e.isTexture?B(`WebGLRenderer: Texture samplers can not be part of an uniforms group.`):ArrayBuffer.isView(e)?(n.boundary=16,n.storage=e.byteLength):B(`WebGLRenderer: Unsupported uniform value type.`,e),t===!0&&(n.boundary=16,n.storage=Math.ceil(n.storage/16)*16),n}function u(t){let n=t.target;n.removeEventListener(`dispose`,u),e.deleteBuffer(i[n.id]),delete i[n.id],delete a[n.id]}return{bind:function(e,t){let n=t.program;r.uniformBlockBinding(e,n,i[e.id])},update:function(n,s){let c=i[n.id];c===void 0&&(function(e){let t=e.uniforms,n=0;for(let e=0,r=t.length;e<r;e++){let r=Array.isArray(t[e])?t[e]:[t[e]];for(let i=0,a=r.length;i<a;i++){let a=r[i],o=Array.isArray(a.value)?a.value:[a.value],s=Array.isArray(t[e])||Array.isArray(a.value),c=n;for(let e=0,t=o.length;e<t;e++){let t=l(o[e],s),r=n%16,i=r%t.boundary,a=r+i;n+=i,a!==0&&16-a<t.storage&&(n+=16-a),e===0&&(c=n),n+=t.storage}a.__data=new(a.type===`int`?Int32Array:a.type===`uint`?Uint32Array:Float32Array)((n-c)/Float32Array.BYTES_PER_ELEMENT),a.__offset=c}}let r=n%16;return r>0&&(n+=16-r),e.__size=n,e.__cache={},this}(n),c=function(t){let n=e.createBuffer(),r=t.__size,i=t.usage;return e.bindBuffer(e.UNIFORM_BUFFER,n),e.bufferData(e.UNIFORM_BUFFER,r,i),e.bindBuffer(e.UNIFORM_BUFFER,null),n}(n),i[n.id]=c,n.addEventListener(`dispose`,u));let d=s.program;r.updateUBOMapping(n,d);let f=t.render.frame;a[n.id]!==f&&(function(t){let n=i[t.id],r=t.uniforms,a=t.__cache;e.bindBuffer(e.UNIFORM_BUFFER,n);for(let e=0,t=r.length;e<t;e++){let t=r[e];if(Array.isArray(t))for(let n=0,r=t.length;n<r;n++)o(t[n],e,n,a);else o(t,e,0,a)}e.bindBuffer(e.UNIFORM_BUFFER,null)}(n),a[n.id]=f)},dispose:function(){for(let t in i)e.deleteBuffer(i[t]);i={},a={}}}}var t5=new Uint16Array([12469,15057,12620,14925,13266,14620,13807,14376,14323,13990,14545,13625,14713,13328,14840,12882,14931,12528,14996,12233,15039,11829,15066,11525,15080,11295,15085,10976,15082,10705,15073,10495,13880,14564,13898,14542,13977,14430,14158,14124,14393,13732,14556,13410,14702,12996,14814,12596,14891,12291,14937,11834,14957,11489,14958,11194,14943,10803,14921,10506,14893,10278,14858,9960,14484,14039,14487,14025,14499,13941,14524,13740,14574,13468,14654,13106,14743,12678,14818,12344,14867,11893,14889,11509,14893,11180,14881,10751,14852,10428,14812,10128,14765,9754,14712,9466,14764,13480,14764,13475,14766,13440,14766,13347,14769,13070,14786,12713,14816,12387,14844,11957,14860,11549,14868,11215,14855,10751,14825,10403,14782,10044,14729,9651,14666,9352,14599,9029,14967,12835,14966,12831,14963,12804,14954,12723,14936,12564,14917,12347,14900,11958,14886,11569,14878,11247,14859,10765,14828,10401,14784,10011,14727,9600,14660,9289,14586,8893,14508,8533,15111,12234,15110,12234,15104,12216,15092,12156,15067,12010,15028,11776,14981,11500,14942,11205,14902,10752,14861,10393,14812,9991,14752,9570,14682,9252,14603,8808,14519,8445,14431,8145,15209,11449,15208,11451,15202,11451,15190,11438,15163,11384,15117,11274,15055,10979,14994,10648,14932,10343,14871,9936,14803,9532,14729,9218,14645,8742,14556,8381,14461,8020,14365,7603,15273,10603,15272,10607,15267,10619,15256,10631,15231,10614,15182,10535,15118,10389,15042,10167,14963,9787,14883,9447,14800,9115,14710,8665,14615,8318,14514,7911,14411,7507,14279,7198,15314,9675,15313,9683,15309,9712,15298,9759,15277,9797,15229,9773,15166,9668,15084,9487,14995,9274,14898,8910,14800,8539,14697,8234,14590,7790,14479,7409,14367,7067,14178,6621,15337,8619,15337,8631,15333,8677,15325,8769,15305,8871,15264,8940,15202,8909,15119,8775,15022,8565,14916,8328,14804,8009,14688,7614,14569,7287,14448,6888,14321,6483,14088,6171,15350,7402,15350,7419,15347,7480,15340,7613,15322,7804,15287,7973,15229,8057,15148,8012,15046,7846,14933,7611,14810,7357,14682,7069,14552,6656,14421,6316,14251,5948,14007,5528,15356,5942,15356,5977,15353,6119,15348,6294,15332,6551,15302,6824,15249,7044,15171,7122,15070,7050,14949,6861,14818,6611,14679,6349,14538,6067,14398,5651,14189,5311,13935,4958,15359,4123,15359,4153,15356,4296,15353,4646,15338,5160,15311,5508,15263,5829,15188,6042,15088,6094,14966,6001,14826,5796,14678,5543,14527,5287,14377,4985,14133,4586,13869,4257,15360,1563,15360,1642,15358,2076,15354,2636,15341,3350,15317,4019,15273,4429,15203,4732,15105,4911,14981,4932,14836,4818,14679,4621,14517,4386,14359,4156,14083,3795,13808,3437,15360,122,15360,137,15358,285,15355,636,15344,1274,15322,2177,15281,2765,15215,3223,15120,3451,14995,3569,14846,3567,14681,3466,14511,3305,14344,3121,14037,2800,13753,2467,15360,0,15360,1,15359,21,15355,89,15346,253,15325,479,15287,796,15225,1148,15133,1492,15008,1749,14856,1882,14685,1886,14506,1783,14324,1608,13996,1398,13702,1183]),n5=null,r5=class{constructor(e={}){let{canvas:t=function(){let e=un(`canvas`);return e.style.display=`block`,e}(),context:n=null,depth:r=!0,stencil:i=!1,alpha:a=!1,antialias:o=!1,premultipliedAlpha:c=!0,preserveDrawingBuffer:d=!1,powerPreference:f=`default`,failIfMajorPerformanceCaveat:m=!1,reversedDepthBuffer:g=!1,outputBufferType:x=u}=e;this.isWebGLRenderer=!0;let S;if(n!==null){if(typeof WebGLRenderingContext<`u`&&n instanceof WebGLRenderingContext)throw Error(`THREE.WebGLRenderer: WebGL 1 is not supported since r163.`);S=n.getContextAttributes().alpha}else S=a;let C=x,w=new Set([te,A,O]),T=new Set([u,h,p,b,v,y]),E=new Uint32Array(4),D=new Int32Array(4),ee={textures:[],min:[],max:[],resolution:[],intensity:[]},j=null,M=null,ne=[],re=[],N=null;this.domElement=t,this.debug={checkShaderErrors:!0,diagnostics:{keywords:!1},onShaderError:null},this.autoClear=!0,this.autoClearColor=!0,this.autoClearDepth=!0,this.autoClearStencil=!0,this.sortObjects=!0,this.clippingPlanes=[],this.localClippingEnabled=!1,this.toneMapping=0,this.toneMappingExposure=1,this.transmissionResolutionScale=1;let P=this,ie=!1,F=null,ae=null,oe=null,se=null;this._outputColorSpace=rn;let ce=0,le=0,ue=null,de=-1,fe=null,pe=new oi,me=new oi,he=null,ge=new q(0),_e=0,et=t.width,tt=t.height,nt=1,rt=null,it=null,at=new oi(0,0,et,tt),ot=new oi(0,0,et,tt),st=!1,ct=new dp,lt=new pp,ut=!1,dt=!1,ft=new di,pt=new W,mt=new oi,ht={background:null,fog:null,environment:null,overrideMaterial:null,isScene:!0},gt=!1;function _t(){return ue===null?nt:1}let I=n;function en(e,n){return t.getContext(e,n)}let tn,nn,L,an,R,z,on,sn,cn,dn,pn,mn,hn,gn,_n,er,tr,nr,H,rr,ir,ar,or;try{let e={alpha:!0,depth:r,stencil:i,antialias:o,premultipliedAlpha:c,preserveDrawingBuffer:d,powerPreference:f,failIfMajorPerformanceCaveat:m};if(`setAttribute`in t&&t.setAttribute(`data-engine`,`three.js r188`),t.addEventListener(`webglcontextlost`,cr,!1),t.addEventListener(`webglcontextrestored`,lr,!1),t.addEventListener(`webglcontextcreationerror`,ur,!1),I===null){let t=`webgl2`;if((I=en(t,e))===null)throw en(t)?Error(`THREE.WebGLRenderer: Error creating WebGL context with your selected attributes.`):Error(`THREE.WebGLRenderer: Error creating WebGL context.`)}sr()}catch(e){throw t.removeEventListener(`webglcontextlost`,cr,!1),t.removeEventListener(`webglcontextrestored`,lr,!1),t.removeEventListener(`webglcontextcreationerror`,ur,!1),V(`WebGLRenderer: `+e.message),e}function sr(){tn=new r2(I),tn.init(),ir=new ux(I,tn),nn=new ly(I,tn,e,ir),L=new cx(I,tn),nn.reversedDepthBuffer&&g&&L.buffers.depth.setReversed(!0),ae=I.createFramebuffer(),oe=I.createFramebuffer(),se=I.createFramebuffer(),an=new o2(I),R=new s8,z=new lx(I,tn,L,R,nn,ir,an),on=new n2(P),sn=new lv(I),ar=new sy(I,sn),cn=new i2(I,sn,an,ar),dn=new c2(I,cn,sn,ar,an),nr=new s2(I,nn,z),_n=new uy(R),pn=new o8(P,on,tn,nn,ar,_n),mn=new _x(P,R),hn=new d8,gn=new _8(tn),tr=new oy(P,on,L,dn,S,c),er=new sx(P,dn,nn),or=new e5(I,an,nn,L),H=new cy(I,tn,an),rr=new a2(I,tn,an),an.programs=pn.programs,P.capabilities=nn,P.extensions=tn,P.properties=R,P.renderLists=hn,P.shadowMap=er,P.state=L,P.info=an}C!==1009&&(N=new u2(C,t.width,t.height,o,r,i));let U=new mx(P,I);function cr(e){e.preventDefault(),fn(`WebGLRenderer: Context Lost.`),ie=!0}function lr(){fn(`WebGLRenderer: Context Restored.`),ie=!1;let e=an.autoReset,t=er.enabled,n=er.autoUpdate,r=er.needsUpdate,i=er.type;sr(),an.autoReset=e,er.enabled=t,er.autoUpdate=n,er.needsUpdate=r,er.type=i}function ur(e){V(`WebGLRenderer: A WebGL context could not be created. Reason: `,e.statusMessage)}function G(e){let t=e.target;t.removeEventListener(`dispose`,G),function(e){(function(e){let t=R.get(e).programs;t!==void 0&&(t.forEach(function(e){pn.releaseProgram(e)}),e.isShaderMaterial||e.isNodeMaterial)&&pn.releaseShaderCache(e)})(e),R.remove(e)}(t)}function dr(e,t,n,r){F!==null&&e.isNodeMaterial&&F.setObject(r,e),ut===!0&&_n.setState(e,n,!1),e.transparent===!0&&e.side===2&&e.forceSinglePass===!1?(e.side=1,e.needsUpdate=!0,ii(e,t,r),e.side=0,e.needsUpdate=!0,ii(e,t,r),e.side=2):ii(e,t,r)}this.xr=U,this.getContext=function(){return I},this.getContextAttributes=function(){return I.getContextAttributes()},this.forceContextLoss=function(){let e=tn.get(`WEBGL_lose_context`);e&&e.loseContext()},this.forceContextRestore=function(){let e=tn.get(`WEBGL_lose_context`);e&&e.restoreContext()},this.getPixelRatio=function(){return nt},this.setPixelRatio=function(e){e!==void 0&&e!==nt&&(nt=e,this.setSize(et,tt,!1))},this.getSize=function(e){return e.set(et,tt)},this.setSize=function(e,n,r=!0){U.isPresenting?B(`WebGLRenderer: Can't change size while VR device is presenting.`):(et=e,tt=n,t.width=Math.floor(e*nt),t.height=Math.floor(n*nt),r===!0&&(t.style.width=e+`px`,t.style.height=n+`px`),N!==null&&N.setSize(t.width,t.height),this.setViewport(0,0,e,n))},this.getDrawingBufferSize=function(e){return e.set(et*nt,tt*nt).floor()},this.setDrawingBufferSize=function(e,n,r){et=e,tt=n,nt=r,t.width=Math.floor(e*r),t.height=Math.floor(n*r),N!==null&&N.setSize(t.width,t.height),this.setViewport(0,0,e,n)},this.setEffects=function(e){if(C===1009)V(`WebGLRenderer: setEffects() requires outputBufferType set to HalfFloatType or FloatType.`);else{if(e){for(let t=0;t<e.length;t++)if(e[t].isOutputPass===!0){B(`WebGLRenderer: OutputPass is not needed in setEffects(). Tone mapping and color space conversion are applied automatically.`);break}}N.setEffects(e||[])}},this.getCurrentViewport=function(e){return e.copy(pe)},this.getViewport=function(e){return e.copy(at)},this.setViewport=function(e,t,n,r){e.isVector4?at.set(e.x,e.y,e.z,e.w):at.set(e,t,n,r),L.viewport(pe.copy(at).multiplyScalar(_t()).round())},this.getScissor=function(e){return e.copy(ot)},this.setScissor=function(e,t,n,r){e.isVector4?ot.set(e.x,e.y,e.z,e.w):ot.set(e,t,n,r),L.scissor(me.copy(ot).multiplyScalar(_t()).round())},this.getScissorTest=function(){return st},this.setScissorTest=function(e){L.setScissorTest(st=e)},this.setOpaqueSort=function(e){rt=e},this.setTransparentSort=function(e){it=e},this.getClearColor=function(e){return e.copy(tr.getClearColor())},this.setClearColor=function(){tr.setClearColor(...arguments)},this.getClearAlpha=function(){return tr.getClearAlpha()},this.setClearAlpha=function(){tr.setClearAlpha(...arguments)},this.clear=function(e=!0,t=!0,n=!0){let r=0;if(e){let e=!1;if(ue!==null){let t=ue.texture.format;e=w.has(t)}if(e){let e=ue.texture.type,t=T.has(e),n=tr.getClearColor(),r=tr.getClearAlpha(),i=n.r,a=n.g,o=n.b;t?(E[0]=i,E[1]=a,E[2]=o,E[3]=r,I.clearBufferuiv(I.COLOR,0,E)):(D[0]=i,D[1]=a,D[2]=o,D[3]=r,I.clearBufferiv(I.COLOR,0,D))}else r|=I.COLOR_BUFFER_BIT}t&&(r|=I.DEPTH_BUFFER_BIT,this.state.buffers.depth.setMask(!0)),n&&(r|=I.STENCIL_BUFFER_BIT,this.state.buffers.stencil.setMask(0xffffffff)),r!==0&&I.clear(r)},this.clearColor=function(){this.clear(!0,!1,!1)},this.clearDepth=function(){this.clear(!1,!0,!1)},this.clearStencil=function(){this.clear(!1,!1,!0)},this.setNodesHandler=function(e){e.setRenderer(this),F=e},this.dispose=function(){t.removeEventListener(`webglcontextlost`,cr,!1),t.removeEventListener(`webglcontextrestored`,lr,!1),t.removeEventListener(`webglcontextcreationerror`,ur,!1),N!==null&&N.dispose(),tr.dispose(),hn.dispose(),gn.dispose(),z.dispose(),R.dispose(),on.dispose(),dn.dispose(),cn.dispose(),ar.dispose(),or.dispose(),pn.dispose(),U.dispose(),U.removeEventListener(`sessionstart`,pr),U.removeEventListener(`sessionend`,mr),hr.stop()},this.renderBufferDirect=function(e,t,n,r,i,a){t===null&&(t=ht);let o=i.isMesh&&i.matrixWorld.determinantAffine()<0,c=function(e,t,n,r,i){t.isScene!==!0&&(t=ht),z.resetTextureUnits();let a=t.fog,o=r.isMeshStandardMaterial||r.isMeshLambertMaterial||r.isMeshPhongMaterial?t.environment:null,c=ue===null?P.outputColorSpace:ue.isXRRenderTarget===!0?ue.texture.colorSpace:K.workingColorSpace,l=r.isMeshStandardMaterial||r.isMeshLambertMaterial&&!r.envMap||r.isMeshPhongMaterial&&!r.envMap,u=on.get(r.envMap||o,l),d=r.vertexColors===!0&&!!n.attributes.color&&n.attributes.color.itemSize===4,f=!!n.attributes.tangent&&(!!r.normalMap||r.anisotropy>0),p=!!n.morphAttributes.position,m=!!n.morphAttributes.normal,h=!!n.morphAttributes.color,g=0;r.toneMapped&&(ue===null||ue.isXRRenderTarget===!0)&&(g=P.toneMapping);let v=n.morphAttributes.position||n.morphAttributes.normal||n.morphAttributes.color,y=v===void 0?0:v.length,b=R.get(r),x=M.state.lights;if(ut===!0&&(dt===!0||e!==fe)){let t=e===fe&&r.id===de;_n.setState(r,e,t)}let S=!1,C=!1;r.version===b.__version?b.needsLights&&b.lightsStateVersion!==x.state.version||i.isBatchedMesh&&b.batching===!1||!i.isBatchedMesh&&b.batching===!0||i.isBatchedMesh&&b.batchingColor===!0&&i._colorsTexture===null||i.isBatchedMesh&&b.batchingColor===!1&&i._colorsTexture!==null||i.isInstancedMesh&&b.instancing===!1||!i.isInstancedMesh&&b.instancing===!0||i.isSkinnedMesh&&b.skinning===!1||!i.isSkinnedMesh&&b.skinning===!0||i.isInstancedMesh&&b.instancingColor===!0&&i.instanceColor===null||i.isInstancedMesh&&b.instancingColor===!1&&i.instanceColor!==null||i.isInstancedMesh&&b.instancingMorph===!0&&i.morphTexture===null||i.isInstancedMesh&&b.instancingMorph===!1&&i.morphTexture!==null?S=!0:b.envMap===u?r.fog===!0&&b.fog!==a||b.numClippingPlanes!==void 0&&(b.numClippingPlanes!==_n.numPlanes||b.numIntersection!==_n.numIntersection)?S=!0:b.vertexAlphas===d&&b.vertexTangents===f&&b.morphTargets===p&&b.morphNormals===m&&b.morphColors===h&&b.morphTargetsCount===y&&b.numLightProbeGrids===ri(M.state.lightProbeGridArray)?(b.outputColorSpace!==c||b.toneMapping!==g)&&(C=!0):S=!0:S=!0:(S=!0,b.__version=r.version);let w=b.currentProgram;(S===!0||C===!0)&&(w=C===!0?function(e,t,n,r,i){let a=R.get(e),o=a.currentProgram.id+`,`+r+`,`+i,s=a.programVariants.get(o);return s===void 0?(s=ii(e,t,n),a.programVariants.set(o,s)):(a.currentProgram=s,a.uniformsList=null,a.outputColorSpace=r,a.toneMapping=i),s}(r,t,i,c,g):ii(r,t,i),F&&r.isNodeMaterial&&F.onUpdateProgram(r,w,b));let T=!1,E=!1,D=!1,O=w.getUniforms(),A=b.uniforms;if(L.useProgram(w.program)&&(D=E=T=!0),r.id!==de&&(de=r.id,E=!0),T||fe!==e){L.buffers.depth.getReversed()&&e.reversedDepth!==!0&&(e._reversedDepth=!0,e.updateProjectionMatrix()),O.setValue(I,`projectionMatrix`,e.projectionMatrix),O.setValue(I,`viewMatrix`,e.matrixWorldInverse);let t=O.map.cameraPosition;t!==void 0&&t.setValue(I,pt.setFromMatrixPosition(e.matrixWorld)),nn.logarithmicDepthBuffer&&O.setValue(I,`logDepthBufFC`,2/(Math.log(e.far+1)/Math.LN2)),(r.isMeshPhongMaterial||r.isMeshToonMaterial||r.isMeshLambertMaterial||r.isMeshBasicMaterial||r.isMeshStandardMaterial||r.isShaderMaterial)&&O.setValue(I,`isOrthographic`,e.isOrthographicCamera===!0),fe!==e&&(fe=e,D=E=!0)}if(b.needsLights&&(x.state.sunShadowMap.length>0&&O.setValue(I,`sunShadowMap`,x.state.sunShadowMap,z),x.state.directionalShadowMap.length>0&&O.setValue(I,`directionalShadowMap`,x.state.directionalShadowMap,z),x.state.spotShadowMap.length>0&&O.setValue(I,`spotShadowMap`,x.state.spotShadowMap,z),x.state.pointShadowMap.length>0&&O.setValue(I,`pointShadowMap`,x.state.pointShadowMap,z)),i.isSkinnedMesh){O.setOptional(I,i,`bindMatrix`),O.setOptional(I,i,`bindMatrixInverse`);let e=i.skeleton;e&&(e.boneTexture===null&&e.computeBoneTexture(),O.setValue(I,`boneTexture`,e.boneTexture,z))}i.isBatchedMesh&&(O.setOptional(I,i,`batchingTexture`),O.setValue(I,`batchingTexture`,i._matricesTexture,z),O.setOptional(I,i,`batchingIdTexture`),O.setValue(I,`batchingIdTexture`,i._indirectTexture,z),O.setOptional(I,i,`batchingColorTexture`),i._colorsTexture!==null&&O.setValue(I,`batchingColorTexture`,i._colorsTexture,z));let te=n.morphAttributes;if((te.position!==void 0||te.normal!==void 0||te.color!==void 0)&&nr.update(i,n,w),(E||b.receiveShadow!==i.receiveShadow)&&(b.receiveShadow=i.receiveShadow,O.setValue(I,`receiveShadow`,i.receiveShadow)),(r.isMeshStandardMaterial||r.isMeshLambertMaterial||r.isMeshPhongMaterial)&&r.envMap===null&&t.environment!==null&&(A.envMapIntensity.value=t.environmentIntensity),A.dfgLUT!==void 0&&(A.dfgLUT.value=(n5===null&&(n5=new ip(t5,16,16,k,_),n5.name=`DFG_LUT`,n5.minFilter=s,n5.magFilter=s,n5.wrapS=ch,n5.wrapT=ch,n5.generateMipmaps=!1,n5.needsUpdate=!0),n5)),E){if(O.setValue(I,`toneMappingExposure`,P.toneMappingExposure),b.needsLights&&function(e,t){e.ambientLightColor.needsUpdate=t,e.sunLights.needsUpdate=t,e.sunLightShadows.needsUpdate=t,e.directionalLights.needsUpdate=t,e.directionalLightShadows.needsUpdate=t,e.pointLights.needsUpdate=t,e.pointLightShadows.needsUpdate=t,e.spotLights.needsUpdate=t,e.spotLightShadows.needsUpdate=t,e.rectAreaLights.needsUpdate=t,e.hemisphereLights.needsUpdate=t}(A,D),a&&r.fog===!0&&mn.refreshFogUniforms(A,a),mn.refreshMaterialUniforms(A,r,nt,tt,M.state.transmissionRenderTarget[e.id]),b.needsLights&&b.numLightProbeGrids>0){let e=ee,t=0;for(let n of M.state.lightProbeGridArray)n.texture!==null&&(e.textures[t]=n.texture,e.min[t]=n.boundingBox.min,e.max[t]=n.boundingBox.max,e.resolution[t]=n.resolution,e.intensity[t]=n.intensity,t++);for(let n in e)e[n].length=t;A.probesSH.value=e.textures,A.probesMin.value=e.min,A.probesMax.value=e.max,A.probesResolution.value=e.resolution,A.probesIntensity.value=e.intensity}_6.upload(I,ai(b),A,z)}if(r.isShaderMaterial&&r.uniformsNeedUpdate===!0&&(_6.upload(I,ai(b),A,z),r.uniformsNeedUpdate=!1),r.isSpriteMaterial&&O.setValue(I,`center`,i.center),O.setValue(I,`modelViewMatrix`,i.modelViewMatrix),O.setValue(I,`normalMatrix`,i.normalMatrix),O.setValue(I,`modelMatrix`,i.matrixWorld),r.uniformsGroups!==void 0){let e=r.uniformsGroups;for(let t=0,n=e.length;t<n;t++){let n=e[t];or.update(n,w),or.bind(n,w)}}return w}(e,t,n,r,i);L.setMaterial(r,o);let l=n.index,u=1;if(r.wireframe===!0){if((l=cn.getWireframeAttribute(n))===void 0)return;u=2}let d=n.drawRange,f=n.attributes.position,p=d.start*u,m=(d.start+d.count)*u;a!==null&&(p=Math.max(p,a.start*u),m=Math.min(m,(a.start+a.count)*u)),l===null?f!=null&&(p=Math.max(p,0),m=Math.min(m,f.count)):(p=Math.max(p,0),m=Math.min(m,l.count));let h=m-p;if(h<0||h===1/0)return;ar.setup(i,r,c,n,l);let g,v=H;if(l!==null&&(g=sn.get(l),(v=rr).setIndex(g)),i.isMesh)r.wireframe===!0?(L.setLineWidth(r.wireframeLinewidth*_t()),v.setMode(I.LINES)):v.setMode(I.TRIANGLES);else if(i.isLine){let e=r.linewidth;e===void 0&&(e=1),L.setLineWidth(e*_t()),i.isLineSegments?v.setMode(I.LINES):i.isLineLoop?v.setMode(I.LINE_LOOP):v.setMode(I.LINE_STRIP)}else i.isPoints?v.setMode(I.POINTS):i.isSprite&&v.setMode(I.TRIANGLES);if(i.isBatchedMesh){if(tn.get(`WEBGL_multi_draw`))v.renderMultiDraw(i._multiDrawStarts,i._multiDrawCounts,i._multiDrawCount);else{let e=i._multiDrawStarts,t=i._multiDrawCounts,n=i._multiDrawCount,a=l?sn.get(l).bytesPerElement:1,o=R.get(r).currentProgram.getUniforms();for(let r=0;r<n;r++)o.setValue(I,`_gl_DrawID`,r),v.render(e[r]/a,t[r])}}else if(i.isInstancedMesh)v.renderInstances(p,h,i.count);else if(n.isInstancedBufferGeometry){let e=n._maxInstanceCount===void 0?1/0:n._maxInstanceCount,t=Math.min(n.instanceCount,e);v.renderInstances(p,h,t)}else v.render(p,h)},this.compile=function(e,t,n=null){n===null&&(n=e),F!==null&&F.renderStart(e,t,n),M=gn.get(n),M.init(t),re.push(M),n.traverseVisible(function(e){e.isLight&&e.layers.test(t.layers)&&(M.pushLight(e),e.castShadow&&M.pushShadow(e))}),e!==n&&e.traverseVisible(function(e){e.isLight&&e.layers.test(t.layers)&&(M.pushLight(e),e.castShadow&&M.pushShadow(e))}),M.setupLights(),F!==null&&F.updateLights(M.state.lightsArray),dt=this.localClippingEnabled,(ut=_n.init(this.clippingPlanes,dt))===!0&&_n.setGlobalState(this.clippingPlanes,t),F!==null&&er.render(M.state.shadowsArray,n,t);let r=new Set;return e.traverse(function(e){if(!(e.isMesh||e.isPoints||e.isLine||e.isSprite))return;let i=e.material;if(i){if(Array.isArray(i))for(let a=0;a<i.length;a++){let o=i[a];dr(o,n,t,e),r.add(o)}else dr(i,n,t,e),r.add(i)}}),M=re.pop(),F!==null&&F.renderEnd(),r},this.compileAsync=function(e,t,n=null){let r=this.compile(e,t,n);return new Promise(t=>{function n(){r.forEach(function(e){let t=R.get(e).currentProgram;(t===void 0||t.isReady())&&r.delete(e)}),r.size===0?t(e):setTimeout(n,10)}tn.get(`KHR_parallel_shader_compile`)===null?setTimeout(n,10):n()})};let fr=null;function pr(){hr.stop()}function mr(){hr.start()}let hr=new cv;function gr(e,t,n,r){if(e.visible===!1)return;if(e.layers.test(t.layers)){if(e.isGroup)n=e.renderOrder;else if(e.isLOD)e.autoUpdate===!0&&e.update(t);else if(e.isLight)M.pushLight(e),e.castShadow&&M.pushShadow(e);else if(e.isSprite){let i=t.isArrayCamera?lt:ct;if(!e.frustumCulled||e.intersectsFrustum(i)){r&&mt.setFromMatrixPosition(e.matrixWorld).applyMatrix4(ft);let i=dn.update(e),a=e.material;a.visible&&j.push(e,i,a,n,mt.z,null,t)}}else if(e.isMesh||e.isLine||e.isPoints){let i=t.isArrayCamera?lt:ct;if(!e.frustumCulled||e.intersectsFrustum(i)){let i=dn.update(e),a=e.material;if(r&&(e.boundingSphere===void 0?(i.boundingSphere===null&&i.computeBoundingSphere(),mt.copy(i.boundingSphere.center)):(e.boundingSphere===null&&e.computeBoundingSphere(),mt.copy(e.boundingSphere.center)),mt.applyMatrix4(e.matrixWorld).applyMatrix4(ft)),Array.isArray(a)){let r=i.groups;for(let o=0,s=r.length;o<s;o++){let s=r[o],c=a[s.materialIndex];c&&c.visible&&j.push(e,i,c,n,mt.z,s,t)}}else a.visible&&j.push(e,i,a,n,mt.z,null,t)}}}let i=e.children;for(let e=0,a=i.length;e<a;e++)gr(i[e],t,n,r)}function _r(e,t,n,r){let{opaque:i,transmissive:a,transparent:o}=e;M.setupLightsView(n),ut===!0&&_n.setGlobalState(P.clippingPlanes,n),r&&L.viewport(pe.copy(r)),i.length>0&&ti(i,t,n),a.length>0&&ti(a,t,n),o.length>0&&ti(o,t,n),L.buffers.depth.setTest(!0),L.buffers.depth.setMask(!0),L.buffers.color.setMask(!0),L.setPolygonOffset(!1)}function ei(e,t,n,r){if((n.isScene===!0?n.overrideMaterial:null)!==null)return;if(M.state.transmissionRenderTarget[r.id]===void 0){let e=tn.has(`EXT_color_buffer_half_float`)||tn.has(`EXT_color_buffer_float`);M.state.transmissionRenderTarget[r.id]=new ci(1,1,{generateMipmaps:!0,type:e?_:u,minFilter:l,samples:Math.max(4,nn.samples),stencilBuffer:i,resolveDepthBuffer:!1,resolveStencilBuffer:!1,storeMultisampledDepthBuffer:!1,storeMultisampledStencilBuffer:!1,colorSpace:K.workingColorSpace})}let a=M.state.transmissionRenderTarget[r.id],o=r.viewport||pe;a.setSize(o.z*P.transmissionResolutionScale,o.w*P.transmissionResolutionScale);let s=P.getRenderTarget(),c=P.getActiveCubeFace(),d=P.getActiveMipmapLevel();P.setRenderTarget(a),P.getClearColor(ge),(_e=P.getClearAlpha())<1&&P.setClearColor(0xffffff,.5),P.clear(),gt&&tr.render(n);let f=P.toneMapping;P.toneMapping=0;let p=r.viewport;if(r.viewport!==void 0&&(r.viewport=void 0),M.setupLightsView(r),ut===!0&&_n.setGlobalState(P.clippingPlanes,r),ti(e,n,r),z.updateMultisampleRenderTarget(a),z.updateRenderTargetMipmap(a),tn.has(`WEBGL_multisampled_render_to_texture`)===!1){let e=!1;for(let i=0,a=t.length;i<a;i++){let{object:a,geometry:o,material:s,group:c}=t[i];if(s.side===2&&a.layers.test(r.layers)){let t=s.side;s.side=1,s.needsUpdate=!0,ni(a,n,r,o,s,c),s.side=t,s.needsUpdate=!0,e=!0}}e===!0&&(z.updateMultisampleRenderTarget(a),z.updateRenderTargetMipmap(a))}P.setRenderTarget(s,c,d),P.setClearColor(ge,_e),p!==void 0&&(r.viewport=p),P.toneMapping=f}function ti(e,t,n){let r=t.isScene===!0?t.overrideMaterial:null;for(let i=0,a=e.length;i<a;i++){let a=e[i],{object:o,geometry:s,group:c}=a,l=a.material;l.allowOverride===!0&&r!==null&&(l=r),o.layers.test(n.layers)&&ni(o,t,n,s,l,c)}}function ni(e,t,n,r,i,a){F!==null&&i.isNodeMaterial&&F.setObject(e,i),e.onBeforeRender(P,t,n,r,i,a),e.modelViewMatrix.multiplyMatrices(n.matrixWorldInverse,e.matrixWorld),e.normalMatrix.getNormalMatrix(e.modelViewMatrix),i.onBeforeRender(P,t,n,r,e,a),i.transparent===!0&&i.side===2&&i.forceSinglePass===!1?(i.side=1,i.needsUpdate=!0,P.renderBufferDirect(n,t,r,i,e,a),i.side=0,i.needsUpdate=!0,P.renderBufferDirect(n,t,r,i,e,a),i.side=2):P.renderBufferDirect(n,t,r,i,e,a),e.onAfterRender(P,t,n,r,i,a)}function ri(e){let t=0;for(let n of e)n.texture!==null&&t++;return t}function ii(e,t,n){t.isScene!==!0&&(t=ht);let r=R.get(e),i=M.state.lights,a=M.state.shadowsArray,o=i.state.version,s=pn.getParameters(e,i.state,a,t,n,M.state.lightProbeGridArray),c=pn.getProgramCacheKey(s),l=r.programs;r.environment=e.isMeshStandardMaterial||e.isMeshLambertMaterial||e.isMeshPhongMaterial?t.environment:null,r.fog=t.fog;let u=e.isMeshStandardMaterial||e.isMeshLambertMaterial&&!e.envMap||e.isMeshPhongMaterial&&!e.envMap;r.envMap=on.get(e.envMap||r.environment,u),r.envMapRotation=r.environment!==null&&e.envMap===null?t.environmentRotation:e.envMapRotation,l===void 0&&(e.addEventListener(`dispose`,G),l=new Map,r.programs=l,r.programVariants=new Map);let d=l.get(c);if(d!==void 0){if(r.currentProgram===d&&r.lightsStateVersion===o)return si(e,s),d}else s.uniforms=pn.getUniforms(e),F!==null&&e.isNodeMaterial&&F.build(e,n,s),e.onBeforeCompile(s,P),d=pn.acquireProgram(s,c),l.set(c,d),r.uniforms=s.uniforms;let f=r.uniforms;return(!e.isShaderMaterial&&!e.isRawShaderMaterial||e.clipping===!0)&&(f.clippingPlanes=_n.uniform),si(e,s),r.needsLights=e.isMeshLambertMaterial||e.isMeshToonMaterial||e.isMeshPhongMaterial||e.isMeshStandardMaterial||e.isShadowMaterial||e.isShaderMaterial&&e.lights===!0,r.lightsStateVersion=o,r.needsLights&&(f.ambientLightColor.value=i.state.ambient,f.sunLights.value=i.state.sun,f.sunLightShadows.value=i.state.sunShadow,f.directionalLights.value=i.state.directional,f.directionalLightShadows.value=i.state.directionalShadow,f.spotLights.value=i.state.spot,f.spotLightShadows.value=i.state.spotShadow,f.rectAreaLights.value=i.state.rectArea,f.ltc_1.value=i.state.rectAreaLTC1,f.ltc_2.value=i.state.rectAreaLTC2,f.pointLights.value=i.state.point,f.pointLightShadows.value=i.state.pointShadow,f.hemisphereLights.value=i.state.hemi,f.sunShadowMatrix.value=i.state.sunShadowMatrix,f.sunShadowCascade.value=i.state.sunShadowCascade,f.directionalShadowMatrix.value=i.state.directionalShadowMatrix,f.spotLightMatrix.value=i.state.spotLightMatrix,f.spotLightMap.value=i.state.spotLightMap,f.pointShadowMatrix.value=i.state.pointShadowMatrix),r.numLightProbeGrids=ri(M.state.lightProbeGridArray),r.currentProgram=d,r.uniformsList=null,d}function ai(e){if(e.uniformsList===null){let t=e.currentProgram.getUniforms();e.uniformsList=_6.seqWithValue(t.seq,e.uniforms)}return e.uniformsList}function si(e,t){let n=R.get(e);n.outputColorSpace=t.outputColorSpace,n.batching=t.batching,n.batchingColor=t.batchingColor,n.instancing=t.instancing,n.instancingColor=t.instancingColor,n.instancingMorph=t.instancingMorph,n.skinning=t.skinning,n.morphTargets=t.morphTargets,n.morphNormals=t.morphNormals,n.morphColors=t.morphColors,n.morphTargetsCount=t.morphTargetsCount,n.numClippingPlanes=t.numClippingPlanes,n.numIntersection=t.numClipIntersection,n.vertexAlphas=t.vertexAlphas,n.vertexTangents=t.vertexTangents,n.toneMapping=t.toneMapping}function li(e){let t=R.get(e);return(t.__readFormat!==e.format||t.__readType!==e.type)&&(t.__readFormat=e.format,t.__readType=e.type,t.__formatReadable=nn.textureFormatReadable(e.format),t.__typeReadable=nn.textureTypeReadable(e.type)),t}hr.setAnimationLoop(function(e){fr&&fr(e)}),typeof self<`u`&&hr.setContext(self),this.setAnimationLoop=function(e){fr=e,U.setAnimationLoop(e),e===null?hr.stop():hr.start()},U.addEventListener(`sessionstart`,pr),U.addEventListener(`sessionend`,mr),this.render=function(e,t){if(t!==void 0&&t.isCamera!==!0){V(`WebGLRenderer.render: camera is not an instance of THREE.Camera.`);return}if(ie===!0)return;F!==null&&F.renderStart(e,t);let n=U.enabled===!0&&U.isPresenting===!0,r=N!==null&&(ue===null||n)&&N.begin(P,ue);if(e.matrixWorldAutoUpdate===!0&&e.updateMatrixWorld(),t.parent===null&&t.matrixWorldAutoUpdate===!0&&t.updateMatrixWorld(),U.enabled===!0&&U.isPresenting===!0&&(N===null||N.isCompositing()===!1)&&(U.cameraAutoUpdate===!0&&U.updateCamera(t),t=U.getCamera()),e.isScene===!0&&e.onBeforeRender(P,e,t,ue),M=gn.get(e,re.length),M.init(t),M.state.textureUnits=z.getTextureUnits(),re.push(M),ft.multiplyMatrices(t.projectionMatrix,t.matrixWorldInverse),t.isArrayCamera?lt.setFromArrayCamera(t):ct.setFromProjectionMatrix(ft,ln,t.reversedDepth),dt=this.localClippingEnabled,ut=_n.init(this.clippingPlanes,dt),j=hn.get(e,ne.length),j.init(),ne.push(j),this.info.render.frame++,U.enabled===!0&&U.isPresenting===!0){let e=P.xr.getDepthSensingMesh();e!==null&&gr(e,t,-1/0,P.sortObjects)}gr(e,t,0,P.sortObjects),j.finish(),F!==null&&F.updateLights(M.state.lightsArray),P.sortObjects===!0&&j.sort(rt,it),(gt=U.enabled===!1||U.isPresenting===!1||U.hasDepthSensing()===!1)&&tr.addToRenderList(j,e),this.info.autoReset===!0&&this.info.reset(),ut===!0&&_n.beginShadows();let i=M.state.shadowsArray;if(er.render(i,e,t),ut===!0&&_n.endShadows(),(r&&N.hasRenderPass())===!1){let n=j.opaque,r=j.transmissive;if(M.setupLights(),t.isArrayCamera){let i=t.cameras;if(r.length>0)for(let t=0,a=i.length;t<a;t++)ei(n,r,e,i[t]);gt&&tr.render(e);for(let t=0,n=i.length;t<n;t++){let n=i[t];_r(j,e,n,n.viewport)}}else r.length>0&&ei(n,r,e,t),gt&&tr.render(e),_r(j,e,t)}ue!==null&&le===0&&(z.updateMultisampleRenderTarget(ue),z.updateRenderTargetMipmap(ue)),r&&N.end(P),e.isScene===!0&&e.onAfterRender(P,e,t),ar.resetDefaultState(),de=-1,fe=null,re.pop(),re.length>0?(M=re[re.length-1],z.setTextureUnits(M.state.textureUnits),ut===!0&&_n.setGlobalState(P.clippingPlanes,M.state.camera)):M=null,ne.pop(),j=ne.length>0?ne[ne.length-1]:null,F!==null&&F.renderEnd()},this.getActiveCubeFace=function(){return ce},this.getActiveMipmapLevel=function(){return le},this.getRenderTarget=function(){return ue},this.setRenderTargetTextures=function(e,t,n){let r=R.get(e);r.__autoAllocateDepthBuffer=e.resolveDepthBuffer===!1,r.__autoAllocateDepthBuffer===!1&&(r.__useRenderToTexture=!1),R.get(e.texture).__webglTexture=t,R.get(e.depthTexture).__webglTexture=r.__autoAllocateDepthBuffer?void 0:n,r.__hasExternalTextures=!0},this.setRenderTargetFramebuffer=function(e,t){let n=R.get(e);n.__webglFramebuffer=t,n.__useDefaultFramebuffer=t===void 0},this.setRenderTarget=function(e,t=0,n=0){ue=e,ce=t,le=n;let r=null,i=!1,a=!1;if(e){let o=R.get(e);if(o.__useDefaultFramebuffer!==void 0){L.bindFramebuffer(I.FRAMEBUFFER,o.__webglFramebuffer),pe.copy(e.viewport),me.copy(e.scissor),he=e.scissorTest,L.viewport(pe),L.scissor(me),L.setScissorTest(he),de=-1;return}if(o.__webglFramebuffer===void 0)z.setupRenderTarget(e);else if(o.__hasExternalTextures)z.rebindTextures(e,R.get(e.texture).__webglTexture,R.get(e.depthTexture).__webglTexture);else if(e.depthBuffer){let t=e.depthTexture;if(o.__boundDepthTexture!==t){if(t!==null&&R.has(t)&&(e.width!==t.image.width||e.height!==t.image.height))throw Error(`THREE.WebGLRenderer: Attached DepthTexture is initialized to the incorrect size.`);z.setupDepthRenderbuffer(e)}}let s=e.texture;(s.isData3DTexture||s.isDataArrayTexture||s.isCompressedArrayTexture)&&(a=!0);let c=R.get(e).__webglFramebuffer;e.isWebGLCubeRenderTarget?(r=Array.isArray(c[t])?c[t][n]:c[t],i=!0):r=e.samples>0&&z.useMultisampledRTT(e)===!1?R.get(e).__webglMultisampledFramebuffer:Array.isArray(c)?c[n]:c,pe.copy(e.viewport),me.copy(e.scissor),he=e.scissorTest}else pe.copy(at).multiplyScalar(nt).round(),me.copy(ot).multiplyScalar(nt).round(),he=st;if(n!==0&&(r=ae),L.bindFramebuffer(I.FRAMEBUFFER,r)&&L.drawBuffers(e,r),L.viewport(pe),L.scissor(me),L.setScissorTest(he),i){let r=R.get(e.texture);I.framebufferTexture2D(I.FRAMEBUFFER,I.COLOR_ATTACHMENT0,I.TEXTURE_CUBE_MAP_POSITIVE_X+t,r.__webglTexture,n)}else if(a)for(let r=0;r<e.textures.length;r++){let i=R.get(e.textures[r]);I.framebufferTextureLayer(I.FRAMEBUFFER,I.COLOR_ATTACHMENT0+r,i.__webglTexture,n,t)}else if(e!==null&&n!==0){let t=R.get(e.texture);I.framebufferTexture2D(I.FRAMEBUFFER,I.COLOR_ATTACHMENT0,I.TEXTURE_2D,t.__webglTexture,n)}de=-1},this.readRenderTargetPixels=function(e,t,n,r,i,a,o,s=0){if(!(e&&e.isWebGLRenderTarget)){V(`WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.`);return}let c=R.get(e).__webglFramebuffer;if(e.isWebGLCubeRenderTarget&&o!==void 0&&(c=c[o]),Array.isArray(c)&&(c=c[0]),c){let o=L.getBoundFramebuffer(I.READ_FRAMEBUFFER);L.bindFramebuffer(I.READ_FRAMEBUFFER,c);try{let o=e.textures[s],c=o.format,l=o.type;e.textures.length>1&&I.readBuffer(I.COLOR_ATTACHMENT0+s);let u=li(o);if(u.__formatReadable===!1){V(`WebGLRenderer.readRenderTargetPixels: renderTarget is not in RGBA or implementation defined format.`);return}if(u.__typeReadable===!1){V(`WebGLRenderer.readRenderTargetPixels: renderTarget is not in UnsignedByteType or implementation defined type.`);return}t>=0&&t<=e.width-r&&n>=0&&n<=e.height-i&&I.readPixels(t,n,r,i,ir.convert(c),ir.convert(l),a)}finally{L.bindFramebuffer(I.READ_FRAMEBUFFER,o)}}},this.readRenderTargetPixelsAsync=async function(e,t,n,r,i,a,o,s=0){if(!(e&&e.isWebGLRenderTarget))throw Error(`THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.`);let c=R.get(e).__webglFramebuffer;if(e.isWebGLCubeRenderTarget&&o!==void 0&&(c=c[o]),Array.isArray(c)&&(c=c[0]),c){if(t>=0&&t<=e.width-r&&n>=0&&n<=e.height-i){let o=L.getBoundFramebuffer(I.READ_FRAMEBUFFER);L.bindFramebuffer(I.READ_FRAMEBUFFER,c);let l=e.textures[s],u=l.format,d=l.type;e.textures.length>1&&I.readBuffer(I.COLOR_ATTACHMENT0+s);let f=li(l);if(f.__formatReadable===!1)throw Error(`THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in RGBA or implementation defined format.`);if(f.__typeReadable===!1)throw Error(`THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in UnsignedByteType or implementation defined type.`);let p=I.createBuffer();I.bindBuffer(I.PIXEL_PACK_BUFFER,p),I.bufferData(I.PIXEL_PACK_BUFFER,a.byteLength,I.STREAM_READ),I.readPixels(t,n,r,i,ir.convert(u),ir.convert(d),0),I.bindBuffer(I.PIXEL_PACK_BUFFER,null),L.bindFramebuffer(I.READ_FRAMEBUFFER,o);let m=I.fenceSync(I.SYNC_GPU_COMMANDS_COMPLETE,0);return I.flush(),await function(e,t,n){return new Promise(function(r,i){function a(){switch(e.clientWaitSync(t,e.SYNC_FLUSH_COMMANDS_BIT,0)){case e.WAIT_FAILED:i();break;case e.TIMEOUT_EXPIRED:setTimeout(a,n);break;default:r()}}setTimeout(a,n)})}(I,m,4),I.bindBuffer(I.PIXEL_PACK_BUFFER,p),I.getBufferSubData(I.PIXEL_PACK_BUFFER,0,a),I.bindBuffer(I.PIXEL_PACK_BUFFER,null),I.deleteBuffer(p),I.deleteSync(m),a}throw Error(`THREE.WebGLRenderer.readRenderTargetPixelsAsync: requested read bounds are out of range.`)}},this.copyFramebufferToTexture=function(e,t=null,n=0){let r=2**-n,i=Math.floor(e.image.width*r),a=Math.floor(e.image.height*r),o=t===null?0:t.x,s=t===null?0:t.y;z.setTexture2D(e,0),L.activeTexture(I.TEXTURE0),I.copyTexSubImage2D(I.TEXTURE_2D,n,0,0,o,s,i,a),L.unbindTexture()},this.copyTextureToTexture=function(e,t,n=null,r=null,i=0,a=0){let o,s,c,l,u,d,f,p,m,h=e.isCompressedTexture?e.mipmaps[a]:e.image;if(n!==null)o=n.max.x-n.min.x,s=n.max.y-n.min.y,c=n.isBox3?n.max.z-n.min.z:1,l=n.min.x,u=n.min.y,d=n.isBox3?n.min.z:0;else{let t=2**-i;o=Math.floor(e.width*t),s=Math.floor(e.height*t),c=e.isDataArrayTexture?h.depth:e.isData3DTexture?Math.floor(h.depth*t):1,d=u=l=0}r===null?m=p=f=0:(f=r.x,p=r.y,m=r.z);let g=ir.convert(t.format),_=ir.convert(t.type),v;t.isData3DTexture?(z.setTexture3D(t,0),v=I.TEXTURE_3D):t.isDataArrayTexture||t.isCompressedArrayTexture?(z.setTexture2DArray(t,0),v=I.TEXTURE_2D_ARRAY):(z.setTexture2D(t,0),v=I.TEXTURE_2D),L.activeTexture(I.TEXTURE0),L.pixelStorei(I.UNPACK_FLIP_Y_WEBGL,t.flipY),L.pixelStorei(I.UNPACK_PREMULTIPLY_ALPHA_WEBGL,t.premultiplyAlpha),L.pixelStorei(I.UNPACK_ALIGNMENT,t.unpackAlignment);let y=L.getParameter(I.UNPACK_ROW_LENGTH),b=L.getParameter(I.UNPACK_IMAGE_HEIGHT),x=L.getParameter(I.UNPACK_SKIP_PIXELS),S=L.getParameter(I.UNPACK_SKIP_ROWS),C=L.getParameter(I.UNPACK_SKIP_IMAGES);L.pixelStorei(I.UNPACK_ROW_LENGTH,h.width),L.pixelStorei(I.UNPACK_IMAGE_HEIGHT,h.height),L.pixelStorei(I.UNPACK_SKIP_PIXELS,l),L.pixelStorei(I.UNPACK_SKIP_ROWS,u),L.pixelStorei(I.UNPACK_SKIP_IMAGES,d);let w=e.isDataArrayTexture||e.isData3DTexture,T=t.isDataArrayTexture||t.isData3DTexture;if(e.isDepthTexture){let n=R.get(e),r=R.get(t),h=R.get(n.__renderTarget),g=R.get(r.__renderTarget);L.bindFramebuffer(I.READ_FRAMEBUFFER,h.__webglFramebuffer),L.bindFramebuffer(I.DRAW_FRAMEBUFFER,g.__webglFramebuffer);for(let n=0;n<c;n++)w&&(I.framebufferTextureLayer(I.READ_FRAMEBUFFER,I.COLOR_ATTACHMENT0,R.get(e).__webglTexture,i,d+n),I.framebufferTextureLayer(I.DRAW_FRAMEBUFFER,I.COLOR_ATTACHMENT0,R.get(t).__webglTexture,a,m+n)),I.blitFramebuffer(l,u,l+o,u+s,f,p,f+o,p+s,I.DEPTH_BUFFER_BIT,I.NEAREST);L.bindFramebuffer(I.READ_FRAMEBUFFER,null),L.bindFramebuffer(I.DRAW_FRAMEBUFFER,null)}else if(i!==0||e.isRenderTargetTexture||R.has(e)){let n=R.get(e),r=R.get(t);L.bindFramebuffer(I.READ_FRAMEBUFFER,oe),L.bindFramebuffer(I.DRAW_FRAMEBUFFER,se);for(let e=0;e<c;e++)w?I.framebufferTextureLayer(I.READ_FRAMEBUFFER,I.COLOR_ATTACHMENT0,n.__webglTexture,i,d+e):I.framebufferTexture2D(I.READ_FRAMEBUFFER,I.COLOR_ATTACHMENT0,I.TEXTURE_2D,n.__webglTexture,i),T?I.framebufferTextureLayer(I.DRAW_FRAMEBUFFER,I.COLOR_ATTACHMENT0,r.__webglTexture,a,m+e):I.framebufferTexture2D(I.DRAW_FRAMEBUFFER,I.COLOR_ATTACHMENT0,I.TEXTURE_2D,r.__webglTexture,a),i===0?T?I.copyTexSubImage3D(v,a,f,p,m+e,l,u,o,s):I.copyTexSubImage2D(v,a,f,p,l,u,o,s):I.blitFramebuffer(l,u,l+o,u+s,f,p,f+o,p+s,I.COLOR_BUFFER_BIT,I.NEAREST);L.bindFramebuffer(I.READ_FRAMEBUFFER,null),L.bindFramebuffer(I.DRAW_FRAMEBUFFER,null)}else T?e.isDataTexture||e.isData3DTexture?I.texSubImage3D(v,a,f,p,m,o,s,c,g,_,h.data):t.isCompressedArrayTexture?I.compressedTexSubImage3D(v,a,f,p,m,h.width,h.height,c,g,h.data):I.texSubImage3D(v,a,f,p,m,o,s,c,g,_,h):e.isDataTexture?I.texSubImage2D(I.TEXTURE_2D,a,f,p,o,s,g,_,h.data):e.isCompressedTexture?I.compressedTexSubImage2D(I.TEXTURE_2D,a,f,p,h.width,h.height,g,h.data):I.texSubImage2D(I.TEXTURE_2D,a,f,p,o,s,g,_,h);L.pixelStorei(I.UNPACK_ROW_LENGTH,y),L.pixelStorei(I.UNPACK_IMAGE_HEIGHT,b),L.pixelStorei(I.UNPACK_SKIP_PIXELS,x),L.pixelStorei(I.UNPACK_SKIP_ROWS,S),L.pixelStorei(I.UNPACK_SKIP_IMAGES,C),a===0&&t.generateMipmaps===!0&&t.mipmapsAutoUpdate===!0&&I.generateMipmap(v),L.unbindTexture()},this.initRenderTarget=function(e){R.get(e).__webglFramebuffer===void 0&&z.setupRenderTarget(e)},this.initTexture=function(e){e.isCubeTexture?z.setTextureCube(e,0):e.isData3DTexture?z.setTexture3D(e,0):e.isDataArrayTexture||e.isCompressedArrayTexture?z.setTexture2DArray(e,0):z.setTexture2D(e,0),L.unbindTexture()},this.resetState=function(){ce=0,le=0,ue=null,L.reset(),ar.reset()},typeof __THREE_DEVTOOLS__<`u`&&__THREE_DEVTOOLS__.dispatchEvent(new CustomEvent(`observe`,{detail:this}))}get coordinateSystem(){return ln}get outputColorSpace(){return this._outputColorSpace}set outputColorSpace(e){this._outputColorSpace=e;let t=this.getContext();t.drawingBufferColorSpace=K._getDrawingBufferColorSpace(e),t.unpackColorSpace=K._getUnpackColorSpace()}},i5=Symbol(`quit`),a5=class{offset=performance.now()/1e3;frozen=null;waiters=[];now(){return this.frozen??performance.now()/1e3-this.offset}at(e){return Math.min(this.now(),e/1e3-this.offset)}get paused(){return this.frozen!==null}pause(){this.frozen??=this.now()}resume(){this.frozen!==null&&(this.offset=performance.now()/1e3-this.frozen,this.frozen=null)}until(e){return e<=this.now()?Promise.resolve():new Promise((t,n)=>this.waiters.push({t:e,ok:t,no:n}))}wait(e){return this.until(this.now()+e)}tick(){let e=this.now(),t=this.waiters.filter(t=>t.t<=e);if(t.length){this.waiters=this.waiters.filter(t=>t.t>e);for(let e of t.sort((e,t)=>e.t-t.t))e.ok()}}abort(){let e=this.waiters;this.waiters=[];for(let t of e)t.no(i5)}},o5={linear:e=>e,out:e=>1-(1-e)**3,in:e=>e*e*e,io:e=>e*e*(3-2*e),back:e=>1+2.7*(e-1)**3+1.7*(e-1)**2},s5=class{rest;segs=[];constructor(e=0){this.rest=e}value(e){for(let t=this.segs.length-1;t>=0;t--){let n=this.segs[t];if(!(e<n.t0))return t>0&&this.segs.splice(0,t),e>=n.t1?n.b:n.a+(n.b-n.a)*n.e((e-n.t0)/(n.t1-n.t0))}return this.segs[0]?.a??this.rest}peek(e){let t=this.segs[0]?.a??this.rest;for(let n of this.segs)e>=n.t0&&(t=e>=n.t1?n.b:n.a+(n.b-n.a)*n.e((e-n.t0)/(n.t1-n.t0)));return t}to(e,t,n,r=o5.io){let i=this.peek(t);return this.segs=this.segs.filter(e=>e.t0<t),this.segs.push({a:i,b:e,t0:t,t1:t+Math.max(.001,n),e:r}),this}kick(e,t,n){return this.to(e,t,.02,o5.linear).to(0,t+.021,n,o5.out)}};function c5(e,t=!1){let n=e[0].index!==null,r=new Set(Object.keys(e[0].attributes)),i=new Set(Object.keys(e[0].morphAttributes)),a={},o={},s=e[0].morphTargetsRelative,c=new fl;c.morphTargetsRelative=s;let l=0;for(let u=0;u<e.length;++u){let d=e[u],f=0,p=0;if(n!==(d.index!==null))return console.error(`THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index `+u+`. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.`),null;for(let e in d.attributes){if(!r.has(e))return console.error(`THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index `+u+`. All geometries must have compatible attributes; make sure "`+e+`" attribute exists among all geometries, or in none of them.`),null;a[e]===void 0&&(a[e]=[]),a[e].push(d.attributes[e]),f++}if(f!==r.size)return console.error(`THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index `+u+`. Make sure all geometries have the same number of attributes.`),null;if(s!==d.morphTargetsRelative)return console.error(`THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index `+u+`. .morphTargetsRelative must be consistent throughout all geometries.`),null;for(let t in d.morphAttributes){if(!i.has(t))return console.error(`THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index `+u+`.  .morphAttributes must be consistent throughout all geometries.`),null;if(d.morphAttributes[t].length!==e[0].morphAttributes[t].length)return console.error(`THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index `+u+`. All geometries must have the same number of morph targets for the "`+t+`" morph attribute.`),null;o[t]===void 0&&(o[t]=[]),o[t].push(d.morphAttributes[t]),p++}if(p!==i.size)return console.error(`THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index `+u+`. Make sure all geometries have the same number of morph attributes.`),null;if(t){let e;if(n)e=d.index.count;else if(d.attributes.position!==void 0)e=d.attributes.position.count;else return console.error(`THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index `+u+`. The geometry must have either an index or a position attribute`),null;c.addGroup(l,e,u),l+=e}}if(n){let t=0,n=[];for(let r=0;r<e.length;++r){let i=e[r].index;for(let e=0;e<i.count;++e)n.push(i.getX(e)+t);t+=e[r].attributes.position.count}c.setIndex(n)}for(let e in a){let t=l5(a[e]);if(!t)return console.error(`THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the `+e+` attribute.`),null;c.setAttribute(e,t)}for(let e in o){let t=o[e][0].length;if(t!==0){c.morphAttributes=c.morphAttributes||{},c.morphAttributes[e]=[];for(let n=0;n<t;++n){let t=[];for(let r=0;r<o[e].length;++r)t.push(o[e][r][n]);let r=l5(t);if(!r)return console.error(`THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the `+e+` morphAttribute.`),null;c.morphAttributes[e].push(r)}}}return c}function l5(e){let t,n,r,i=-1,a=0;for(let o=0;o<e.length;++o){let s=e[o];if(t===void 0&&(t=s.array.constructor),t!==s.array.constructor)return console.error(`THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes.`),null;if(n===void 0&&(n=s.itemSize),n!==s.itemSize)return console.error(`THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes.`),null;if(r===void 0&&(r=s.normalized),r!==s.normalized)return console.error(`THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes.`),null;let c=s.isInterleavedBufferAttribute?g:s.gpuType;if(i===-1&&(i=c),i!==c)return console.error(`THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes.`),null;a+=s.count*n}let o=new t(a),s=new pc(o,n,r),c=0;for(let t=0;t<e.length;++t){let r=e[t];if(r.isInterleavedBufferAttribute){let e=c/n;for(let t=0,i=r.count;t<i;t++)for(let i=0;i<n;i++){let n=r.getComponent(t,i);s.setComponent(t+e,i,n)}}else o.set(r.array,c);c+=r.count*n}return i!==void 0&&(s.gpuType=i),s}new Int32Array(new Float64Array(1).buffer);var u5=new W;function d5(e,t,n,r,i,a){let o=2*Math.PI*i/4,s=Math.max(a-2*i,0),c=Math.PI/4;u5.copy(t),u5[r]=0,u5.normalize();let l=.5*o/(o+s),u=1-u5.angleTo(e)/c;return Math.sign(u5[n])===1?u*l:s/(o+s)+l+l*(1-u)}var f5=class e extends rh{constructor(e=1,t=1,n=1,r=2,i=.1){let a=r*2+1;if(i=Math.min(e/2,t/2,n/2,i),super(1,1,1,a,a,a),this.type=`RoundedBoxGeometry`,this.parameters={width:e,height:t,depth:n,segments:r,radius:i},a===1)return;let o=this.toNonIndexed();this.index=null,this.attributes.position=o.attributes.position,this.attributes.normal=o.attributes.normal,this.attributes.uv=o.attributes.uv;let s=new W,c=new W,l=new W(e,t,n).divideScalar(2).subScalar(i),u=this.attributes.position.array,d=this.attributes.normal.array,f=this.attributes.uv.array,p=u.length/6,m=new W,h=.5/a;for(let r=0,a=0;r<u.length;r+=3,a+=2)switch(s.fromArray(u,r),c.copy(s),c.x-=Math.sign(c.x)*h,c.y-=Math.sign(c.y)*h,c.z-=Math.sign(c.z)*h,c.normalize(),u[r+0]=l.x*Math.sign(s.x)+c.x*i,u[r+1]=l.y*Math.sign(s.y)+c.y*i,u[r+2]=l.z*Math.sign(s.z)+c.z*i,d[r+0]=c.x,d[r+1]=c.y,d[r+2]=c.z,Math.floor(r/p)){case 0:m.set(1,0,0),f[a+0]=d5(m,c,`z`,`y`,i,n),f[a+1]=1-d5(m,c,`y`,`z`,i,t);break;case 1:m.set(-1,0,0),f[a+0]=1-d5(m,c,`z`,`y`,i,n),f[a+1]=1-d5(m,c,`y`,`z`,i,t);break;case 2:m.set(0,1,0),f[a+0]=1-d5(m,c,`x`,`z`,i,e),f[a+1]=d5(m,c,`z`,`x`,i,n);break;case 3:m.set(0,-1,0),f[a+0]=1-d5(m,c,`x`,`z`,i,e),f[a+1]=1-d5(m,c,`z`,`x`,i,n);break;case 4:m.set(0,0,1),f[a+0]=1-d5(m,c,`x`,`y`,i,e),f[a+1]=1-d5(m,c,`y`,`x`,i,t);break;case 5:m.set(0,0,-1),f[a+0]=d5(m,c,`x`,`y`,i,e),f[a+1]=1-d5(m,c,`y`,`x`,i,t)}}static fromJSON(t){return new e(t.width,t.height,t.depth,t.segments,t.radius)}};
+/* Combat: the mini game behind each attack, how each enemy attacks, and levels, parts and habits.
+   Sits between the engine and game.js in the build. Uses the helpers of game.js, but only once a fight runs.
+   What it draws on is in COMBAT-STUDY.md, the tables are in COMBAT.md. */
+var CBT = (() => {
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
+    noop = () => {},
+    any = (s, list) => list[Math.floor(cS(s) * list.length)],
+    INK = `#eef3ff`,
+    DIM = `rgba(160,190,240,.35)`,
+    GOLD = `#ffc75a`,
+    OK = `#7dffb0`,
+    BAD = `#ff5a4a`,
+    BACK = `rgba(7,11,20,.6)`,
+    PF = 0.045,
+    GD = 0.11,
+    gradeOf = (d, k) => ((d = Math.abs(d)), d <= PF * k ? `perfect` : d <= GD * k ? `good` : `miss`);
+
+  /* ------------------------------------------------ your attacks ------------------------------------------------ */
+  // power = one entry per hit, game = the mini game, rule = what this robot saves up
+  const BASIC = {
+      jack: { id: `haymaker`, name: `Haymaker`, cost: 0, power: [0.95], on: `foe`, game: `hold`, text: `Hold, let go on the gold line. Gives 1 Compute` },
+      kettle: { id: `jabs`, name: `Three Jabs`, cost: 0, power: [0.27, 0.27, 0.36], on: `foe`, game: `rhythm`, text: `Tap the rhythm. Gives 1 Compute` },
+      patch: { id: `poke`, name: `Quick Poke`, cost: 0, power: [0.85], on: `foe`, game: `sweep`, text: `Tap when the needle is on gold. Gives 1 Compute` },
+    },
+    GAME = { clamp: `mash`, boil: `boil`, ghost: `shells`, chain: `blind`, herd: `spots`, hotfix: `count`, crosswind: `sides` },
+    RULE = {
+      jack: { name: `Springs`, text: `Hits and parries load a spring. Each adds 25% to the next Haymaker.` },
+      kettle: { name: `Steam`, text: `Clean jabs build steam. Each adds 20% to the next skill.` },
+      patch: { name: `Nerve`, text: `Clean moves add 10% damage each. One hit and it's gone.` },
+    },
+    HINT = {
+      hold: `Press and hold. Let go on the gold line.`,
+      rhythm: `Tap each dot as it reaches the gold ring.`,
+      sweep: `Tap when the needle is on gold.`,
+      mash: `Tap as fast as you can.`,
+      boil: `Hold to heat, let go to cool. Stay on gold.`,
+      shells: `Follow the lit token. Then tap it.`,
+      blind: `Tap on the ring, then again with no ring. Same beat.`,
+      spots: `Tap each mark before it closes.`,
+      count: `Tap exactly that many times. Not one more.`,
+      sides: `Tap the side of the screen the arrow points to.`,
+      ring: `Tap when the gold ring meets the white ring.`,
+    };
+
+  // where the little instrument sits: bottom middle, right of the squad's health
+  const band = (f) => {
+      let { w, h } = f.hud.size;
+      return { x: Math.max(w / 2, Math.min(w - 135, 424)), y: h - 30, w: 236, h: 14 };
+    },
+    box = (c, x, y, w, h, fill, r = 3) => {
+      ((c.fillStyle = fill), c.beginPath(), c.roundRect(x, y, w, h, r), c.fill());
+    },
+    dot = (c, x, y, r, fill, line) => {
+      (c.beginPath(), c.arc(x, y, r, 0, 7), fill && ((c.fillStyle = fill), c.fill()), line && ((c.strokeStyle = line), c.stroke()));
+    },
+    word = (c, x, y, t, fill = INK, size = 12) => {
+      ((c.font = `700 ${size}px "Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif`),
+        (c.textAlign = `center`),
+        (c.lineWidth = 3),
+        (c.strokeStyle = `rgba(5,8,15,.8)`),
+        c.strokeText(t, x, y),
+        (c.fillStyle = fill),
+        c.fillText(t, x, y));
+    },
+    tint = (g) => (g === `perfect` ? `#fff2a8` : g === `good` ? OK : g ? BAD : GOLD);
+
+  /* Each game: (f = fight, k = how wide the windows are, o = {open, hit, robot, target}) and gives back an object with
+     tick(t), draw(c, t), and tap(t) for games a camera thumb may interrupt, or own + down/up for games that need the thumbs. */
+  const GAMES = {
+    // JACK, Attack: press, hold, let go. The gold line sits somewhere else each time.
+    hold(f, k, o) {
+      let T = any(f.s, [0.55, 0.78, 1.02]),
+        len = 1.25,
+        t0 = null,
+        tries = 0,
+        a = f.a(o.robot),
+        end = (d, late) => g.done(late ? `miss` : gradeOf(d, k * 1.1), d < 0 ? `TOO SHORT` : `TOO LONG`),
+        g = {
+          own: !0,
+          label: `Hold`,
+          down: (t) => (t0 ??= Math.max(t, o.open)),
+          up(t) {
+            if (t0 === null || this.over) return;
+            // a quick tap by mistake gets a second go
+            if (t - t0 < 0.16 && !tries++) return ((t0 = null), (this.label = `Hold it down`));
+            end(t - t0 - T);
+          },
+          tick(t) {
+            t0 === null ? t > o.open + 2.6 && end(9, !0) : (a.wind.to(clamp((t - t0) / T, 0.15, 1.12), t, 0.03), t - t0 - T > GD * k * 1.1 + 0.05 && end(9, !0));
+          },
+          draw(c, t) {
+            let b = band(f),
+              x = b.x - b.w / 2,
+              px = b.w / len,
+              v = t0 === null ? 0 : clamp((this.over ?? t) - t0, 0, len);
+            (box(c, x - 4, b.y - 4, b.w + 8, b.h + 8, BACK, 5),
+              box(c, x + (T - GD * k * 1.1) * px, b.y, GD * 2.2 * k * px, b.h, `rgba(255,199,90,.3)`),
+              box(c, x, b.y + 4, v * px, b.h - 8, t0 === null ? DIM : `#ff8a2b`),
+              box(c, x + T * px - 1.5, b.y - 4, 3, b.h + 8, tint(this.grade)));
+          },
+          best: () => ({ down: o.open + 0.05, up: o.open + 0.05 + T }),
+        };
+      return g;
+    },
+    // KETTLE, Attack: three taps, in one of five rhythms
+    rhythm(f, k, o) {
+      let p = any(f.s, [[0, 1, 2], [0, 1, 1.5], [0, 0.5, 1.5], [0, 1.5, 2], [0, 0.75, 1.5]]),
+        s0 = f.snd.nextBeat(o.open + 0.45),
+        at = p.map((e) => s0 + e * f.snd.beat),
+        got = [null, null, null],
+        next = () => got.indexOf(null),
+        set = (i, v) => {
+          ((got[i] = v), f.snd.ring(v, i), o.hit(i, v), next() < 0 && g.done(sum(got)));
+        },
+        g = {
+          label: `Tap the beat`,
+          many: !0,
+          tap(t) {
+            let i = next();
+            if (i < 0 || t < at[i] - 0.22) return;
+            // the nearest dot counts, not always the first
+            if (i < 2 && Math.abs(t - at[i + 1]) < Math.abs(t - at[i])) (set(i, `miss`), i++);
+            this.over || set(i, gradeOf(t - at[i], k));
+          },
+          good: (t) => at.some((e, i) => got[i] === null && Math.abs(t - e) <= GD * k),
+          tick(t) {
+            let i = next();
+            i >= 0 && t > at[i] + GD * k + 0.01 && set(i, `miss`);
+          },
+          draw(c, t) {
+            let b = band(f),
+              x = b.x - b.w / 2 + 26,
+              y = b.y + 6;
+            (box(c, b.x - b.w / 2 - 4, y - 13, b.w + 8, 26, BACK, 13), (c.lineWidth = 2), dot(c, x, y, 10, null, GOLD));
+            at.forEach((e, i) => {
+              let d = x + (e - t) * 190;
+              got[i] ? t < e + 0.35 && dot(c, x + i * 0.01, y, 10 + (t - e) * 20, null, tint(got[i])) : d < b.x + b.w / 2 - 4 && dot(c, d, y, 6, INK);
+            });
+          },
+          best: () => ({ taps: at }),
+        };
+      return g;
+    },
+    // PATCH, Attack: a needle runs to and fro, the gold patch is somewhere else each time
+    sweep(f, k, o) {
+      let z = 0.22 + cS(f.s) * 0.6,
+        run = 0.78,
+        pos = (t) => {
+          let e = Math.max(0, (t - o.open) / run) % 2;
+          return e < 1 ? e : 2 - e;
+        },
+        off = (t) => (pos(t) - z) * run,
+        g = {
+          label: `Tap on gold`,
+          tap(t) {
+            t < o.open || this.done(gradeOf(off(t), k), `MISSED IT`);
+          },
+          good: (t) => t >= o.open && Math.abs(off(t)) <= GD * k,
+          tick(t) {
+            t > o.open + run * 4 && this.done(`miss`, `TOO LATE`);
+          },
+          draw(c, t) {
+            let b = band(f),
+              x = b.x - b.w / 2,
+              px = b.w / run;
+            (box(c, x - 4, b.y - 4, b.w + 8, b.h + 8, BACK, 5),
+              box(c, x + z * b.w - GD * k * px, b.y, GD * 2 * k * px, b.h, `rgba(255,199,90,.4)`),
+              box(c, x + z * b.w - PF * k * px, b.y, PF * 2 * k * px, b.h, GOLD),
+              box(c, x + pos(this.over ?? t) * b.w - 2, b.y - 5, 4, b.h + 10, this.grade ? tint(this.grade) : INK));
+          },
+          best: () => ({ taps: [o.open + run + (1 - z) * run] }),
+        };
+      return g;
+    },
+    // JACK, Clamp: tap fast, the jaws slip open again
+    mash(f, k, o) {
+      let need = Math.round(9 / Math.sqrt(k)),
+        v = 0,
+        last = o.open,
+        a = f.a(o.robot),
+        g = {
+          own: !0,
+          label: `Tap fast`,
+          down(t) {
+            if (t < o.open - 0.25 || this.over) return;
+            ((v += 1 / need), f.snd.count(v), a.jolt.kick(0.15, t, 0.12), f.cam.shake(0.1));
+            v >= 0.999 && this.done(t < o.open + 1.55 ? `perfect` : `good`);
+          },
+          tick(t) {
+            ((v = Math.max(0, v - (t - last) * 0.28)), (last = t), a.wind.to(0.3 + v * 0.7, t, 0.04));
+            t > o.open + 2.1 && this.done(v > 0.62 ? `good` : `miss`, `IT SLIPPED OUT`);
+          },
+          draw(c, t) {
+            // two jaws closing on each other
+            let b = band(f),
+              h = b.w / 2,
+              n = clamp(v, 0, 1) * (h - 6);
+            (box(c, b.x - h - 4, b.y - 4, b.w + 8, b.h + 8, BACK, 5),
+              box(c, b.x - h, b.y, n, b.h, this.grade ? tint(this.grade) : `#ff8a2b`),
+              box(c, b.x + h - n, b.y, n, b.h, this.grade ? tint(this.grade) : `#ff8a2b`),
+              box(c, b.x - 1.5, b.y - 4, 3, b.h + 8, GOLD));
+            let left = clamp(1 - (t - o.open) / 1.55, 0, 1);
+            box(c, b.x - h * left, b.y + b.h + 6, b.w * left, 2, INK);
+          },
+          best: () => ({ mash: [o.open, 0.12] }),
+        };
+      return g;
+    },
+    // KETTLE, Flash Boil: hold for heat, let go to cool, stay in the moving gold band
+    boil(f, k, o) {
+      let y = 0.25,
+        v = 0,
+        held = 0,
+        inn = 0,
+        all = 0,
+        last = o.open,
+        len = 2.1,
+        ph = cS(f.s) * 6,
+        mid = (t) => 0.52 + 0.2 * Math.sin(ph + (t - o.open) * 1.9),
+        half = 0.15 * Math.min(1.5, k),
+        g = {
+          own: !0,
+          label: `Hold and let go`,
+          down: () => held++,
+          up: () => (held = Math.max(0, held - 1)),
+          tick(t) {
+            for (; last < t; last += 1 / 120) {
+              v += ((held ? 3.1 : -2.7) - v * 2.2) / 120;
+              y += v / 120;
+              (y < 0 || y > 1) && ((y = clamp(y, 0, 1)), (v = 0));
+              last > o.open + 0.55 && (all++, Math.abs(y - mid(last)) <= half && inn++);
+            }
+            f.a(o.robot).wind.to(0.25 + y * 0.6, t, 0.05);
+            Math.random() < 0.3 && f.fx.steam(f.a(o.robot).spot(`stack`));
+            if (t > o.open + len) {
+              let e = inn / Math.max(1, all);
+              this.done(e >= 0.76 ? `perfect` : e >= 0.42 ? `good` : `miss`, `LOST THE BOIL`);
+            }
+          },
+          draw(c, t) {
+            // a gauge on its side: cold on the left, too hot on the right
+            let b = band(f),
+              x = b.x - b.w / 2,
+              m = mid(this.over ?? t),
+              ok = Math.abs(y - m) <= half;
+            (box(c, x - 4, b.y - 4, b.w + 8, b.h + 8, BACK, 5),
+              box(c, x + (m - half) * b.w, b.y, half * 2 * b.w, b.h, ok ? GOLD : `rgba(255,199,90,.35)`),
+              dot(c, x + y * b.w, b.y + b.h / 2, 8, this.grade ? tint(this.grade) : ok ? INK : BAD),
+              box(c, x, b.y + b.h + 6, b.w * clamp((t - o.open) / len, 0, 1), 2, INK));
+          },
+          best: () => ({ boil: () => (g.over ? !1 : y + v * 0.16 < mid(last) + 0.01) }),
+        };
+      return g;
+    },
+    // PATCH, Ghost Token: three tokens, one real, they swap places
+    shells(f, k, o) {
+      let n = k > 1.3 ? 2 : k < 0.8 ? 4 : 3,
+        dur = 0.36,
+        t1 = o.open + 0.55,
+        moves = [],
+        real = Math.floor(cS(f.s) * 3),
+        at = [0, 1, 2],
+        prev = -1;
+      for (let i = 0; i < n; i++) {
+        let e;
+        do e = Math.floor(cS(f.s) * 3);
+        while (e === prev);
+        ((prev = e), moves.push([[0, 1], [1, 2], [0, 2]][e]));
+      }
+      let end = t1 + n * dur + 0.05,
+        gap = 74,
+        // where token i is at time t: [place 0 to 2, how far out of line]
+        where = (i, t) => {
+          let p = i;
+          for (let j = 0; j < moves.length; j++) {
+            let [a, b] = moves[j],
+              u = clamp((t - t1 - j * dur) / (dur * 0.9), 0, 1);
+            if (u <= 0) break;
+            if (p !== a && p !== b) continue;
+            let q = p === a ? b : a;
+            if (u < 1) return [p + (q - p) * o5.io(u), Math.sin(u * Math.PI) * (p === a ? -13 : 13)];
+            p = q;
+          }
+          return [p, 0];
+        },
+        slot = () => where(real, end + 1)[0],
+        chose = -1,
+        g = {
+          own: !0,
+          label: `Watch the lit one`,
+          down(t, x, y) {
+            if (t < end || this.over) return;
+            let b = band(f),
+              i = Math.abs(x - b.x) < 125 && y > f.hud.size.h - 120 ? clamp(Math.round((x - b.x) / gap) + 1, 0, 2) : clamp(Math.floor((x / f.hud.size.w) * 3), 0, 2);
+            ((chose = i), this.done(i !== slot() ? `miss` : t - end < 0.75 * k ? `perfect` : `good`, `WRONG ONE`));
+          },
+          key: (i) => i < 3 && g.down(f.t, band(f).x + (i - 1) * gap, f.hud.size.h - 20),
+          tick(t) {
+            ((this.label = t < end ? `Watch the lit one` : `Which one?`), t > end + 2 && this.done(`miss`, `TOO LATE`));
+          },
+          draw(c, t) {
+            let b = band(f);
+            (box(c, b.x - 118, b.y - 14, 236, 40, BACK, 20), (c.lineWidth = 2));
+            for (let i = 0; i < 3; i++) {
+              let [p, y] = where(i, t),
+                x = b.x + (p - 1) * gap,
+                lit = i === real && (t < t1 - 0.06 || this.over),
+                bad = this.over && Math.round(p) === chose && i !== real;
+              (dot(c, x, b.y + 6 + y * 0.6, 13, lit ? `#2fe0c8` : `#24354f`, bad ? BAD : lit ? INK : `#7fa0cc`), word(c, x, b.y + 10 + y * 0.6, `?`, lit ? `#062a26` : `#9fb7da`, 13));
+            }
+          },
+          best: () => ({ slot: [end + 0.12, () => band(f).x + (slot() - 1) * gap] }),
+        };
+      return g;
+    },
+    // Herd: marks light up on the enemies, one after the other
+    spots(f, k, o) {
+      let foes = uS(f.s, `foe`).map((e) => e.id),
+        n = 4,
+        i = 0,
+        hit = 0,
+        born = o.open,
+        life = 0.88 * Math.sqrt(k),
+        list = [],
+        turn = cS(f.s) * 6,
+        place = () => {
+          let { w, h } = f.hud.size,
+            p = f.hud.where(f.a(foes[i % foes.length]).spot(`core`), f.stage.camera),
+            a = turn + i * 2.3,
+            r = foes.length > 1 ? 26 : 84;
+          return { x: clamp(p.x + Math.cos(a) * r * 1.3, 80, w - 80), y: clamp(p.y + Math.sin(a) * r * 0.7, 78, h - 96), t: born };
+        },
+        step = (t, ok) => {
+          ((list[i].ok = ok), (list[i].end = t), ok && hit++, f.snd.ring(ok ? `good` : `miss`, i), i++, (born = t + 0.08));
+          i >= n && g.done(hit === n ? `perfect` : hit >= n - 2 ? `good` : `miss`, `THEY SCATTERED`);
+        },
+        g = {
+          own: !0,
+          label: `Tap the marks`,
+          down(t, x, y) {
+            let e = list[i];
+            e && !this.over && Math.hypot(x - e.x, y - e.y) < 50 && step(t, !0);
+          },
+          key: () => list[i] && !g.over && step(f.t, !0),
+          tick(t) {
+            if (this.over) return;
+            (!list[i] && t >= born && (list[i] = place()), list[i] && t > list[i].t + life && step(t, !1));
+          },
+          draw(c, t) {
+            for (let e of list) {
+              if (!e) continue;
+              if (e.end) {
+                let u = (t - e.end) / 0.25;
+                u < 1 && ((c.globalAlpha = 1 - u), (c.lineWidth = 3), dot(c, e.x, e.y, 20 + u * 16, null, e.ok ? OK : BAD), (c.globalAlpha = 1));
+                continue;
+              }
+              let u = clamp((t - e.t) / life, 0, 1);
+              ((c.lineWidth = 2),
+                dot(c, e.x, e.y, 20, `rgba(7,11,20,.35)`, GOLD),
+                (c.lineWidth = 4),
+                (c.strokeStyle = INK),
+                c.beginPath(),
+                c.arc(e.x, e.y, 25, -Math.PI / 2, -Math.PI / 2 + (1 - u) * Math.PI * 2),
+                c.stroke());
+            }
+          },
+          best: () => ({ spots: () => (list[i] && !g.over ? list[i] : null) }),
+        };
+      return g;
+    },
+    // Hotfix: tap the exact number
+    count(f, k, o) {
+      let want = 3 + Math.floor(cS(f.s) * 4),
+        n = 0,
+        len = 1.35 + want * 0.17 * Math.sqrt(k),
+        last = -9,
+        g = {
+          own: !0,
+          label: `Tap exactly ${want}`,
+          down(t) {
+            t < o.open - 0.2 || this.over || (n++, (last = t), f.snd.count(n / want));
+          },
+          tick(t) {
+            t > o.open + len && this.done(n === want ? `perfect` : Math.abs(n - want) === 1 ? `good` : `miss`, n > want ? `TOO MANY` : `TOO FEW`);
+          },
+          draw(c, t) {
+            let b = band(f),
+              w = want * 24,
+              x = b.x - w / 2 + 12;
+            box(c, b.x - w / 2 - 8, b.y - 6, w + 16, 26, BACK, 13);
+            for (let i = 0; i < Math.max(want, n); i++) ((c.lineWidth = 2), dot(c, x + i * 24, b.y + 7, 7, i < n ? (i < want ? OK : BAD) : null, i < want ? GOLD : BAD));
+            box(c, b.x - w / 2, b.y + 23, w * clamp(1 - (t - o.open) / len, 0, 1), 2, INK);
+          },
+          best: () => ({ mash: [o.open + 0.05, 0.16, want] }),
+        };
+      return g;
+    },
+    // Crosswind: arrows, tap that side of the screen
+    sides(f, k, o) {
+      let seq = Array.from({ length: 5 }, () => (cS(f.s) < 0.5 ? 0 : 1)),
+        i = 0,
+        bad = 0,
+        each = 0.66 * Math.sqrt(k),
+        from = o.open + 0.15,
+        step = (t, ok) => {
+          (ok || bad++, f.snd.ring(ok ? `good` : `miss`, i), f.a(o.robot).jolt.kick(0.12, t, 0.15), i++, (from = t));
+          i >= seq.length && g.done(bad === 0 ? `perfect` : bad <= 2 ? `good` : `miss`, `BLOWN OFF COURSE`);
+        },
+        g = {
+          own: !0,
+          label: `Left or right`,
+          down(t, x) {
+            t < o.open - 0.1 || this.over || step(t, (x > f.hud.size.w / 2 ? 1 : 0) === seq[i]);
+          },
+          tick(t) {
+            this.over || (t > from + each && step(t, !1));
+          },
+          draw(c, t) {
+            let b = band(f),
+              y = b.y + 6;
+            box(c, b.x - 118, y - 15, 236, 30, BACK, 15);
+            for (let j = i; j < seq.length; j++) {
+              let r = j === i ? 11 : 6,
+                x = b.x - 60 + (j - i) * 38,
+                d = seq[j] ? 1 : -1;
+              ((c.fillStyle = j === i ? GOLD : DIM), c.beginPath(), c.moveTo(x + d * r * 1.2, y), c.lineTo(x - d * r * 0.8, y - r), c.lineTo(x - d * r * 0.8, y + r), c.fill());
+            }
+            this.over || box(c, b.x - 100, b.y + 24, 200 * clamp(1 - (t - from) / each, 0, 1), 2, INK);
+          },
+          best: () => ({ side: () => (g.over || f.t < o.open + 0.1 ? null : [i, seq[i] ? 0.8 : 0.2]) }),
+        };
+      return g;
+    },
+  };
+  // three small grades into one
+  const sum = (l) => {
+    let p = l.filter((e) => e === `perfect`).length,
+      m = l.filter((e) => e === `miss`).length;
+    return m === 0 && p >= 2 ? `perfect` : m <= 1 ? `good` : `miss`;
+  };
+
+  /* Runs one mini game to its end and gives back the grade. */
+  async function play(f, id, o) {
+    let k = f.set.k * (lS(f.s, o.unit).reflex ?? 1),
+      g = GAMES[id](f, k, o),
+      res = null;
+    ((g.id = id),
+      (g.over = null),
+      (g.grade = ``),
+      (g.done = (v, why = ``) => {
+        g.over !== null || ((g.over = f.t), (g.grade = v), (g.why = why), res?.());
+      }));
+    teach(f, id);
+    ((f.game = g), (f.gameUntil = 1 / 0));
+    g.tap && ((f.tapFor = (t) => g.over === null && g.tap(t)), (f.goodAt = (t) => g.over === null && g.good(t)));
+    try {
+      await Promise.race([new Promise((e) => (res = e)), f.clock.until(f.t + 12)]);
+      f.check();
+    } finally {
+      ((f.tapFor = f.goodAt = null), f.owned.clear(), (f.gameUntil = f.t + 0.38), f.hud.hint(null));
+    }
+    g.many || f.snd.ring(g.grade || `miss`, 0);
+    return ((g.grade ||= `miss`), learnt(id, g.grade !== `miss`), g);
+  }
+
+  // one line the first time, until it has worked once
+  const teach = (f, id) => iT.seen?.[id] || f.hud.hint(HINT[id] ?? TELL[id], `ring`),
+    learnt = (id, ok) => {
+      ok && !iT.seen?.[id] && ((iT.seen = { ...iT.seen, [id]: 1 }), aT());
+    };
+
+  // what a robot has saved up, used by this attack
+  function spend(f, u, kind) {
+    let m = 1,
+      c = u.charge ?? 0;
+    (u.robot === `jack` && kind === `basic` && ((m += 0.25 * c), (u.charge = 0)),
+      u.robot === `kettle` && kind === `skill` && u.skill.on !== `ally` && ((m += 0.2 * c), (u.charge = 0)),
+      u.robot === `patch` && (m += 0.1 * c));
+    u.grudge && ((m += 0.3), (u.grudge = !1));
+    wears(u, `show`) && (m += 0.08 * Math.min(3, u.show ?? 0));
+    return m;
+  }
+  const load = (u, n) => (u.charge = clamp((u.charge ?? 0) + n, 0, 3)),
+    wears = (u, id) => !!u?.wear?.includes(id);
+
+  // one hit of an attack lands
+  function land(f, e, atk, n, grade, mult, whole) {
+    let s = f.s,
+      ev = [],
+      u = lS(s, e.unit);
+    if (whole) {
+      pS(s, whole === `perfect` ? 6 : whole === `good` ? 3 : 1);
+      f.report.rings++;
+      whole === `perfect` && (f.report.perfect++, f.note(`perfect`));
+      u.show = whole === `perfect` ? (u.show ?? 0) + 1 : 0;
+      f.best.show = Math.max(f.best.show ?? 0, u.show);
+      u.robot === `patch` && whole === `perfect` && load(u, 1);
+    }
+    u.robot === `kettle` && e.kind === `basic` && grade !== `miss` && load(u, 1);
+    if (atk.on === `ally`) {
+      let t = uS(s, `squad`).reduce((e, t) => (t.hp / t.max < e.hp / e.max ? t : e)),
+        n = Math.min(t.max - t.hp, Math.round(t.max * (grade === `miss` ? 0.2 : grade === `good` ? 0.33 : 0.42)));
+      return ((t.hp += n), grade === `perfect` && (t.jammed = 0), ev.push({ e: `heal`, id: t.id, n }), ev);
+    }
+    let t = lS(s, e.target),
+      p = atk.power[n] * mult * (atk.id === `chain` && n === 1 && grade === `perfect` ? 4 / 3 : 1);
+    for (let e of atk.on === `foes` ? uS(s, `foe`) : [t]) (hS(s, u, e, p, grade, ev), whole && strain(f, e, whole, e === t || atk.on === `foes`, atk.cost > 0, u, ev));
+    if (whole === `perfect` && atk.cost)
+      (atk.status && t.hp > 0 && (t.immune[atk.status] ? ev.push({ e: `immune`, id: t.id }) : ((t.status[atk.status] = 2), ev.push({ e: `status`, id: t.id, s: atk.status }))),
+        atk.id === `crosswind` && fS(s, 1, ev));
+    return gS(s, ev);
+  }
+
+  /* The stall bar. Clean hits, parries and counters fill it. Once it is full, the next skill that lands stalls the enemy:
+     it loses its turn and takes 35% more until the round ends. */
+  const TOUGH = { hound: 1, lockjaw: 0.8, tallyman: 0.42 };
+  function strain(f, t, grade, on, skill, u, ev) {
+    if (t.side !== `foe` || t.hp <= 0 || t.stalled || !on) return;
+    let n = (skill ? 24 : 15) * (grade === `perfect` ? 1.4 : grade === `good` ? 1 : 0.4) * (wears(u, `heavy`) ? 1.4 : 1);
+    push(t, n);
+    t.strain >= 100 && skill && grade !== `miss` && ((t.strain = 0), (t.stalled = !0), f.note(`stall`), ev.push({ e: `stall`, id: t.id }));
+  }
+  const push = (t, n) => t.stalled || t.side !== `foe` || (t.strain = Math.min(100, (t.strain ?? 0) + n * TOUGH[t.kind]));
+
+  async function attack(f, e, bot) {
+    let s = f.s,
+      u = lS(s, e.unit),
+      r = f.a(e.unit),
+      atk = eC(u, e.kind),
+      ally = atk.on === `ally`,
+      c = ally ? u.id : e.target,
+      l = f.pos(c),
+      far = nS[u.robot].reach + (f.big ? 0.5 : 0),
+      mult = spend(f, u, e.kind),
+      jobs = [],
+      grades = [],
+      stop = !1,
+      game = null,
+      go = f.t,
+      id = atk.game ?? GAME[atk.id],
+      last = atk.power.length - 1;
+    (f.show(), f.hud.say(atk.name, bot ? `Bot partner` : ``));
+    ally
+      ? ((f.hud.foe = `-`), f.shoot(`act`, u.id, [dS(s).id]))
+      : (r.charge(l, far, go, go + 0.6),
+        (f.hud.foe = c),
+        f.shoot(`act`, c, [u.id], { [u.id]: f.reach(u.id, l, far - 0.5) }),
+        f.snd.whoosh(go, 0.8));
+    let hit = (n, grade, at = Math.max(f.t, go + 0.62) + 0.1) => {
+      ((grades[n] = grade), (r.arm = n % 2 ? -1 : 1), ally || r.swing(f.t, at, 0.05));
+      let p = f.clock.until(at).then(() => {
+        if (stop || f.quit) return;
+        let ev = land(f, e, atk, n, grade, mult, n === last ? (last ? (id === `blind` ? grade : sum(grades)) : grade) : null);
+        (ally || f.strikeFx(c, u.robot, grade, atk.power[n] * mult), f.apply(ev, e.unit));
+        (s.over || (!ally && lS(s, e.target).hp <= 0)) && ((stop = !0), game?.done(sum(grades)));
+      });
+      (p.catch(noop), jobs.push(p));
+    };
+    if (bot || f.auto) {
+      await f.clock.until(go + 0.95);
+      for (let n = 0; n <= last && !stop; n++) {
+        let t = f.auto ? f.auto(id, u) : ((e) => (e < 0.15 ? `perfect` : e < 0.85 ? `good` : `miss`))(cS(s));
+        (hit(n, t), n < last && (await f.clock.wait(0.3)));
+      }
+    } else if (id === `blind`) {
+      // first beat with the ring, second beat from memory
+      let b = f.snd.beat,
+        o = f.snd.nextBeat(go + 0.95);
+      teach(f, id);
+      for (let n = 0; n <= last && !stop; n++) {
+        let at = o + n * 2 * b;
+        hit(n, await f.ringTap(c, at, n ? at - 2 * b + 0.2 : at - 0.9, n, r, n > 0), Math.max(f.t, at) + 0.07);
+      }
+      learnt(id, grades[1] && grades[1] !== `miss`);
+    } else {
+      let o = { unit: u.id, robot: u.id, target: c, open: go + 0.5, hit },
+        p = play(f, id, o);
+      game = f.game;
+      game = await p;
+      if (!game.many) (hit(0, game.grade), f.say(c, game.grade === `perfect` ? `PERFECT` : game.grade === `good` ? `GOOD` : game.why || `MISS`, game.grade === `miss` ? `hurt` : `word`));
+      else stop || f.say(c, game.grade === `perfect` ? `PERFECT` : game.grade === `good` ? `GOOD` : `OFF BEAT`, game.grade === `miss` ? `hurt` : `word`);
+    }
+    await Promise.all(jobs);
+    (await f.clock.wait(0.26), ally || r.back(f.t), r.wind.to(0, f.t, 0.2), f.hud.say(null), await f.clock.wait(ally ? 0.3 : 0.42), await f.phases());
+  }
+
+  /* ------------------------------------------------ enemy attacks ------------------------------------------------ */
+  /* Every hit has a kind, and the kind decides the answer:
+       hit   white star   dodge or parry       shot  something flies at you, same answer, a parry sends it back
+       beam  counted beeps, fires on the last  grab  red star, dodge only        wave  gold ring on the ground, jump
+     g = beats since the hit before (the first counts from the start), p = how hard, hold = seconds the arm stays up,
+     fake = seconds before the hit when it pretends, to = who it reaches (default: the one robot it came for).
+     The star always peaks the same time before the hit for one enemy (LEAD), however long it stalled before that. */
+  const LEAD = { hound: 0.22, lockjaw: 0.34, tallyman: 0.27 },
+    WAVE = 5.6,
+    MOVES = {
+      hound: [
+        { id: `serve`, name: `Notice Served`, make: () => [{ g: 3 }, { g: 1 }], power: 0.85 },
+        { id: `skid`, name: `Final Reminder`, arrive: 1.5, make: () => [{ g: 5, fake: 1.05, p: 1.45 }], power: 1 },
+        {
+          id: `scan`,
+          name: `Proof of Address`,
+          far: !0,
+          make: (s) => {
+            let e = any(s, [0.8, 1, 1.3]);
+            return [{ g: 1.5 + 3 * e, k: `beam`, beep: e }];
+          },
+          power: 1.15,
+        },
+        { id: `pair`, name: `Joint Custody`, pair: !0, make: () => [{ g: 3.5, by: 0 }, { g: 1, by: 1 }, { g: 0.75, by: 0 }, { g: 1.25, by: 1 }], power: 0.62 },
+      ],
+      lockjaw: [
+        {
+          id: `slam`,
+          name: `Final Notice`,
+          arrive: 0.9,
+          make: (s) => (cS(s) < 0.5 ? [{ g: 3.5, hold: 0.7 }] : [{ g: 6, hold: 1.9, shake: !0 }]),
+          power: 1.5,
+        },
+        { id: `stomp`, name: `Noise Complaint`, all: !0, far: !0, make: () => [{ g: 2.5, k: `stomp` }, { g: 3, k: `stomp` }], power: 0.72 },
+        { id: `cops`, name: `Good Cop, Bad Cop`, make: () => [{ g: 3, p: 0.45, hold: 0.35 }, { g: 2.75, p: 1.35, hold: 1.05 }], power: 1 },
+        { id: `vise`, name: `Security Deposit`, special: !0, arrive: 0.95, make: () => [{ g: 4.5, k: `grab`, hold: 0.8 }], power: 1.25 },
+      ],
+      tallyman: [
+        { id: `audit`, name: `Audit`, ph: [1, 2], make: (s) => any(s, [[{ g: 3 }, { g: 1 }, { g: 2 }], [{ g: 3 }, { g: 1.5 }, { g: 0.75 }]]), power: 0.8 },
+        {
+          id: `invoice`,
+          name: `Itemized Invoice`,
+          ph: [1, 2, 3],
+          far: !0,
+          make: (s) =>
+            any(s, [
+              [{ g: 3.5, k: `shot`, fly: 0.75 }, { g: 1, k: `shot`, fly: 0.75 }, { g: 1.5, k: `shot`, fly: 1.35, arc: 2.6 }, { g: 0.75, k: `shot`, fly: 0.6 }],
+              [{ g: 3.5, k: `shot`, fly: 1.35, arc: 2.6 }, { g: 0.75, k: `shot`, fly: 0.6 }, { g: 1.25, k: `shot`, fly: 0.6 }, { g: 1, k: `shot`, fly: 1.35, arc: 2.6 }],
+            ]),
+          power: 0.55,
+        },
+        { id: `sweep`, name: `Collective Liability`, ph: [1, 2, 3], all: !0, far: !0, special: !0, make: () => [{ g: 2.5, k: `stomp` }], power: 0.8 },
+        { id: `grab`, name: `Repossess`, ph: [2, 3], special: !0, grab: !0, arrive: 1.5, make: () => [{ g: 5.5, k: `grab`, fake: 1.05 }], power: 1 },
+        { id: `fee`, name: `Late Fee`, ph: [2, 3], make: () => [{ g: 3 }, { g: 1 }, { g: 4.25, p: 1.3, away: !0 }], power: 0.75 },
+        { id: `interest`, name: `Compound Interest`, ph: [3], make: () => [{ g: 3.5 }, { g: 1.75 }, { g: 1.25 }, { g: 0.9 }, { g: 0.7 }], power: 0.5 },
+        { id: `closing`, name: `Closing Costs`, ph: [3], special: !0, make: () => [{ g: 3 }, { g: 1 }, { g: 2.5, k: `wave` }], power: 0.75 },
+      ],
+    },
+    TELL = {
+      grab: `Red star: it can't be parried. Dodge it.`,
+      wave: `Gold wave: jump when it reaches your feet.`,
+      beam: `Three beeps, then it fires. Keep the beat.`,
+      shot: `Watch it fly. Parry to send it back.`,
+      jump: `Gold wave: jump when it reaches your feet.`,
+    };
+
+  // what this enemy will do. Never the same thing twice running, and the first fight starts easy.
+  function choose(s, u) {
+    let all = MOVES[u.kind],
+      pool = all.filter((e) => (!e.ph || e.ph.includes(u.phase)) && !(e.special && u.status.lock) && e.id !== u.lastMove);
+    pool = pool.filter((e) => !e.pair || (s.round > 2 && uS(s, `foe`).some((t) => t !== u && t.kind === u.kind && !t.planned)));
+    if (u.kind === `hound` && s.teach) {
+      s.round === 1 && (pool = [all[0]]);
+      s.round === 2 && (pool = [u.id === `foe0` ? all[2] : all[1]]);
+    }
+    if (u.kind === `lockjaw` && s.round === 1) pool = [all[0]];
+    let m = any(s, pool.length ? pool : [all[0]]);
+    return ((u.lastMove = m.id), build(s, m));
+  }
+  const build = (s, m) => {
+    let hits = m.make(s).map((e) => ({ k: `hit`, p: 1, ...e }));
+    return { ...m, hits, gaps: hits.map((e) => e.g) };
+  };
+  function plans(s) {
+    let squad = uS(s, `squad`),
+      out = [];
+    for (let e of s.units) e.planned = !1;
+    for (let u of uS(s, `foe`)) {
+      if (u.planned) continue;
+      for (let n = 0; n < (u.boss ? 2 : 1); n++) {
+        let m = choose(s, u),
+          prev = u.boss && out[out.length - 1],
+          left = prev && squad.length > 1 ? squad.filter((e) => prev.strike.all || !prev.targets.includes(e.id)) : squad,
+          p = { foe: u.id, strike: m, targets: m.all ? squad.map((e) => e.id) : [any(s, left).id] };
+        if (m.pair) {
+          let e = uS(s, `foe`).find((e) => e !== u && e.kind === u.kind && !e.planned);
+          ((p.buddy = e.id), (e.planned = !0), (e.lastMove = `pair`));
+        }
+        ((u.planned = !0), out.push(p));
+      }
+    }
+    return out;
+  }
+  // drop the last hit (Weight Lock, Context Overflow)
+  const shorter = (m) => (m.hits.length > 1 ? { ...m, hits: m.hits.slice(0, -1), gaps: m.gaps.slice(0, -1) } : m);
+
+  // which answer is good for which kind of hit at time t. at = when it lands.
+  function judge(btn, k, t, at, w) {
+    let a = at - t;
+    if (k === `wave`) return a < -0.05 * w ? `none` : a <= 0.36 * w ? `jump` : a <= 0.85 ? `early` : `none`;
+    if (btn === `parry` && k === `grab`) return a > -0.05 && a < 0.6 ? `nope` : `none`;
+    let r = nw(btn, t, at, w);
+    return r === `dodge` && a <= 0.13 * w ? `close` : r;
+  }
+
+  /* Things that only show while an enemy attacks: flying invoices, the scan beam, waves on the ground. */
+  class Props {
+    constructor(scene) {
+      ((this.g = new ao()), scene.add(this.g), (this.live = []));
+      let glow = (c, o = 1) => new cd({ color: c, transparent: !0, opacity: o, depthWrite: !1, blending: 2, side: 2, fog: !1 });
+      this.shots = Array.from({ length: 6 }, () => {
+        let m = new lf(Z(0.42, 0.3, 0.06, 0.02), new cd({ color: `#fff4e0`, fog: !1 })),
+          e = new lf(Z(0.5, 0.06, 0.08, 0.02), new cd({ color: `#ff4a3a`, fog: !1 }));
+        return (m.add(e), (m.visible = !1), this.g.add(m), m);
+      });
+      this.rings = Array.from({ length: 4 }, () => {
+        let e = new ao(),
+          a = new lf(new ug(0.95, 1, 72), glow(`#ff8f1f`)),
+          b = new lf(new ug(0.982, 1, 72), glow(`#ffc75a`));
+        ((a.rotation.x = b.rotation.x = -Math.PI / 2), (b.position.y = 0.22), e.add(a, b), (e.visible = !1), this.g.add(e));
+        return e;
+      });
+      ((this.beam = new lf(Z(0.035, 0.035, 1, 0.01), glow(`#ff3b3b`, 0.8))), (this.beam.visible = !1), this.g.add(this.beam));
+    }
+    clear() {
+      for (let e of [...this.shots, ...this.rings, this.beam]) e.visible = !1;
+      this.live = [];
+    }
+    drop() {
+      this.g.removeFromParent();
+      this.g.traverse((e) => (e.geometry?.dispose(), e.material?.dispose()));
+    }
+    // from, to: functions that say where; back = when it was parried
+    shot(from, to, t0, t1, arc) {
+      let m = this.shots.find((e) => !e.visible) ?? this.shots[0],
+        a = from().clone(),
+        o = { m, t0, t1, back: 0, gone: 0 },
+        p = new W();
+      m.visible = !0;
+      o.go = (t) => {
+        let b = to(),
+          u = (t - t0) / (t1 - t0);
+        o.back ? ((u = 1 - (t - o.back) / 0.25), u <= 0 && (m.visible = !1)) : u > (o.gone ? 1.6 : 1.12) && (m.visible = !1);
+        (p.copy(a).lerp(b, u), (p.y += Math.max(0, Math.sin(clamp(u, 0, 1) * Math.PI)) * (o.back ? 0.3 : arc)));
+        (m.position.copy(p), m.rotation.set(t * 9, t * 7, 0));
+        return m.visible;
+      };
+      return (this.live.push(o), o);
+    }
+    wave(x, z, t0, end) {
+      let e = this.rings.find((e) => !e.visible) ?? this.rings[0];
+      ((e.visible = !1), e.position.set(x, 0.05, z));
+      this.live.push({
+        go(t) {
+          let r = (t - t0) * WAVE;
+          ((e.visible = r > 0.05 && r < end), e.visible && e.scale.set(r, 1, r));
+          for (let m of e.children) m.material.opacity = clamp((end - r) / 1.5, 0, 1);
+          return r < end;
+        },
+      });
+    }
+    scan(from, to, t0, t1, beeps) {
+      let m = this.beam;
+      this.live.push({
+        go(t) {
+          m.visible = t >= t0 && t < t1 + 0.05;
+          if (!m.visible) return t < t0;
+          let a = from(),
+            b = to(),
+            e = beeps.reduce((e, n) => (t >= n ? Math.max(e, 1 - (t - n) / 0.2) : e), 0.12);
+          (m.position.copy(a).lerp(b, 0.5), m.lookAt(b), m.scale.set(1 + e * 3, 1 + e * 3, a.distanceTo(b)), (m.material.opacity = 0.2 + e * 0.8));
+          return !0;
+        },
+      });
+    }
+    update(t) {
+      this.live.length && (this.live = this.live.filter((e) => e.go(t)));
+    }
+  }
+
+  // one hit reaches one robot
+  function take(f, e, id, how, hit) {
+    let s = f.s,
+      ev = [],
+      u = lS(s, id),
+      foe = lS(s, e.foe);
+    if (how === `hit`) {
+      (hS(s, foe, u, e.strike.power * hit.p, void 0, ev),
+        e.strike.grab && u.hp > 0 && ((u.jammed = 3), ev.push({ e: `jam`, id })),
+        u.robot === `jack` && load(u, 1),
+        u.robot === `patch` && (u.charge = 0),
+        wears(u, `grudge`) && (u.grudge = !0),
+        (u.show = 0),
+        (u.hurt = !0),
+        f.note(`hit`));
+    } else {
+      u.robot === `patch` && load(u, 1);
+      how === `parry` && (fS(s, 1, ev), pS(s, 5), push(foe, 5), u.robot === `jack` && load(u, 1), f.note(`parry`));
+      how === `close` && (pS(s, 3), f.note(`close`), wears(u, `breath`) && fS(s, 1, ev));
+      how === `parry` && (hit.k === `shot` || hit.k === `beam`) && hS(s, u, foe, 0.3, void 0, ev);
+    }
+    return gS(s, ev);
+  }
+
+  async function strike(f, e) {
+    let foe = f.a(e.foe),
+      kind = iS[foe.kind],
+      m = e.strike,
+      buddy = e.buddy && lS(f.s, e.buddy).hp > 0 && !lS(f.s, e.buddy).stalled ? f.a(e.buddy) : null;
+    if (m.pair && !buddy) m = build(f.s, MOVES.hound[0]);
+    e = { ...e, strike: m };
+    let b = f.snd.beat * f.set.tempo,
+      lead = LEAD[foe.kind],
+      isBot = (e) => e === f.set.bot,
+      a = f.snd.nextBeat(f.t + 0.35),
+      at = a,
+      main = lS(f.s, e.targets[0]),
+      w = f.set.k * (lS(f.s, e.targets.find((e) => !isBot(e)) ?? e.targets[0]).reflex ?? 1),
+      l = m.all ? new U(0, 3.9) : f.pos(e.targets[0]),
+      who = [foe, buddy].filter(Boolean),
+      hits = [];
+    /* the plan of the attack: when each hit lands and on whom */
+    for (let h of m.hits) {
+      at += h.g * b;
+      if (h.k !== `stomp` && h.k !== `wave`) {
+        hits.push({ ...h, t: at, to: h.to ?? e.targets.slice(0, 1) });
+        continue;
+      }
+      // a stomp rolls out over the yard and reaches the near robot first, then the two behind
+      let from = h.k === `stomp` ? foe.home : f.reach(e.foe, l, kind.reach),
+        far = (e) => f.pos(e).distanceTo(from),
+        ids = h.k === `stomp` ? e.targets.slice().sort((e, t) => far(e) - far(t)) : e.targets.slice(0, 1),
+        first = ids.filter((e) => far(e) < far(ids[0]) + 1.6),
+        rest = ids.filter((e) => !first.includes(e));
+      for (let e of [first, rest]) {
+        if (!e.length) continue;
+        let d = e.reduce((t, e) => t + far(e), 0) / e.length;
+        hits.push({ ...h, k: `wave`, t: at + d / WAVE, to: e, from: at, big: h.k === `stomp`, x: from.x, z: from.y, lead: e === first });
+      }
+      h.k === `wave` && (at = hits[hits.length - 1].t);
+    }
+    hits.sort((e, t) => e.t - t.t);
+    f.sched = hits;
+    let end = hits[hits.length - 1].t,
+      stop = kind.reach;
+    (f.hud.guard(!0, e.foe),
+      f.show(),
+      f.hud.say(m.name, m.all ? `Hits everyone` : m.grab ? `Will jam ${main.name}` : `Coming for ${main.name}`),
+      f.shoot(`guard`, m.all ? null : e.targets[0], [...who.map((e) => e.id), ...(m.all ? e.targets : [])], m.far ? {} : Object.fromEntries(who.map((e) => [e.id, f.reach(e.id, l, stop)]))));
+    let firstOf = (e) => hits.find((t) => (t.by ?? 0) === e)?.t ?? hits[0].t;
+    who.forEach((e, t) => {
+      (m.far || e.charge(l, stop, a, Math.max(a + 0.35, firstOf(t) - (m.arrive ?? 0.42))),
+        e.tell.to(1, a, 0.25).to(0, end, 0.2));
+    });
+    f.snd.whoosh(a, 1);
+    let later = (t, fn) => void f.clock.until(t).then(() => f.quit || f.s.over || fn(), noop);
+    /* what the enemy does with its body, and what you see and hear, for each hit */
+    hits.forEach((h, n) => {
+      let who1 = h.by ? (buddy ?? foe) : foe,
+        prev = hits.slice(0, n).findLast?.((e) => (e.by ?? 0) === (h.by ?? 0))?.t ?? (n && !h.by ? hits[n - 1].t : a),
+        arm = n % 2 ? -1 : 1,
+        s = h.t;
+      if (h.k === `wave`) {
+        if (!h.lead) return;
+        // rears up, comes down, and the ring starts from under it
+        (later(Math.max(prev, h.from - 0.75), () => {
+          ((who1.arm = arm), who1.swing(f.t, h.from, 0.35), who1.hop.to(0.55, h.from - 0.42, 0.28, o5.out).to(0, h.from - 0.1, 0.1, o5.in));
+        }),
+          later(h.from, () => {
+            (f.snd.impact(f.t, 0.8), f.cam.shake(0.4), f.fx.burst(new W(h.x, 0.1, h.z), `#ffc75a`, 26, 6, 0.12, 0.5));
+            f.props.wave(h.x, h.z, h.from, h.big ? 11 : 4.5);
+          }),
+          f.snd.rise(h.from, s, 160, 420));
+        return;
+      }
+      if (h.k === `beam`) {
+        let beeps = [3, 2, 1].map((e) => s - e * h.beep * b);
+        (later(a, () => f.props.scan(() => who1.spot(`tipR`), () => f.a(h.to[0]).spot(`core`), a, s, beeps)),
+          beeps.forEach((e, t) => f.snd.beep(e, t)),
+          later(s - 0.3, () => who1.swing(f.t, s, 0.12)));
+      } else if (h.k === `shot`) {
+        later(s - h.fly - 0.2, () => ((who1.arm = arm), who1.swing(f.t, s - h.fly, 0.1)));
+        later(s - h.fly, () => {
+          (f.snd.whoosh(f.t, 0.7), (h.prop = f.props.shot(() => who1.spot(arm > 0 ? `tipR` : `tipL`), () => f.a(h.to[0]).spot(`core`), s - h.fly, s, h.arc ?? 0.25)));
+        });
+        f.snd.rise(s - Math.min(0.5, h.fly), s, 700, 1500);
+      } else {
+        let up = h.hold ? s - h.hold : n && h.g < 2 ? prev + 0.14 : s - 0.68;
+        h.away &&
+          // walks off as if it were over, then turns round
+          (later(prev + 0.32, () => (who1.back(f.t, 0.75), who1.turn.to(2.6, f.t, 0.3), who1.tell.to(0, f.t, 0.1), f.hud.say(`Paid in full`))),
+          later(s - 0.95, () => (who1.turn.to(0, f.t, 0.16), who1.tell.to(1, f.t, 0.1), f.hud.say(m.name), who1.charge(l, stop, f.t, s - 0.32))));
+        h.fake &&
+          // winds up, thinks better of it, winds up again. No star and no sound on the false one.
+          (later(s - h.fake - 0.3, () => ((who1.arm = arm), who1.wind.to(0.9, f.t, 0.2, o5.out).to(0.05, f.t + 0.4, 0.18))), (up = s - h.fake + 0.4));
+        later(Math.max(a, up), () => {
+          ((who1.arm = arm), who1.swing(f.t, s, n && h.g < 2 ? 0.12 : 0.3));
+          h.shake && (who1.rattle = s - 0.1);
+        });
+        h.shake && later(s - 1.5, () => f.fx.steam(who1.spot(`core`), 10));
+        f.snd.rise(s - 0.46, s, h.k === `grab` ? 420 : 240, h.k === `grab` ? 130 : 760);
+      }
+      // the last cue
+      let spot = h.k === `shot` ? null : who1,
+        tip = arm > 0 ? `tipR` : `tipL`;
+      later(s - lead, () => {
+        (f.fx.glint(s - lead, lead, spot ? (t) => who1.spot(tip, t) : (t) => t.copy(h.prop?.m.position ?? who1.spot(tip)), h.k === `grab` ? `#ff4030` : `#fff3c8`), f.snd.glint(s - lead, h.k === `grab`));
+      });
+    });
+
+    /* your thumbs */
+    let got = hits.map(() => null),
+      hist = new Map(e.targets.map((e) => [e, []])),
+      lock = -1,
+      early = !1,
+      g = 0,
+      wake = null,
+      mine = (h) => h.to.filter((e) => !isBot(e) && lS(f.s, e).hp > 0),
+      face = () => {
+        let n = hits.findIndex((e, t) => t >= g && got[t] === null && mine(e).length);
+        f.hud.face(n < 0 ? `` : hits[n].k);
+      },
+      say = (h) => {
+        let id = h.k === `hit` ? null : h.k;
+        if (id && !iT.seen?.[id]) return void f.hud.hint(TELL[id]);
+        f.hud.hint(
+          !f.set.teach || iT.seen?.parry ? null : iT.seen?.guard ? `Now try PARRY, a blink after the star.` : early ? `A little later. Wait for the star.` : `Tap DODGE when the star flashes.`,
+        );
+      };
+    (say(hits[0]), face());
+    f.guardFor = (btn, t) => {
+      if (t < lock) return;
+      let n = hits.findIndex((e, t) => t >= g && got[t] === null && mine(e).length);
+      if (n < 0) return;
+      let h = hits[n],
+        r = judge(btn, h.k, t, h.t, w);
+      if ([`parry`, `dodge`, `close`, `jump`].includes(r)) {
+        got[n] = r;
+        for (let e of mine(h)) {
+          let t = f.a(e);
+          r === `parry`
+            ? t.block.to(1, f.t, 0.05, o5.out).to(0, h.t + 0.14, 0.2)
+            : r === `jump`
+              ? (t.hop.to(0.95, f.t, 0.16, o5.out).to(0, Math.max(f.t + 0.3, h.t + 0.08), 0.18, o5.in), f.snd.dodge(f.t))
+              : (t.side.to(t.home.x > 1 ? 1 : -1, f.t, 0.1, o5.out).to(0, h.t + 0.12, 0.24), f.snd.dodge(f.t));
+        }
+        (face(), wake?.());
+      } else if (r !== `none` || btn) {
+        ((lock = t + ew), (early = r === `early`), f.snd.early(), f.hud.lock(!0), f.clock.until(lock).then(() => f.hud.lock(!1), noop));
+        (r === `early` && f.say(mine(h)[0], `TOO EARLY`, `hurt`), r === `nope` && f.say(mine(h)[0], `CAN'T PARRY THAT`, `hurt`));
+      }
+    };
+    for (; g < hits.length; g++) {
+      let h = hits[g],
+        ids = h.to.filter((e) => lS(f.s, e).hp > 0);
+      if (f.s.over) break;
+      if (!ids.length) continue;
+      (face(), g && say(h), (early = !1));
+      if (mine(h).length) await Promise.race([f.clock.until(h.t + 0.06 * w), new Promise((e) => (wake = e)), ...(got[g] ? [Promise.resolve()] : [])]);
+      ((wake = null), await f.clock.until(h.t), f.check());
+      let res = ids.map((t) => {
+          let r = isBot(t) ? pC(f.s) : (got[g] ?? `hit`);
+          if (isBot(t)) {
+            r !== `hit` && (r = h.k === `wave` ? `jump` : h.k === `grab` ? `dodge` : r);
+            let e = f.a(t);
+            r !== `hit` && (r === `jump` ? e.hop : r === `dodge` ? e.side : e.block).to(r === `jump` ? 0.8 : 1, f.t, 0.05).to(0, f.t + 0.16, 0.24);
+          } else f.report[r === `hit` ? `hits` : r === `parry` ? `parry` : `dodge`]++;
+          return (hist.get(t)?.push(r), [t, r, take(f, e, t, r, h)]);
+        }),
+        rang = ``;
+      for (let [t, r, ev] of res) {
+        let u = f.a(t),
+          by = h.by ? (buddy ?? foe) : foe,
+          p = u.spot(`core`).lerp(by.spot(by.weapon), h.k === `hit` || h.k === `grab` ? 0.4 : 0.12);
+        if (r === `parry`) {
+          (rang !== `parry` && f.snd.parry(f.t, f.streak++), (rang = `parry`));
+          (f.fx.sparkle(p, `#fff2c0`, 2.4, 0.26), f.fx.flash(p, `#ffd27a`, 1.6), f.fx.burst(p, `#ffc75a`, 30, 9, 0.1, 0.5, 12), f.fx.wave(u.spot(`core`), `#ffc75a`, 3.4, 0.4));
+          (f.stage.light(p, `#ffd27a`, 45, f.t), f.cam.punch(1), f.cam.shake(0.25), by.jolt.kick(0.7, f.t, 0.3), f.say(t, `PARRY`, `word`), f.buzz(18));
+          h.prop && (h.prop.back = f.t);
+          isBot(t) || (learnt(`guard`, !0), learnt(`parry`, !0));
+        } else if (r === `hit`) {
+          ((f.streak = 0), rang !== `hit` && f.snd.impact(f.t, 0.7), (rang = `hit`), f.boomAt(t, `#ff6a3a`, 0.6), f.cam.shake(0.55), f.hud.hurt(), f.buzz(45));
+          h.prop && (h.prop.m.visible = !1);
+        } else {
+          (r === `close` || (f.streak = 0), h.prop && (h.prop.gone = 1));
+          (f.fx.burst(r === `jump` ? new W(u.home.x, 0.2, u.home.y) : u.spot(`core`), r === `jump` ? `#ffc75a` : `#49e2ff`, 8, 3, 0.12, 0.35, 2),
+            r === `close` && f.fx.sparkle(u.spot(`core`), `#9ff0ff`, 1.6, 0.22),
+            f.say(t, { dodge: `DODGE`, close: `CLOSE ONE`, jump: `JUMP` }[r], r === `jump` ? `word` : `cy`));
+          isBot(t) || learnt(`guard`, r !== `jump`);
+        }
+        isBot(t) || h.k === `hit` || learnt(h.k, r !== `hit`);
+        f.apply(ev, e.foe);
+      }
+      f.show();
+    }
+    ((f.guardFor = null), (f.sched = null), f.hud.hint(null), f.hud.face(``), await f.clock.wait(0.12));
+    // every hit answered, at least one of them with a parry, or a clean run of jumps: hit back
+    let sums = new Map([...hist].map(([e, t]) => [e, t]));
+    await f.counter(e, sums);
+    for (let e of who) (e.tell.to(0, f.t, 0.1), e.turn.to(0, f.t, 0.1), m.far || e.back(f.t));
+    (f.hud.say(null), await f.clock.wait(0.4), f.props.clear());
+  }
+  // how good a defense was: none, half, full (one parry, nothing missed), all (two or more, nothing missed)
+  function verdict(l) {
+    let p = l.filter((e) => e === `parry`).length,
+      j = l.filter((e) => e === `jump`).length,
+      clean = !l.includes(`hit`);
+    return p && p + j === l.length ? (p > 1 ? `all` : `full`) : p ? `half` : j > 1 && clean ? `half` : `none`;
+  }
+
+  /* ------------------------------------------------ levels, parts, habits ------------------------------------------------ */
+  const CAP = 20,
+    PARTS = [
+      { name: `Plating`, text: `+7% hull` },
+      { name: `Motor`, text: `+6% damage` },
+      { name: `Bumpers`, text: `+15% guard` },
+      { name: `Reflexes`, text: `+5% timing` },
+    ],
+    // learned by doing it, then one robot can wear it
+    HABITS = {
+      breath: { name: `Deep Breath`, text: `A last-moment dodge gives 1 Compute.`, how: `Dodge at the last moment`, of: 10, by: `close` },
+      grudge: { name: `Grudge`, text: `After a hit, the next attack does 30% more.`, how: `Get hit. You'll manage`, of: 15, by: `hit` },
+      wind: { name: `Second Wind`, text: `Once a fight, a knockout leaves 1 hull.`, how: `Win with a robot down`, of: 1, by: `downWin` },
+      show: { name: `Show-off`, text: `Perfect attacks in a row add 8%, up to 24%.`, how: `Three perfect in a row, one robot`, of: 1, by: `show3` },
+      heavy: { name: `Heavy Hands`, text: `Fills the stall bar 40% faster.`, how: `Stall enemies`, of: 3, by: `stall` },
+      sender: { name: `Return to Sender`, text: `Counters hit 40% harder.`, how: `Parry`, of: 25, by: `parry` },
+      savings: { name: `Savings`, text: `Start each fight with 1 more Compute.`, how: `End fights with 5 Compute`, of: 3, by: `rich` },
+      spare: { name: `Spare Parts`, text: `Repairs 6% after a round without a hit.`, how: `Win without a repair kit`, of: 2, by: `noKit` },
+    },
+    NEED = (l) => 40 + l * 25,
+    ROB = [`jack`, `kettle`, `patch`],
+    fresh = () => ({ v: 1, xp: 0, lvl: 1, parts: { jack: [0, 0, 0, 0], kettle: [0, 0, 0, 0], patch: [0, 0, 0, 0] }, did: {}, wear: { jack: [], kettle: [], patch: [] }, rank: 0, top: 0 });
+  let data = null;
+  function save() {
+    try {
+      localStorage.setItem(`eleventh.squad`, JSON.stringify(data));
+    } catch {}
+  }
+  // reads the save, and mends anything odd in it instead of failing
+  function squad() {
+    if (data) return data;
+    let e = null;
+    try {
+      e = JSON.parse(localStorage.getItem(`eleventh.squad`));
+    } catch {}
+    data = fresh();
+    if (e && typeof e === `object`) {
+      let int = (e, a, b, d) => (Number.isFinite(+e) ? clamp(Math.floor(+e), a, b) : d);
+      ((data.lvl = int(e.lvl, 1, CAP, 1)), (data.xp = int(e.xp, 0, 1e6, 0)), (data.top = int(e.top, 0, 9, 0)), (data.rank = int(e.rank, 0, data.top, 0)));
+      for (let t of ROB) {
+        let p = PARTS.map((n, r) => int(e.parts?.[t]?.[r], 0, 5, 0));
+        (p.reduce((e, t) => e + t, 0) <= data.lvl - 1 && (data.parts[t] = p),
+          (data.wear[t] = [...new Set(Array.isArray(e.wear?.[t]) ? e.wear[t] : [])].filter((e) => HABITS[e]).slice(0, slots())));
+      }
+      for (let t of Object.values(HABITS)) data.did[t.by] = int(e.did?.[t.by], 0, 999, 0);
+    } else if (iT.beaten?.length) {
+      // he had already won fights before there were levels: they count
+      for (let e of iT.beaten) gain(XP[e] ?? 0);
+      iT.beaten.includes(`tallyman`) && (data.top = 1);
+      save();
+    }
+    return data;
+  }
+  const XP = { hounds: 70, lockjaw: 105, tallyman: 190 },
+    slots = () => (data.lvl >= 8 ? 2 : data.lvl >= 2 ? 1 : 0),
+    free = (e) => squad().lvl - 1 - squad().parts[e].reduce((e, t) => e + t, 0),
+    knows = (e) => (squad().did[HABITS[e].by] ?? 0) >= HABITS[e].of;
+  function gain(n) {
+    let up = 0;
+    for (data.xp += n; data.lvl < CAP && data.xp >= NEED(data.lvl); ) ((data.xp -= NEED(data.lvl)), data.lvl++, up++);
+    data.lvl >= CAP && (data.xp = 0);
+    return up;
+  }
+  // puts levels, parts and habits on the squad, and Overtime on the enemies
+  function gear(s, set) {
+    let q = squad(),
+      base = 1 + 0.04 * (q.lvl - 1),
+      r = set.rank ?? 0;
+    s.teach = set.teach;
+    for (let u of s.units)
+      if (u.side === `squad`) {
+        let p = q.parts[u.robot];
+        ((u.hp = u.max = Math.round(u.max * base * (1 + 0.07 * p[0]))),
+          (u.output *= base * (1 + 0.06 * p[1])),
+          (u.guard *= base * (1 + 0.15 * p[2])),
+          (u.reflex = 1 + 0.05 * p[3]),
+          (u.wear = q.wear[u.robot].filter(knows)),
+          (u.charge = 0),
+          wears(u, `savings`) && s.compute++);
+      } else ((u.hp = u.max = Math.round(u.max * (1 + 0.35 * r))), (u.output *= 1 + 0.22 * r), (u.strain = 0));
+  }
+  // end of a round
+  function round(f) {
+    let ev = [];
+    for (let u of f.s.units) {
+      if (u.side === `squad` && u.hp > 0 && !u.hurt && wears(u, `spare`) && u.hp < u.max) {
+        let n = Math.min(u.max - u.hp, Math.round(u.max * 0.06));
+        ((u.hp += n), ev.push({ e: `heal`, id: u.id, n }));
+      }
+      ((u.hurt = !1), (u.stalled = !1));
+    }
+    ev.length && f.apply(ev, null);
+  }
+  // after a fight: experience, levels, habits. Gives back lines for the result card.
+  function award(fight, rep, f) {
+    let q = squad(),
+      s = f.s,
+      won = rep.won,
+      r = f.set.rank ?? 0,
+      had = Object.keys(HABITS).filter(knows),
+      n = XP[fight.id] * (won ? 1 : 0.35 * (1 - uS(s, `foe`).reduce((e, t) => e + t.hp, 0) / s.units.filter((e) => e.side === `foe`).reduce((e, t) => e + t.max, 0)) + 0.1),
+      lines = [];
+    (won && rep.hits === 0 && ((n *= 1.3), lines.push(`Not one hit taken: 30% more experience.`)), (n *= 1 + 0.4 * r), (n += Math.min(30, rep.perfect * 2 + rep.parry)), (n = Math.round(n)));
+    let up = gain(n),
+      add = (e, t) => (q.did[e] = Math.min(999, (q.did[e] ?? 0) + t));
+    for (let [e, t] of Object.entries(f.tally)) add(e, t);
+    (f.best.show >= 3 && add(`show3`, 1), s.compute >= 5 && add(`rich`, 1), won && s.kits === 3 && add(`noKit`, 1), won && s.units.some((e) => e.side === `squad` && e.hp <= 0) && add(`downWin`, 1));
+    let news = Object.keys(HABITS).filter((e) => knows(e) && !had.includes(e));
+    for (let e of news) lines.push(`New habit: ${HABITS[e].name}. ${HABITS[e].text}`);
+    if (won && fight.id === `tallyman` && r === q.top && q.top < 9) ((q.top = r + 1), lines.push(`Overtime ${q.top} is open: tougher enemies, more experience.`));
+    save();
+    return { n, up, lines };
+  }
+
+  /* ---- screens ---- */
+  const bar = (e) => {
+      let t = $(`i`);
+      return ((t.style.width = `${clamp(e, 0, 1) * 100}%`), $(`div`, `xp`, t));
+    },
+    owed = () => ROB.reduce((e, t) => e + free(t), 0);
+  function result(e, sound) {
+    let q = squad(),
+      top = q.lvl >= CAP;
+    e.up && sound.ui(`heal`);
+    return $(
+      `div`,
+      `gain`,
+      $(`div`, ``, $(`b`, ``, `Level ${q.lvl}`), $(`span`, ``, e.up ? ` Up ${e.up === 1 ? `one` : e.up}. ` : ` `), $(`span`, ``, top ? `That's as far as levels go.` : `+${e.n} experience, ${NEED(q.lvl) - q.xp} to the next`)),
+      bar(top ? 1 : q.xp / NEED(q.lvl)),
+      ...e.lines.map((e) => $(`p`, ``, e)),
+    );
+  }
+  function workshop(sound, done) {
+    let q = squad(),
+      body = $(`div`, `box shop`),
+      pane = $(`div`, `panel`, body),
+      draw = () => {
+        let y = body.scrollTop;
+        body.replaceChildren(
+          $(`div`, `shophead`, $(`h2`, ``, `Workshop`), $(`span`, ``, q.lvl >= CAP ? `Level ${q.lvl}, the top` : `Level ${q.lvl}, ${NEED(q.lvl) - q.xp} experience to the next`), gw(`main`, () => (save(), pane.remove(), done?.()), `Done`)),
+          bar(q.lvl >= CAP ? 1 : q.xp / NEED(q.lvl)),
+          $(
+            `div`,
+            `bots`,
+            ...ROB.map((r) => {
+              let left = free(r),
+                n = slots(),
+                col = $(
+                  `div`,
+                  `bot`,
+                  $(`b`, ``, nS[r].name),
+                  $(`em`, left ? `has` : ``, left ? `${left} part${left > 1 ? `s` : ``} to fit` : `All fitted`),
+                  ...PARTS.map((p, i) => {
+                    let v = q.parts[r][i],
+                      e = gw(
+                        `part${left && v < 5 ? `` : ` off`}`,
+                        () => {
+                          if (!free(r) || q.parts[r][i] >= 5) return sound.ui(`no`);
+                          (q.parts[r][i]++, save(), sound.ui(`pick`), draw());
+                        },
+                        $(`span`, ``, $(`b`, ``, p.name), $(`small`, ``, p.text)),
+                        $(`i`, ``, ...Array.from({ length: 5 }, (e, t) => $(`u`, t < v ? `on` : ``))),
+                      );
+                    return (e.setAttribute(`aria-label`, `${nS[r].name}, ${p.name}, ${v} of 5`), e);
+                  }),
+                  ...Array.from({ length: Math.max(1, n) }, (e, i) => {
+                    let id = q.wear[r][i];
+                    return gw(
+                      `part habit${n ? `` : ` off`}`,
+                      () => {
+                        // goes round the habits that nobody else wears
+                        let list = Object.keys(HABITS).filter((e) => knows(e) && (e === id || !ROB.some((t) => q.wear[t].includes(e))));
+                        if (!n || !list.length) return sound.ui(`no`);
+                        let next = id === void 0 ? list[0] : list[list.indexOf(id) + 1];
+                        (next ? (q.wear[r][i] = next) : q.wear[r].splice(i, 1), save(), sound.ui(`move`), draw());
+                      },
+                      $(`span`, ``, $(`b`, ``, id ? HABITS[id].name : `No habit`), $(`small`, ``, id ? HABITS[id].text : n ? (Object.keys(HABITS).some(knows) ? `Tap to pick one` : `None learned yet`) : `From level 2`)),
+                    );
+                  }),
+                  $(`small`, `rule`, `${RULE[r].name}: ${RULE[r].text}`),
+                );
+              return (col.style.setProperty(`--c`, nS[r].color), col);
+            }),
+          ),
+          $(`div`, `shophead`, $(`h3`, ``, `Habits`), $(`span`, ``, `Learned by doing. One robot can wear each.`)),
+          $(
+            `div`,
+            `habits`,
+            ...Object.values(HABITS).map((e) => {
+              let n = Math.min(e.of, q.did[e.by] ?? 0);
+              return $(`div`, n >= e.of ? `known` : ``, $(`b`, ``, e.name), $(`small`, ``, n >= e.of ? e.text : `${e.how}: ${n} of ${e.of}`));
+            }),
+          ),
+          $(
+            `div`,
+            `row`,
+            gw(
+              ``,
+              () => {
+                for (let e of ROB) q.parts[e] = [0, 0, 0, 0];
+                (save(), sound.ui(`move`), draw());
+              },
+              `Take all parts out again`,
+            ),
+          ),
+        );
+        body.scrollTop = y;
+      };
+    return (draw(), pane);
+  }
+
+  return {
+    BASIC, GAME, GAMES, HINT, TELL, RULE, MOVES, LEAD, HABITS, PARTS, CAP, NEED,
+    play, attack, plans, build, shorter, judge, strike, verdict, Props, push, wears, word,
+    squad, save, gear, round, award, result, workshop, owed, knows, slots,
+    reset: () => ((data = null), squad()),
+    // called from hS: the last word on a hit
+    pain(n, hp, ev) {
+      return hp <= 0 && wears(n, `wind`) && !n.windUsed ? ((n.windUsed = !0), ev.push({ e: `wind`, id: n.id }), 1) : Math.max(0, hp);
+    },
+    edge: (t, n) => (n.stalled ? 1.35 : 1),
+  };
+})();
 function p5(e) {
   let t = e >>> 0;
   return () => {
@@ -5109,6 +6338,9 @@ var _7 = class {
     tell = new s5();
     flash = new s5();
     cheer = new s5();
+    hop = new s5();
+    turn = new s5();
+    rattle = 0;
     arm = 1;
     boost = 0;
     seed = Math.random() * 9;
@@ -5171,8 +6403,12 @@ var _7 = class {
         h = this.foe ? 0 : u9,
         g = this.foe ? 1 : -1,
         _ = 1 - f;
-      (t.root.position.set(r + l * 1.25, 0, i - g * (d * 0.35 + u * 0.12) + g * c * 0.2),
-        t.root.rotation.set(0, h, l * 0.22),
+      (t.root.position.set(
+        r + l * 1.25 + (e < this.rattle ? c9(e * 70) * 0.035 : 0),
+        this.hop.value(e),
+        i - g * (d * 0.35 + u * 0.12) + g * c * 0.2,
+      ),
+        t.root.rotation.set(0, h + this.turn.value(e), l * 0.22),
         t.uniforms.uFlash.value.setRGB(1, 1, 1).multiplyScalar(this.flash.value(e) * 0.2));
       let v = this.tell.value(e);
       (t.uniforms.uFlash.value.add(new q(0.55, 0.2, 0.02).multiplyScalar(v * (0.35 + 0.2 * c9(e * 26)))),
@@ -5477,9 +6713,22 @@ var _7 = class {
     ok() {
       return !!this.ctx && this.ctx.state === `running`;
     }
-    glint(e) {
+    // a slide that ends exactly on the hit, so you can hear it coming
+    rise(e, t, n, r) {
+      if (!this.ok()) return;
+      let i = this.when(e);
+      (this.tone(this.cues, n, i, Math.max(0.05, t - e), 0.08, `sawtooth`, r, 1400), this.tone(this.cues, n * 1.5, i, Math.max(0.05, t - e), 0.06, `sine`, r * 1.5));
+    }
+    beep(e, t) {
+      this.ok() && this.tone(this.cues, 1250 + t * 120, this.when(e), 0.09, 0.22, `square`, void 0, 3e3);
+    }
+    count(e) {
+      this.ok() && this.tone(this.cues, 330 + e * 500, this.ctx.currentTime, 0.05, 0.16, `square`, 200 + e * 400, 2200);
+    }
+    glint(e, low) {
       if (!this.ok()) return;
       let t = this.when(e);
+      if (low) return void (this.tone(this.cues, 520, t, 0.05, 0.3, `square`, void 0, 2e3), this.tone(this.cues, 390, t + 0.05, 0.12, 0.34, `square`, void 0, 1600));
       (this.tone(this.cues, 2400, t, 0.03, 0.3, `triangle`), this.tone(this.cues, 3600, t + 0.035, 0.06, 0.36, `triangle`));
     }
     parry(e, t) {
@@ -5566,7 +6815,7 @@ var _7 = class {
         power: [1.7],
         on: `foe`,
         status: `lock`,
-        text: `Perfect: Weight Lock, no special attacks`,
+        text: `Tap fast. Perfect: Weight Lock, no special attacks`,
       },
     },
     kettle: {
@@ -5585,7 +6834,7 @@ var _7 = class {
         power: [1.5],
         on: `foe`,
         status: `throttle`,
-        text: `Perfect: Thermal Throttle, half Guard`,
+        text: `Hold it on the boil. Perfect: Thermal Throttle, half Guard`,
       },
     },
     patch: {
@@ -5604,14 +6853,14 @@ var _7 = class {
         power: [1.4],
         on: `foe`,
         status: `hallucinate`,
-        text: `Perfect: Hallucinate, it hits its own side`,
+        text: `Find the real one. Perfect: Hallucinate, it hits its own side`,
       },
     },
   },
   rS = {
     distill: {
       id: `distill`,
-      name: `Distill-R1`,
+      name: `Overthinker`,
       family: `Reason`,
       hull: 0.9,
       output: 1.15,
@@ -5623,12 +6872,12 @@ var _7 = class {
         cost: 3,
         power: [0.8, 1.2],
         on: `foe`,
-        text: `Two beats. Perfect second beat hits double`,
+        text: `One beat with the ring, one from memory. Perfect: the second hits double`,
       },
     },
     scout: {
       id: `scout`,
-      name: `Llama-Scout`,
+      name: `Shepherd`,
       family: `Reach`,
       hull: 1.1,
       output: 1,
@@ -5641,63 +6890,55 @@ var _7 = class {
         power: [0.9],
         on: `foes`,
         status: `overflow`,
-        text: `Hits everyone. Perfect: Context Overflow on your target`,
+        text: `Tap four marks. Hits everyone. Perfect: Context Overflow on your target`,
       },
     },
     qwen: {
       id: `qwen`,
-      name: `Qwen-Coder`,
+      name: `Handyman`,
       family: `Reason`,
       hull: 1,
       output: 1,
       guard: 1.1,
       shift: `Guard up`,
-      skill: { id: `hotfix`, name: `Hotfix`, cost: 2, power: [0], on: `ally`, text: `Repairs your weakest robot by 35%` },
+      skill: { id: `hotfix`, name: `Hotfix`, cost: 2, power: [0], on: `ally`, text: `Tap an exact number. Repairs your weakest robot by up to 42%` },
     },
     mistral: {
       id: `mistral`,
-      name: `Mistral-Edge`,
+      name: `Open Window`,
       family: `Edge`,
       hull: 1,
       output: 1.08,
       guard: 1,
       shift: `Output up a little`,
-      skill: { id: `crosswind`, name: `Crosswind`, cost: 2, power: [1.4], on: `foe`, text: `Perfect: gives 1 Compute back` },
+      skill: { id: `crosswind`, name: `Crosswind`, cost: 2, power: [1.4], on: `foe`, text: `Follow five arrows. Perfect: gives 1 Compute back` },
     },
   },
   iS = {
     hound: {
       kind: `hound`,
       name: `Repo Hound`,
-      hull: 95,
-      output: 28,
+      hull: 225,
+      output: 50,
       guard: 4,
       reach: 1.9,
-      strikes: [{ id: `bite`, name: `Notice Served`, gaps: [3, 1], power: 1 }],
     },
     lockjaw: {
       kind: `lockjaw`,
       name: `Lockjaw`,
-      hull: 150,
-      output: 36,
+      hull: 420,
+      output: 58,
       guard: 16,
       reach: 2.2,
-      strikes: [{ id: `slam`, name: `Final Notice`, gaps: [4], power: 1.1 }],
     },
     tallyman: {
       kind: `tallyman`,
       name: `TALLYMAN`,
-      hull: 1200,
-      output: 33,
+      hull: 1900,
+      output: 64,
       guard: 14,
       boss: !0,
       reach: 2.7,
-      strikes: [
-        { id: `audit`, name: `Audit`, gaps: [3, 1, 2], power: 1 },
-        { id: `invoice`, name: `Itemized Invoice`, gaps: [3, 1, 1], power: 1 },
-        { id: `grab`, name: `Repossess`, gaps: [4], power: 0.8, grab: !0, special: !0 },
-        { id: `sweep`, name: `Collective Liability`, gaps: [4], power: 0.9, all: !0, special: !0 },
-      ],
     },
   },
   aS = [
@@ -5739,8 +6980,8 @@ function hS(e, t, n, r, i, a) {
   if (n.hp <= 0) return;
   let o = i === `perfect` ? 1.5 : i === `miss` ? 0.8 : i === `good` ? 1.2 : 1,
     s = n.guard * mS(e, n, `guard`) * (n.status.throttle ? 0.5 : 1),
-    c = Math.max(1, Math.round((t.output * mS(e, t, `output`) * r * o * 50) / (50 + s)));
-  if (((n.hp = Math.max(0, n.hp - c)), a.push({ e: `damage`, id: n.id, n: c, grade: i, from: t.id }), n.hp <= 0))
+    c = Math.max(1, Math.round((t.output * mS(e, t, `output`) * r * o * CBT.edge(t, n) * 50) / (50 + s)));
+  if (((n.hp = CBT.pain(n, n.hp - c, a)), a.push({ e: `damage`, id: n.id, n: c, grade: i, from: t.id }), n.hp <= 0))
     ((n.status = {}), a.push({ e: `down`, id: n.id }));
   else if (n.kind === `tallyman`) {
     let e = n.hp / n.max > 0.6 ? 1 : n.hp / n.max > 0.25 ? 2 : 3;
@@ -5760,7 +7001,7 @@ function _S(e) {
   for (let t of e.units) t.acted = !1;
   return t;
 }
-var eC = (e, t) => (t === `skill` && e.skill ? e.skill : tS);
+var eC = (e, t) => (t === `skill` && e.skill ? e.skill : (CBT.BASIC[e.robot] ?? tS));
 function tC(e, t, n) {
   let r = lS(e, t);
   if (r.hp <= 0) return `Out of action`;
@@ -5774,29 +7015,6 @@ function tC(e, t, n) {
     if (dS(e).hp >= dS(e).max) return `Nobody needs repair`;
   }
   return n === `merge` && e.merge < 100 ? `Meter not full` : null;
-}
-function nC(e, t, n, r) {
-  let i = [],
-    a = lS(e, t.unit),
-    o = eC(a, t.kind);
-  if ((pS(e, r === `perfect` ? 6 : r === `good` ? 3 : 1), o.on === `ally`)) {
-    let t = uS(e, `squad`).reduce((e, t) => (t.hp / t.max < e.hp / e.max ? t : e)),
-      n = Math.min(t.max - t.hp, Math.round(t.max * (r === `miss` ? 0.25 : 0.35)));
-    return ((t.hp += n), r === `perfect` && (t.jammed = 0), i.push({ e: `heal`, id: t.id, n }), i);
-  }
-  let s = lS(e, t.target),
-    c = o.on === `foes` ? uS(e, `foe`) : [s],
-    l = o.power[n] * (o.id === `chain` && n === 1 && r === `perfect` ? 4 / 3 : 1);
-  for (let t of c) hS(e, a, t, l, r, i);
-  return (
-    r === `perfect` &&
-      (o.status &&
-        (function (e, t, n) {
-          e.hp <= 0 || (e.immune[t] ? n.push({ e: `immune`, id: e.id }) : ((e.status[t] = 2), n.push({ e: `status`, id: e.id, s: t })));
-        })(s, o.status, i),
-      o.id === `crosswind` && fS(e, 1, i)),
-    gS(e, i)
-  );
 }
 function rC(e) {
   let t = new Set();
@@ -5820,38 +7038,17 @@ function iC(e, t, n, r) {
   }
   return gS(e, i);
 }
-function aC(e, t) {
-  let n = iS[t.kind].strikes;
-  if (t.kind !== `tallyman`) return n[0];
-  let [r, i, a, o] = n,
-    s = !t.status.lock,
-    c = cS(e);
-  return t.phase === 1 ? r : t.phase === 2 ? (s && c < 0.45 ? a : s && c < 0.6 ? o : r) : s && c < 0.2 ? a : s && c < 0.45 ? o : i;
-}
-function oC(e) {
-  let t = uS(e, `squad`),
-    n = [];
-  for (let r of uS(e, `foe`))
-    for (let i = 0; i < (r.boss ? 2 : 1); i++) {
-      let i = aC(e, r),
-        a = n[n.length - 1],
-        o = r.boss && a && t.length > 1 ? t.filter((e) => !a.targets.includes(e.id) || a.strike.all) : t;
-      n.push({ foe: r.id, strike: i, targets: i.all ? t.map((e) => e.id) : [o[Math.floor(cS(e) * o.length)].id] });
-    }
-  return n;
-}
 function sC(e, t) {
   let n = lS(e, t.foe),
     r = [];
-  if (n.hp <= 0 || e.over) return { how: `skip`, plan: t, ev: r };
+  if (n.hp <= 0 || n.stalled || e.over) return { how: `skip`, plan: t, ev: r };
   let { strike: i } = t;
   if (
-    (i.special && n.status.lock && (i = iS[n.kind].strikes[0]),
-    !n.boss && n.status.lock && i.gaps.length > 1 && (i = { ...i, gaps: i.gaps.slice(0, -1) }),
+    (i.special && n.status.lock && (i = CBT.build(e, CBT.MOVES[n.kind][0])), !n.boss && n.status.lock && (i = CBT.shorter(i)),
     n.status.overflow)
   ) {
     if ((cC(n, `overflow`), !n.boss)) return { how: `skip`, plan: t, ev: r };
-    i.gaps.length > 1 && (i = { ...i, gaps: i.gaps.slice(0, -1) });
+    i = CBT.shorter(i);
   }
   if (n.status.hallucinate) {
     cC(n, `hallucinate`);
@@ -5869,20 +7066,6 @@ function sC(e, t) {
 }
 function cC(e, t) {
   e.status[t] && (delete e.status[t], e.boss && (e.immune[t] = 2));
-}
-function lC(e, t, n, r) {
-  let i = [],
-    a = lS(e, n);
-  return (
-    r === `parry` && (fS(e, 1, i), pS(e, 5)),
-    r === `hit` &&
-      (hS(e, lS(e, t.foe), a, t.strike.power, void 0, i), t.strike.grab && a.hp > 0 && ((a.jammed = 3), i.push({ e: `jam`, id: a.id }))),
-    gS(e, i)
-  );
-}
-function uC(e) {
-  let t = e.filter((e) => e === `parry`).length;
-  return t ? (e.length === 1 ? `full` : t === e.length ? `all` : `half`) : `none`;
 }
 function dC(e) {
   e.hot > 0 && e.hot--;
@@ -5988,6 +7171,27 @@ var rw = {
     choiceNo = null;
     tapFor = null;
     goodAt = null;
+    // the mini game that is open, and the thumbs that belong to it
+    game = null;
+    gameUntil = 0;
+    owned = new Set();
+    tally = {};
+    best = {};
+    props = null;
+    note(e, t = 1) {
+      this.tally[e] = (this.tally[e] ?? 0) + t;
+    }
+    // a thumb goes down or up during a mini game that needs the thumbs for itself
+    down(id, x, y, t) {
+      (this.owned.add(id), this.game.down(t, x, y));
+    }
+    up(id, t) {
+      if (!this.owned.delete(id)) return !1;
+      return (this.game?.up?.(t), !0);
+    }
+    get owns() {
+      return !!this.game?.own && this.game.over === null;
+    }
     guardFor = null;
     skip = null;
     steamAt = 0;
@@ -6046,7 +7250,9 @@ var rw = {
             }),
             { units: a, compute: 4, merge: 0, kits: 3, round: 0, hot: 0, seed: r >>> 0, over: null }
           );
-        })(e.fight.foes, e.fight.level, e.cores, e.seed)),
+        })(e.fight.foes, 1, e.cores, e.seed)),
+        CBT.gear(this.s, e),
+        (this.props = new CBT.Props(n.scene)),
         (this.big = e.fight.foes.includes(`tallyman`)));
       for (let [e, t, n] of sw) this.actors.set(e, new f9(e, e, new U(t, n), !1));
       e.fight.foes.forEach((t, n) => {
@@ -6076,6 +7282,15 @@ var rw = {
       this.tapFor ? this.tapFor(this.clock.at(e)) : this.skip?.();
     }
     key(e, t) {
+      let dir = { ArrowLeft: 0.2, ArrowRight: 0.8 }[e],
+        num = [`Digit1`, `Digit2`, `Digit3`].indexOf(e);
+      if (this.owns) {
+        let { w, h } = this.hud.size,
+          g = this.game;
+        if (g.key) return void ((num >= 0 || e === `Space`) && g.key(Math.max(0, num)));
+        (e === `Space` || dir) && this.down(`key`, w * (dir ?? 0.5), h * 0.5, this.clock.at(t));
+        return;
+      }
       this.guardFor
         ? ((e === `KeyJ` || e === `Space` || e === `ArrowRight`) && this.guardFor(`parry`, this.clock.at(t)),
           (e === `KeyF` || e === `KeyK` || e === `ArrowLeft`) && this.guardFor(`dodge`, this.clock.at(t)))
@@ -6183,7 +7398,7 @@ var rw = {
       let r = this.a(e),
         i = BODY[r.kind],
         a = r.rig.root.position;
-      this.hud.pop(e, new W(a.x, i.h * (1 - 0.45 * r.dead.value(this.t)), a.z), this.stage.camera, t, n);
+      this.hud.pop(e, new W(a.x, i.h * (1 - 0.45 * r.dead.value(this.t)) + a.y, a.z), this.stage.camera, t, n);
     }
     // tap a robot in the yard itself, not only its name
     touch(e, t) {
@@ -6207,14 +7422,16 @@ var rw = {
       ((this.quit = !0), this.clock.abort(), this.choiceNo?.(i5), this.skip?.(), (this.tapFor = this.guardFor = null));
     }
     dispose() {
-      ((this.cam.watch = null), this.fx.ringOff(), this.fx.mark(null, ``, null, 0), this.hud.guard(!1));
+      ((this.cam.watch = null), this.props.drop(), this.hud.pad.remove(), this.fx.ringOff(), this.fx.mark(null, ``, null, 0), this.hud.guard(!1));
       for (let e of this.actors.values()) e.rig.dispose();
     }
     check() {
       if (this.quit) throw i5;
     }
     frame(e) {
+      this.game && this.game.over === null && this.game.tick(e);
       for (let t of this.actors.values()) t.update(e);
+      (this.props.update(e), this.hud.sketch(e < this.gameUntil ? this.game : null, e));
       (this.clear(Math.min(0.1, Math.max(0, e - this.seenAt))), (this.seenAt = e));
       if (e > this.steamAt) {
         ((this.steamAt = e + 0.13),
@@ -6230,8 +7447,8 @@ var rw = {
       let e = this.t;
       (this.everyone(), this.hud.state(this.s, null, null, [], !1));
       for (let e of rw[this.set.fight.id] ?? []) await this.speak(e);
-      for (; !this.s.over && (_S(this.s), (this.plans = oC(this.s)), await this.squadTurn(), !this.s.over);)
-        (await this.foeTurn(), dC(this.s));
+      for (; !this.s.over && (_S(this.s), (this.plans = CBT.plans(this.s)), await this.squadTurn(), !this.s.over);)
+        (await this.foeTurn(), dC(this.s), CBT.round(this));
       if (
         (this.hud.guard(!1),
         this.hud.menu(this.s, null),
@@ -6359,46 +7576,17 @@ var rw = {
         return;
       }
       if (e.kind === `merge`) return this.merge(e);
-      let i = eC(n, e.kind),
-        a = this.snd.beat,
-        o = this.snd.nextBeat(this.t + mC.lead),
-        s = i.on === `ally`,
-        c = s ? n.id : e.target,
-        l = this.pos(c);
-      (this.hud.say(i.name, t ? `Bot partner` : ``),
-        s
-          ? ((this.hud.foe = `-`), this.shoot(`act`, n.id, [dS(this.s).id]))
-          : (r.charge(l, nS[n.robot].reach + (this.big ? 0.5 : 0), this.t, o - 0.28),
-            (this.hud.foe = c),
-            this.shoot(`act`, c, [n.id], { [n.id]: this.reach(n.id, l, nS[n.robot].reach + (this.big ? 0.5 : 0) - 0.5) }),
-            this.snd.whoosh(this.t, 0.8)));
-      for (let l = 0; l < i.power.length; l++) {
-        let u = o + l * 2 * a;
-        r.arm = l % 2 ? -1 : 1;
-        let d = t ? await this.botTap(u) : await this.ringTap(c, u, l === 0 ? u - mC.lead : u - 2 * a + 0.18, l, r),
-          f = Math.max(this.t, u) + 0.06;
-        (s || r.swing(this.t, f, 0.05), await this.clock.until(f));
-        let p = nC(this.s, e, l, d);
-        if ((s || this.strikeFx(c, n.robot, d, i.power[l]), this.apply(p, e.unit), this.s.over || (!s && lS(this.s, e.target).hp <= 0)))
-          break;
-      }
-      (await this.clock.wait(0.26), s || r.back(this.t), this.hud.say(null), await this.clock.wait(s ? 0.3 : 0.42), await this.phases());
+      return CBT.attack(this, e, t);
     }
-    async botTap(e) {
-      return (
-        await this.clock.until(e),
-        (function (e) {
-          let t = cS(e);
-          return t < 0.15 ? `perfect` : t < 0.85 ? `good` : `miss`;
-        })(this.s)
-      );
-    }
-    async ringTap(e, t, n, r, i) {
+    async ringTap(e, t, n, r, i, blind = !1) {
       let a = this.a(e),
         o = new W();
       (this.fx.ring(() => a.spot(`core`, o), n, t),
+        // from memory: the ring goes out just after it starts
+        (this.fx.ringOn.hide = blind ? n + 0.28 : 1 / 0),
         i && i.wind.to(1, Math.max(this.t, t - 0.45), 0.3, o5.out),
-        this.set.teach && !this.taught.has(`ring`) && this.hud.hint(`Tap anywhere when the gold ring meets the white ring.`, `ring`));
+        iT.seen?.ring || this.game?.id === `blind` || i || this.hud.hint(CBT.HINT.ring, `ring`));
+      if (this.auto) return (await this.clock.until(t), this.fx.ringOff(), this.auto(`ring`));
       let s = null,
         c = t + mC.good * this.set.k + 0.01;
       (await Promise.race([
@@ -6414,10 +7602,9 @@ var rw = {
         (this.tapFor = this.goodAt = null),
         this.check());
       let l = tw(s, t, this.set.k);
-      (this.report.rings++,
-        l === `perfect` && this.report.perfect++,
-        l !== `miss` && this.taught.add(`ring`),
-        this.hud.hint(null),
+      (i || (this.report.rings++, l === `perfect` && (this.report.perfect++, this.note(`perfect`))),
+        l !== `miss` && !i && !iT.seen?.ring && ((iT.seen = { ...iT.seen, ring: 1 }), aT()),
+        i && !blind ? 0 : this.hud.hint(null),
         this.fx.ringEnd(l),
         this.snd.ring(l, r));
       let u = s === null ? 0 : s - t;
@@ -6461,10 +7648,11 @@ var rw = {
         let n = r + o * 2 * a,
           s = this.a(t);
         s.charge(i, nS[t].reach + 0.3, n - 0.75, n - 0.15);
-        let c = await this.ringTap(e.target, n, n - Math.min(mC.lead, 2 * a - 0.12), o, null),
+        let c = await this.ringTap(e.target, n, n - [0.86, 0.58, 0.4][o], o, null),
           l = Math.max(this.t, n) + 0.06;
         (s.swing(this.t, l, 0.05), await this.clock.until(l));
         let u = iC(this.s, e.target, c, o === 2);
+        CBT.push(lS(this.s, e.target), c === `miss` ? 4 : 11);
         if ((this.strikeFx(e.target, t, c === `miss` ? `good` : `perfect`, 2), this.apply(u, t), o++, this.s.over)) break;
         lS(this.s, e.target).hp <= 0 && (this.aim(), (e.target = this.hud.foe = this.focus.main = this.target), (i = this.pos(e.target)));
       }
@@ -6483,8 +7671,8 @@ var rw = {
           n = this.a(e.foe);
         t.how === `skip`
           ? lS(this.s, e.foe).hp > 0 &&
-            (this.shoot(`act`, e.foe), this.say(e.foe, `Lost its place`, `cy`), this.show(), await this.clock.wait(0.8))
-          : (t.how === `own` ? await this.own(t.plan) : await this.strike(t.plan), this.show(), await this.phases());
+            (this.shoot(`act`, e.foe), this.say(e.foe, lS(this.s, e.foe).stalled ? `Stalled` : `Lost its place`, `cy`), this.show(), await this.clock.wait(0.8))
+          : (t.how === `own` ? await this.own(t.plan) : await CBT.strike(this, t.plan), this.show(), await this.phases());
       }
       (this.hud.guard(!1), (this.plans = []));
     }
@@ -6503,7 +7691,7 @@ var rw = {
         let n = [],
           r = lS(e, t.foe),
           i = t.targets[0] === r.id;
-        return (hS(e, r, lS(e, t.targets[0]), t.strike.power * (i ? 0.5 : 1) * t.strike.gaps.length, void 0, n), gS(e, n));
+        return (hS(e, r, lS(e, t.targets[0]), t.strike.power * (i ? 0.5 : 1) * Math.min(3, t.strike.gaps.length), void 0, n), gS(e, n));
       })(this.s, e);
       (this.boomAt(e.targets[0], `#c78bff`, 0.8),
         this.snd.impact(this.t, 0.7),
@@ -6513,159 +7701,6 @@ var rw = {
         this.hud.say(null),
         await this.clock.wait(0.4));
     }
-    async strike(e) {
-      let t = this.a(e.foe),
-        n = iS[t.kind],
-        r = this.snd.beat,
-        i = this.set.k,
-        a = this.snd.nextBeat(this.t + 0.35),
-        o = a,
-        s = e.strike.gaps.map((e) => (o += e * r)),
-        c = e.targets.map((e) => lS(this.s, e)),
-        l = e.strike.all ? new U(0, 3.9) : this.pos(e.targets[0]);
-      (this.hud.guard(!0, e.foe),
-        this.show(),
-        this.hud.say(e.strike.name, e.strike.all ? `Hits everyone` : e.strike.grab ? `Will jam ${c[0].name}` : `Coming for ${c[0].name}`),
-        this.shoot(`guard`, e.strike.all ? null : e.targets[0], [e.foe, ...(e.strike.all ? e.targets : [])], {
-          [e.foe]: this.reach(e.foe, l, n.reach + (e.strike.all ? 0.7 : 0)),
-        }),
-        t.charge(l, n.reach + (e.strike.all ? 0.7 : 0), a, Math.max(a + 0.4, s[0] - 0.42)),
-        t.tell.to(1, a, 0.25).to(0, s[s.length - 1], 0.2),
-        this.snd.whoosh(a, 1),
-        s.forEach((e, n) => {
-          let r = n % 2 ? -1 : 1,
-            i = n ? s[n - 1] + 0.16 : Math.max(a, e - 0.72);
-          (this.clock.until(i).then(
-            () => {
-              ((t.arm = r), t.swing(i, e, n ? 0.12 : 0.3));
-            },
-            () => {},
-          ),
-            this.glint(t, e - _C, r));
-        }),
-        this.set.teach && !this.taught.has(`guard`) && this.hud.hint(`Tap DODGE when the star flashes.`));
-      let u = (e) => e === this.set.bot,
-        d = c.filter((e) => !u(e.id)),
-        f = s.map(() => null),
-        p = new Map(e.targets.map((e) => [e, []])),
-        m = -1,
-        h = !1,
-        g = 0,
-        _ = null;
-      for (
-        this.guardFor = (e, t) => {
-          if (!d.some((e) => e.hp > 0) || t < m || g >= s.length) return;
-          let n = f[g] === null ? g : g + 1;
-          if (n >= s.length) return;
-          let r = nw(e, t, s[n], i);
-          if (r === `parry` || r === `dodge`) {
-            f[n] = r;
-            for (let e of d)
-              if (e.hp > 0) {
-                let t = this.a(e.id);
-                r === `dodge`
-                  ? (t.side.to(t.home.x > 1 ? 1 : -1, this.t, 0.1, o5.out).to(0, s[n] + 0.12, 0.24), this.snd.dodge(this.t))
-                  : t.block.to(1, this.t, 0.05, o5.out).to(0, s[n] + 0.14, 0.2);
-              }
-            _?.();
-          } else
-            ((m = t + ew),
-              (h = r === `early`),
-              this.snd.early(),
-              this.hud.lock(!0),
-              this.clock.until(m).then(
-                () => this.hud.lock(!1),
-                () => {},
-              ),
-              r === `early` && this.say(d[0].id, `TOO EARLY`, `hurt`));
-        },
-          g = 0;
-        g < s.length;
-        g++
-      ) {
-        h = !1;
-        let n = e.targets.filter((e) => lS(this.s, e).hp > 0);
-        if (!n.length || this.s.over) break;
-        (await Promise.race([
-          this.clock.until(s[g] + hC.after * i),
-          new Promise((e) => {
-            _ = e;
-          }),
-        ]),
-          (_ = null),
-          await this.clock.until(s[g]),
-          this.check());
-        let r = [];
-        for (let t of n) {
-          let n = u(t) ? pC(this.s) : (f[g] ?? `hit`);
-          if (u(t) && n !== `hit`) {
-            let e = this.a(t);
-            (n === `dodge` ? e.side : e.block).to(1, this.t, 0.04).to(0, this.t + 0.14, 0.24);
-          }
-          (p.get(t).push(n), u(t) || this.report[n === `hit` ? `hits` : n]++, r.push([t, n, lC(this.s, e, t, n)]));
-        }
-        let a = ``;
-        for (let [n, i, o] of r) {
-          let r = this.a(n),
-            s = r.spot(`core`).lerp(t.spot(t.weapon), 0.4);
-          (i === `parry`
-            ? (a !== `parry` && this.snd.parry(this.t, this.streak++),
-              (a = `parry`),
-              this.fx.sparkle(s, `#fff2c0`, 2.4, 0.26),
-              this.fx.flash(s, `#ffd27a`, 1.6),
-              this.fx.burst(s, `#ffc75a`, 30, 9, 0.1, 0.5, 12),
-              this.fx.wave(r.spot(`core`), `#ffc75a`, 3.4, 0.4),
-              this.stage.light(s, `#ffd27a`, 45, this.t),
-              this.cam.punch(1),
-              this.cam.shake(0.25),
-              t.jolt.kick(0.7, this.t, 0.3),
-              this.say(n, `PARRY`, `word`),
-              this.buzz(18),
-              this.taught.add(`guard`).add(`parry`))
-            : i === `dodge`
-              ? ((this.streak = 0),
-                this.fx.burst(r.spot(`core`), `#49e2ff`, 8, 3, 0.12, 0.35, 2),
-                this.say(n, `DODGE`, `cy`),
-                u(n) || this.taught.add(`guard`))
-              : ((this.streak = 0),
-                a !== `hit` && this.snd.impact(this.t, 0.7),
-                (a = `hit`),
-                this.boomAt(n, `#ff6a3a`, 0.6),
-                this.cam.shake(0.55),
-                this.hud.hurt(),
-                this.buzz(45)),
-            this.apply(o, e.foe));
-        }
-        (this.show(),
-          this.set.teach &&
-            this.hud.hint(
-              this.taught.has(`parry`)
-                ? null
-                : this.taught.has(`guard`)
-                  ? `Now try PARRY, a blink after the star.`
-                  : h
-                    ? `A little later. Wait for the star.`
-                    : `Tap DODGE when the star flashes.`,
-            ));
-      }
-      ((this.guardFor = null),
-        this.hud.hint(null),
-        await this.clock.wait(0.12),
-        await this.counter(e, p),
-        t.tell.to(0, this.t, 0.1),
-        t.back(this.t),
-        this.hud.say(null),
-        await this.clock.wait(0.4));
-    }
-    glint(e, t, n) {
-      let r = n > 0 ? `tipR` : `tipL`;
-      this.clock.until(t - 0.2).then(
-        () => {
-          (this.fx.glint(t, _C, (t) => e.spot(r, t)), this.snd.glint(t));
-        },
-        () => {},
-      );
-    }
     async counter(e, t) {
       if (this.s.over || lS(this.s, e.foe).hp <= 0) return;
       let n = `none`,
@@ -6673,7 +7708,7 @@ var rw = {
         i = [`none`, `half`, `full`, `all`];
       for (let [e, a] of t) {
         if (lS(this.s, e).hp <= 0) continue;
-        let t = uC(a);
+        let t = CBT.verdict(a);
         i.indexOf(t) > i.indexOf(n) && ((n = t), (r = e));
       }
       if (n === `none`) return;
@@ -6697,7 +7732,8 @@ var rw = {
           a = lS(e, t);
         r === `all` && fS(e, 1, i);
         let o = r === `all` ? uS(e, `squad`) : [lS(e, n)].filter((e) => e.hp > 0);
-        for (let t of o) hS(e, t, a, r === `all` ? 0.6 : r === `full` ? 1 : 0.5, void 0, i);
+        for (let t of o) hS(e, t, a, (r === `all` ? 0.6 : r === `full` ? 1 : 0.5) * (CBT.wears(t, `sender`) ? 1.4 : 1), void 0, i);
+        CBT.push(a, r === `all` ? 26 : r === `full` ? 16 : 8);
         return gS(e, i);
       })(this.s, e.foe, r, n);
       (this.strikeFx(e.foe, lS(this.s, r).robot, o ? `perfect` : `good`, o ? 2 : 1.2),
@@ -6742,12 +7778,21 @@ var rw = {
             this.snd.ui(`heal`),
             this.fx.burst(e.spot(`core`), `#4dff9a`, 26, 2.4, 0.16, 1, -2.4),
             this.say(t.id, `+${t.n}`, `n heal`));
-        } else if (t.e === `status`) (this.snd.ui(`status`), this.say(t.id, eS[t.s].name, `st2 cy`));
+        } else if (t.e === `stall`) {
+          let e = this.a(t.id);
+          (this.snd.boom(),
+            this.cam.shake(0.7),
+            e.jolt.kick(1.2, this.t, 0.6),
+            this.fx.wave(e.spot(`core`), `#ffc75a`, 6, 0.7),
+            this.fx.burst(e.spot(`core`), `#ffc75a`, 50, 8, 0.14, 0.9),
+            this.say(t.id, `STALLED`, `st2 word`));
+        } else if (t.e === `wind`) this.say(t.id, `Second wind`, `st2 heal`);
+        else if (t.e === `status`) (this.snd.ui(`status`), this.say(t.id, eS[t.s].name, `st2 cy`));
         else if (t.e === `immune`) this.say(t.id, `Resisted`, `st2`);
         else if (t.e === `jam`) this.say(t.id, `Skill repossessed`, `st2 hurt`);
         else if (t.e === `down`) {
           let e = this.a(t.id);
-          (e.dead.to(1, this.t, e.foe ? 0.7 : 0.5, o5.io),
+          ((e.rattle = 0), e.hop.to(0, this.t, 0.15), e.wind.to(0, this.t, 0.2), e.dead.to(1, this.t, e.foe ? 0.7 : 0.5, o5.io),
             this.fx.burst(e.spot(`core`), `#ff8a3a`, 60, 9, 0.16, 1.1),
             this.fx.flash(e.spot(`core`), `#ffb066`, 5, 0.35),
             this.snd.boom(),
@@ -7219,8 +8264,8 @@ var rw = {
     sparkle(e, t, n, r = 0.3) {
       this.pop(this.star, e, t, n, n * 0.3, r, this.now, 1.2);
     }
-    glint(e, t, n) {
-      this.pop(this.star, pw.set(0, -9, 0), `#fff3c8`, 0.5, 2.5, t, e, 0.9, 1.5).follow = n;
+    glint(e, t, n, r = `#fff3c8`) {
+      this.pop(this.star, pw.set(0, -9, 0), r, 0.5, 2.5, t, e, 0.9, 1.5).follow = n;
     }
     wave(e, t, n, r = 0.5) {
       let i = this.waves.reduce((e, t) => (t.t0 < e.t0 ? t : e));
@@ -7268,7 +8313,7 @@ var rw = {
         (this.ringG.scale.setScalar(r * 0.056 * (1 + t * 0.5)), (s = 1 - t), (this.ringB.visible = !1));
       } else
         (this.ringG.scale.setScalar(r * 0.056),
-          (this.ringB.visible = !0),
+          (this.ringB.visible = e < (n.hide ?? 1 / 0)),
           this.ringB.scale.setScalar(Math.max(0.55, 1 + ((n.at - e) / Math.max(0.3, n.at - n.from)) * 2.2)),
           o.color.set(Math.abs(e - n.at) < 0.05 ? `#ffffff` : `#ffc75a`));
       ((a.opacity = 0.95 * s), (o.opacity = s));
@@ -7677,6 +8722,30 @@ var _w = new W(),
     dodge;
     parry;
     size = { w: 1, h: 1 };
+    // the picture the mini games draw on, never in the way of a thumb
+    pad = $(`canvas`, `pad hide`);
+    sketch(g, t) {
+      this.pad.classList.toggle(`hide`, !g);
+      if (!g) return;
+      let { w, h } = this.size,
+        d = Math.min(2, window.devicePixelRatio || 1),
+        c = this.pad.getContext(`2d`);
+      if (this.pad.width !== Math.round(w * d) || this.pad.height !== Math.round(h * d)) ((this.pad.width = Math.round(w * d)), (this.pad.height = Math.round(h * d)));
+      (c.setTransform(d, 0, 0, d, 0, 0), c.clearRect(0, 0, w, h));
+      c.globalAlpha = g.over === null ? 1 : Math.max(0, 1 - (t - g.over) / 0.36);
+      (g.draw(c, t), g.over === null && CBT.word(c, Math.max(w / 2, Math.min(w - 135, 424)), h - (g.id === `shells` || g.id === `sides` ? 48 : 41), g.label));
+      c.globalAlpha = 1;
+    }
+    // the two defense buttons say what works against the next hit
+    face(k) {
+      let e = k === `wave`,
+        t = k === `grab`;
+      (this.dodge.classList.toggle(`jump`, e),
+        (this.dodge.firstChild.textContent = e ? `JUMP` : `DODGE`),
+        (this.dodge.lastChild.textContent = e ? `over the wave` : t ? `only way out` : `easier`),
+        this.parry.classList.toggle(`no`, e || t),
+        (this.parry.lastChild.textContent = e || t ? `not this one` : k === `shot` || k === `beam` ? `sends it back` : `hits back`));
+    }
     bot = null;
     // whose health bar sits at the top while an attack plays; null = small tags over every enemy, `-` = none
     foe = null;
@@ -7738,6 +8807,7 @@ var _w = new W(),
           this.hintBox,
           this.dodge,
           this.parry,
+          this.pad,
         ),
         this.root.querySelector(`.pause`).setAttribute(`aria-label`, `Pause`));
     }
@@ -7748,6 +8818,11 @@ var _w = new W(),
       let t = e.hp / e.max,
         n = $(`i`);
       return ((n.style.width = `${t * 100}%`), $(`div`, `hp${t < 0.3 ? ` low` : t < 0.6 ? ` mid` : ``}`, n));
+    }
+    // the thin gold bar: full means the next skill that lands stalls it
+    strain(e) {
+      let t = $(`i`);
+      return ((t.style.width = `${e.stalled ? 100 : (e.strain ?? 0)}%`), $(`div`, `strain${e.stalled || e.strain >= 100 ? ` brim` : ``}`, t));
     }
     state(e, t, n, r, i) {
       ([...this.pips.children].forEach((t, n) => t.classList.toggle(`on`, n < e.compute)),
@@ -7762,7 +8837,7 @@ var _w = new W(),
                 s = gw(
                   `card tap${t === n.id ? ` sel` : ``}${i && (n.acted || n.hp <= 0) ? ` spent` : ``}`,
                   () => this.onCard(n.id),
-                  $(`b`, ``, n.name),
+                  $(`b`, ``, n.name, $(`u`, n.charge ? `c${n.charge}` : ``)),
                   $(`em`, ``, o),
                   this.hp(n),
                   $(`small`, ``, `${n.hp}`),
@@ -7780,6 +8855,7 @@ var _w = new W(),
           a.classList.toggle(`hide`, t.hp <= 0),
           a.classList.toggle(`sel`, n === t.id && i));
         let o = $(`div`);
+        t.stalled ? o.append($(`span`, `st`, `STALLED`)) : t.strain >= 100 && o.append($(`span`, `st ready`, `USE A SKILL`));
         for (let e of Object.keys(t.status)) {
           let t = $(`span`, `st`, eS[e].icon);
           ((t.title = eS[e].name), o.append(t));
@@ -7794,7 +8870,7 @@ var _w = new W(),
             n === t.id ? `${e.strike.name} x${e.strike.gaps.length} on ${who(e)}` : `x${e.strike.gaps.length} on ${who(e)}`,
           ]),
         ),
-          a.replaceChildren($(`b`, ``, t.boss ? `${t.name}, phase ${t.phase}` : t.name), this.hp(t), o, c));
+          a.replaceChildren($(`b`, ``, t.boss ? `${t.name}, phase ${t.phase}` : t.name), this.hp(t), this.strain(t), o, c));
       }
     }
     menu(e, t) {
@@ -7803,11 +8879,14 @@ var _w = new W(),
           e.units.find((e) => e.id === t),
           `skill`,
         ),
+        me = e.units.find((e) => e.id === t),
+        plain = eC(me, `basic`),
+        rule = CBT.RULE[me.robot],
         r = (n, r, i, a = ``) => {
           let o = tC(e, t, n);
           this.acts.append(gw(`act ${a}${o ? ` off` : ``}`, () => this.onAct(n), $(`b`, ``, r), $(`span`, ``, o ?? i)));
         };
-      (r(`basic`, `Attack`, `Gain 1 Compute`, `main`),
+      (r(`basic`, plain.name, `Gain 1 Compute`, `main`),
         r(`skill`, n.name, `Costs ${n.cost} Compute`),
         r(`kit`, `Repair kit`, `${e.kits} left`),
         r(
@@ -7818,7 +8897,7 @@ var _w = new W(),
             : `${Math.floor(e.merge)}% charged`,
           e.merge >= 100 ? `merge-on` : ``,
         ),
-        this.tip.replaceChildren($(`div`, ``, `${n.name}. ${n.text}`)));
+        this.tip.replaceChildren($(`div`, ``, `${n.name}. ${n.text}`), $(`div`, ``, me.charge ? `${rule.name} ${me.charge} of 3. ${rule.text}` : rule.text)));
     }
     guard(e, t = ``) {
       (e && (this.foe = t),
@@ -8002,7 +9081,8 @@ function cT() {
         (sessionStorage.setItem(`eleventh.tried`, e), location.replace(`./?v=${e}`));
       } catch {}
     };
-  let p = (e, t) => e[(e.indexOf(t) + 1) % e.length];
+  let sounds = t,
+    p = (e, t) => e[(e.indexOf(t) + 1) % e.length];
   function m() {
     (rT.replaceChildren(),
       g(),
@@ -8028,7 +9108,24 @@ function cT() {
               ...(i ? [$(`i`, ``, i)] : []),
             ),
           i = [null, `distill`, `scout`, `qwen`, `mistral`];
+        let q = CBT.squad(),
+          extra = q.top
+            ? gw(
+                `fight over-time`,
+                () => {
+                  ((q.rank = (q.rank + 1) % (q.top + 1)), CBT.save(), t.ui(`move`), r());
+                },
+                $(`div`, ``, $(`b`, ``, q.rank ? `Overtime ${q.rank}` : `Overtime off`), $(`span`, ``, q.rank ? `Tougher, ${40 * q.rank}% more experience` : `Tap for tougher enemies`)),
+              )
+            : ``,
+          owed = CBT.owed(),
+          shop = gw(
+            `fight shop-open${owed ? ` has` : ``}`,
+            () => rT.append(CBT.workshop(t, r)),
+            $(`div`, ``, $(`b`, ``, `Workshop: level ${CBT.squad().lvl}`), $(`span`, ``, owed ? `${owed} part${owed > 1 ? `s` : ``} to fit` : `Parts and habits for your robots`)),
+          );
         e.replaceChildren(
+          $(`div`, `duo`, shop, extra),
           ...aS.map((e) =>
             gw(
               `fight${iT.beaten.includes(e.id) ? ` done` : ``}`,
@@ -8144,6 +9241,8 @@ function cT() {
         bot: iT.bot ? `patch` : null,
         seed: (Date.now() ^ 0x5bd1e995) >>> 0,
         teach: !iT.beaten.includes(`hounds`),
+        rank: CBT.squad().rank,
+        tempo: Math.max(0.82, 1 - 0.03 * CBT.squad().rank),
       },
       e,
       n,
@@ -8155,12 +9254,15 @@ function cT() {
     d();
     try {
       let e = await u.run();
-      ((c = e.won ? 0 : c + 1), e.won && !iT.beaten.includes(s.id) && (iT.beaten.push(s.id), aT()), o === u && v(s, e));
+      ((c = e.won ? 0 : c + 1), e.won && !iT.beaten.includes(s.id) && (iT.beaten.push(s.id), aT()), o === u && v(s, e, CBT.award(s, e, u)));
     } catch (e) {
       if (e !== i5) throw e;
     }
   }
-  function v(e, t) {
+  function v(e, t, won) {
+    let shopKey = gw(``, () => rT.append(CBT.workshop(sounds, () => (shopKey.textContent = shopName()))), ``),
+      shopName = () => (CBT.owed() ? `Workshop: ${CBT.owed()} part${CBT.owed() > 1 ? `s` : ``} to fit` : `Workshop`);
+    shopKey.textContent = shopName();
     let n = t.won ? aw[e.id] : ow[(c - 1) % ow.length],
       r = (e, t) => $(`div`, ``, $(`b`, ``, String(e)), $(`span`, ``, t)),
       i = aS.indexOf(e),
@@ -8178,17 +9280,19 @@ function cT() {
             `div`,
             `stats`,
             r(t.rounds, `rounds`),
-            r(`${t.perfect} of ${t.rings}`, `perfect rings`),
+            r(`${t.perfect} of ${t.rings}`, `perfect attacks`),
             r(t.parry, `parries`),
-            r(t.dodge, `dodges`),
+            r(t.dodge, `dodges and jumps`),
             r(t.hits, `hits taken`),
           ),
+          CBT.result(won, sounds),
           ...(t.won ? [] : [$(`p`, ``, `Your timing windows are a little wider for the next try.`)]),
           $(
             `div`,
             `row`,
             gw(a ? `` : `main`, () => void _(e), t.won ? `Fight again` : `Try again`),
             ...(a ? [gw(`main`, () => void _(a), `Next: ${a.name}`)] : []),
+            shopKey,
             gw(``, m, `Menu`),
           ),
         ),
@@ -8208,7 +9312,7 @@ function cT() {
         $(
           `p`,
           ``,
-          `Tap when the gold ring meets the white ring. The star flashes just before a hit: DODGE on the star, PARRY a blink later. Camera: drag to turn it, pinch to zoom, slide two thumbs to move it. Auto camera takes over again.`,
+          `Every attack has its own move, shown at the bottom. White star: DODGE on the star, or PARRY a blink later. Red star: dodge only. Gold wave on the ground: jump. A full gold bar means a skill will stall that enemy. Camera: drag to turn it, pinch to zoom, slide two thumbs to move it. Auto camera takes over again.`,
         ),
         $(
           `div`,
@@ -8254,8 +9358,10 @@ function cT() {
       if (e.paused || rT.querySelector(`.panel`)) return;
       let n = t.target.closest(`button`);
       if (n && !n.classList.contains(`plate`)) return;
-      let [r, s] = spot(t),
-        c = { x: r, y: s, x0: r, y0: s, stamp: t.timeStamp, moved: !1, tapped: !1, plate: !!n };
+      let [r, s] = spot(t);
+      // this mini game needs the thumbs for itself. A thumb already on the camera stays with the camera.
+      if (o.owns) return void o.down(t.pointerId, r, s, e.at(t.timeStamp));
+      let c = { x: r, y: s, x0: r, y0: s, stamp: t.timeStamp, moved: !1, tapped: !1, plate: !!n };
       if (o.tapFor && !fingers.size && o.goodAt?.(e.at(t.timeStamp))) (o.tap(t.timeStamp), (c.tapped = !0));
       else if (o.tapFor && [...fingers.values()].every((e) => e.moved) && fingers.size === 1 && o.goodAt?.(e.at(t.timeStamp)))
         // one thumb on the camera, the other one attacks
@@ -8293,6 +9399,7 @@ function cT() {
       else (s.gap > 20 && r.gap > 20 && i.zoom(s.gap / r.gap), i.move(r.x - s.x, r.y - s.y, n4.h));
     },
     lift = (e) => {
+      if (o?.up(e.pointerId, n5.at(e.timeStamp))) return;
       let t = fingers.get(e.pointerId);
       if (!t) return;
       fingers.delete(e.pointerId);
@@ -8307,7 +9414,8 @@ function cT() {
       held ? letGo() : o.tapFor || (o.choosing ? t.plate || o.touch(t.x0, t.y0) : o.tap(t.stamp));
     },
     quiet = 0,
-    n4 = n;
+    n4 = n,
+    n5 = e;
   for (let [e, t] of [
     [`pointermove`, drag],
     [`pointerup`, lift],
@@ -8334,6 +9442,7 @@ function cT() {
           ? y()
           : !e.paused && !rT.querySelector(`.panel`) && (o && t.code === `Space` && t.preventDefault(), o?.key(t.code, t.timeStamp)));
     }),
+    window.addEventListener(`keyup`, (t) => o?.up(`key`, e.at(t.timeStamp))),
     document.addEventListener(`visibilitychange`, () => {
       document.hidden ? (o ? y() : t.sleep(!0)) : (e.paused || t.sleep(!1), fresh());
     }),
@@ -8380,6 +9489,7 @@ function cT() {
           stage: n,
           cam: i,
           prefs: iT,
+          combat: CBT,
           start: _,
           FIGHTS: aS,
           get fight() {
