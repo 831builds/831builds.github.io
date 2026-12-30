@@ -7898,6 +7898,7 @@ var _w = new W(),
     bot: !1,
     vol: 0.8,
     music: 0.8,
+    full: !0,
     calm: matchMedia(`(prefers-reduced-motion:reduce)`).matches,
     beaten: [],
     ...(function (e, t) {
@@ -7935,7 +7936,11 @@ function cT() {
       let e = window.innerWidth,
         t = window.innerHeight,
         r = t > e;
-      (r || (l = !1), tT.classList.toggle(`turn`, l), (tT.style.width = l ? `${t}px` : ``), (tT.style.height = l ? `${e}px` : ``));
+      (r && !l && o && performance.now() - leftAt < 1500 && (l = !0),
+        r || (l = !1),
+        tT.classList.toggle(`turn`, l),
+        (tT.style.width = l ? `${t}px` : ``),
+        (tT.style.height = l ? `${e}px` : ``));
       let i = l ? t : e,
         s = l ? e : t;
       ((u = i / s), n.resize(i, s), a?.resize(i, s), f.classList.toggle(`hide`, !r || l), r && !l && o && y());
@@ -7954,26 +7959,38 @@ function cT() {
       ),
     );
   document.body.append(f);
-  let isFull = () => !!document.fullscreenElement || matchMedia(`(display-mode:fullscreen),(display-mode:standalone)`).matches,
-    full = () => {
-      let e = document.documentElement;
-      isFull() ||
-        !e.requestFullscreen ||
-        e
-          .requestFullscreen({ navigationUI: `hide` })
-          .then(() => screen.orientation?.lock?.(`landscape`))
-          .catch(() => {});
+  /* Full screen. The switch always shows what the phone is really doing. iT.full is what he wants when a fight starts. */
+  let root = document.documentElement,
+    isFull = () => !!document.fullscreenElement,
+    // opened from a home screen icon it already fills the screen, and an iPhone can't switch, so no button there
+    canFull = !!root.requestFullscreen && !matchMedia(`(display-mode:fullscreen)`).matches,
+    leftAt = -9e9,
+    full = async (on = !0) => {
+      if (!canFull || on === isFull()) return !0;
+      try {
+        if (!on) return (await document.exitFullscreen(), !0);
+        await root.requestFullscreen({ navigationUI: `hide` });
+        screen.orientation?.lock?.(`landscape`)?.catch(() => {});
+        return !0;
+      } catch {
+        return !1;
+      }
     },
-    fullKey = () => {
-      let e = gw(`full`, full, `Full screen`),
-        t = () => {
-          e.isConnected ? e.classList.toggle(`hide`, !!document.fullscreenElement) : document.removeEventListener(`fullscreenchange`, t);
+    want = async (e) => {
+      ((iT.full = e), aT());
+      return full(e);
+    },
+    fullKey = (e, on, off) => {
+      let t = gw(e, async () => {
+          let e = !isFull();
+          (await want(e)) ? n() : (t.textContent = `Full screen didn't start`);
+        }),
+        n = () => {
+          if (!t.isConnected && n.used) return document.removeEventListener(`fullscreenchange`, n);
+          ((n.used = t.isConnected), (t.textContent = isFull() ? on : off), t.setAttribute(`aria-pressed`, isFull()));
+          on || t.classList.toggle(`hide`, isFull());
         };
-      return (
-        document.addEventListener(`fullscreenchange`, t),
-        e.classList.toggle(`hide`, isFull() || !document.documentElement.requestFullscreen),
-        e
-      );
+      return (document.addEventListener(`fullscreenchange`, n), n(), canFull || t.classList.add(`hide`), setTimeout(n), t);
     },
     // Loads a newer version by itself, but only from the menu, never in the middle of a fight.
     mine = document.querySelector(`meta[name=version]`)?.content,
@@ -8055,7 +8072,7 @@ function cT() {
             $(`p`, ``, `Battle arena. Three robots, three fights, one rainy yard full of things that used to belong to people.`),
           ),
           e,
-          fullKey(),
+          fullKey(`full`, ``, `Full screen`),
         ),
       ));
   }
@@ -8109,7 +8126,7 @@ function cT() {
     s = [];
   }
   async function _(s) {
-    (t.start(), matchMedia(`(pointer:coarse)`).matches && full(), g(), rT.replaceChildren());
+    (t.start(), matchMedia(`(pointer:coarse)`).matches && iT.full && full(), g(), rT.replaceChildren());
     let l = (a = new eT(tT));
     (fingers.clear(),
       (i.hand = !1),
@@ -8203,6 +8220,7 @@ function cT() {
             },
             `Keep fighting`,
           ),
+          fullKey(``, `Full screen: on`, `Full screen: off`),
           gw(``, h, `Settings`),
           gw(
             ``,
@@ -8331,6 +8349,10 @@ function cT() {
     o && !e.paused && !rT.querySelector(`.panel`) && t.preventDefault();
   }),
     window.addEventListener(`resize`, d),
+    // left full screen, by the switch or by the phone's back gesture: pause, so nobody gets hit meanwhile
+    document.addEventListener(`fullscreenchange`, () => {
+      isFull() || ((leftAt = performance.now()), y(), d());
+    }),
     nT.addEventListener(`webglcontextlost`, (e) => {
       (e.preventDefault(), y());
     }),
