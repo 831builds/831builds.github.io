@@ -5895,10 +5895,12 @@ var CBT = (() => {
           (u.wear = q.wear[u.robot].filter(knows)),
           (u.charge = 0),
           wears(u, `savings`) && s.compute++);
-      } else ((u.hp = u.max = Math.round(u.max * (1 + 0.35 * r))), (u.output *= 1 + 0.22 * r), (u.strain = 0));
+      } else ((u.hp = u.max = Math.round(u.max * (1 + 0.35 * r) * (1 + GROW.hp * (u.boss ? 0.5 : 1) * ((set.fight?.tier ?? 1) - 1)))), (u.output *= (1 + 0.22 * r) * (1 + GROW.hit * (u.boss ? 0.32 : 1) * ((set.fight?.tier ?? 1) - 1))), (u.strain = 0));
     tune(s, iT.hard);
   }
-  const HARD = { easy: { name: `Easy`, us: 1.45, them: 0.68 }, medium: { name: `Medium`, us: 1, them: 1 }, hard: { name: `Hard`, us: 0.8, them: 1.35 } };
+  const WORDS = {};
+  const GROW = { hp: 0.045, hit: 0.1 };
+  const HARD = { easy: { name: `Easy`, us: 1.65, them: 0.62 }, medium: { name: `Medium`, us: 1, them: 1 }, hard: { name: `Hard`, us: 0.63, them: 1.2 } };
   // sets everybody's health to a difficulty, in the middle of a fight too. Whoever was half broken stays half broken.
   function tune(s, to) {
     let d = HARD[to] ?? HARD.medium;
@@ -5937,6 +5939,7 @@ var CBT = (() => {
     for (let [e, t] of Object.entries(f.tally)) add(e, t);
     (f.best.show >= 3 && add(`show3`, 1), s.compute >= 5 && add(`rich`, 1), won && s.kits === 3 && add(`noKit`, 1), won && s.units.some((e) => e.side === `squad` && e.hp <= 0) && add(`downWin`, 1));
     let news = Object.keys(HABITS).filter((e) => knows(e) && !had.includes(e));
+    if (!won && iT.hard !== `easy`) lines.push(`Too tough? The pause menu has an Easy setting.`);
     for (let e of news) lines.push(`New habit: ${HABITS[e].name}. ${HABITS[e].text}`);
     if (won && fight.id === `tallyman` && r === q.top && q.top < 9) ((q.top = r + 1), lines.push(`Overtime ${q.top} is open: tougher enemies, more experience.`));
     save();
@@ -6049,7 +6052,7 @@ var CBT = (() => {
     pain(n, hp, ev) {
       return hp <= 0 && wears(n, `wind`) && !n.windUsed ? ((n.windUsed = !0), ev.push({ e: `wind`, id: n.id }), 1) : Math.max(0, hp);
     },
-    edge, guarded, cook, bot, tune, HARD,
+    edge, guarded, cook, bot, tune, HARD, GROW, WORDS,
   };
 })();
 function p5(e) {
@@ -7566,6 +7569,7 @@ var _7 = class {
       kind: `lockjaw`,
       name: `Lockjaw`,
       hull: 560,
+      shield: 1,
       output: 58,
       guard: 16,
       reach: 2.2,
@@ -7622,7 +7626,7 @@ function hS(e, t, n, r, i, a) {
     c = Math.max(1, Math.round((t.output * mS(e, t, `output`) * r * o * CBT.edge(t, n) * 50) / (50 + s)));
   if (((n.hp = CBT.pain(n, n.hp - c, a)), a.push({ e: `damage`, id: n.id, n: c, grade: i, from: t.id }), n.hp <= 0))
     ((n.status = {}), (n.hot = n.shield = 0), a.push({ e: `down`, id: n.id }));
-  else if (n.kind === `tallyman`) {
+  else if (n.boss) {
     let e = n.hp / n.max > 0.6 ? 1 : n.hp / n.max > 0.25 ? 2 : 3;
     e > (n.phase ?? 1) && ((n.phase = e), a.push({ e: `phase`, id: n.id, n: e }));
   }
@@ -7879,6 +7883,8 @@ var rw = {
                 guard: n.guard,
                 status: {},
                 immune: {},
+                shield: n.shield ?? 0,
+                hot: 0,
               });
             }),
             { units: a, compute: 5, merge: 0, kits: 3, round: 0, hot: 0, seed: r >>> 0, over: null }
@@ -7886,7 +7892,7 @@ var rw = {
         })(e.fight.foes, 1, e.cores, e.seed)),
         CBT.gear(this.s, e),
         (this.props = new CBT.Props(n.scene)),
-        (this.big = e.fight.foes.includes(`tallyman`)));
+        (this.big = e.fight.foes.some((e) => iS[e].boss)));
       for (let [e, t, n] of sw) this.actors.set(e, new f9(e, e, new U(t, n), !1));
       e.fight.foes.forEach((t, n) => {
         let [r, i] = cw[e.fight.foes.length][n];
@@ -8101,9 +8107,7 @@ var rw = {
     async speak(e) {
       (this.hud.talk(e),
         await this.clock.wait(0.2),
-        await new Promise((e) => {
-          this.skip = e;
-        }),
+        await (this.co ? Promise.race([new Promise((e) => (this.skip = e)), this.clock.wait(3.2)]) : new Promise((e) => (this.skip = e))),
         (this.skip = null),
         this.hud.talk(null),
         this.check());
@@ -8466,7 +8470,7 @@ var rw = {
         this.fx.burst(t.spot(`core`), `#ff4a3a`, 70, 9, 0.16, 1.2),
         (this.snd.intensity = this.level()),
         this.hud.say(`Phase ${this.shown}`),
-        await this.speak(iw[this.shown]),
+        await this.speak((CBT.WORDS[e.kind] ?? iw)[this.shown]),
         this.hud.say(null),
         this.everyone());
     }
@@ -9516,6 +9520,7 @@ var _w = new W(),
           a.classList.toggle(`sel`, n === t.id && i));
         let o = $(`div`);
         t.stalled ? o.append($(`span`, `st`, `STALLED`)) : t.strain >= 100 && o.append($(`span`, `st ready`, `BREAK IT`));
+        t.shield > 0 && o.append($(`span`, `st k-shd`, `SHIELD`));
         t.hot > 0 && o.append($(`span`, `st k-hot`, `HOT ${t.hot}`));
         for (let e of Object.keys(t.status)) {
           let t = $(`span`, `st k-${eS[e].k}`, eS[e].icon);
@@ -10303,7 +10308,7 @@ function cT() {
 var EM = (window.eleventh = {
   three: { Group: ao, Mesh: lf, Vector2: U, Vector3: W, Color: q, MeshBasicMaterial: cd, MeshStandardMaterial: a_, PlaneGeometry: lg, PointLight: s0, DirectionalLight: u0, PerspectiveCamera: a0, FogExp2: mo, Scene: ho },
   kit: { rbox: Z, cyl: Q, ball: f7, ring: p7, cable: m7, glow: d7, PAINT: a7, STEEL: X, CHROME: o7, RUBBER: s7, CERAMIC: c7, PropBuilder: _7, Rig: e9, texture: h5, glowDot: e7, signCanvas: t7, towerCanvas: n7 },
-  tables: { robots: s9, foes: iS, body: BODY, songs: m9, moves: CBT.MOVES, lead: CBT.LEAD, tough: CBT.TOUGH, xp: CBT.XP, before: rw },
+  tables: { robots: s9, foes: iS, body: BODY, songs: m9, moves: CBT.MOVES, lead: CBT.LEAD, tough: CBT.TOUGH, xp: CBT.XP, before: rw, words: CBT.WORDS },
   dom: $, btn: gw, lend: CBT.lend, keepSquad: CBT.keep, quit: i5, walls: null, sim: { unit: lS, alive: uS, bot: fC },
 });
 try {
