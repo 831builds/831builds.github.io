@@ -5031,6 +5031,8 @@ var CBT = (() => {
       s.round === 2 && (pool = [u.id === `foe0` ? all[2] : all[1]]);
     }
     if (u.kind === `lockjaw` && s.round === 1) pool = [all[0]];
+    let fixed = all.find((e) => e.turn === s.round);
+    fixed && (pool = [fixed]);
     let m = any(s, pool.length ? pool : [all[0]]);
     return ((u.lastMove = m.id), build(s, m));
   }
@@ -5587,7 +5589,7 @@ var CBT = (() => {
   }
 
   return {
-    BASIC, GAME, GAMES, HINT, TELL, RULE, MOVES, LEAD, HABITS, PARTS, CAP, NEED,
+    BASIC, GAME, GAMES, HINT, TELL, RULE, MOVES, LEAD, TOUGH, XP, HABITS, PARTS, CAP, NEED,
     play, attack, plans, build, shorter, judge, strike, verdict, Props, push, wears, word,
     squad, save, gear, round, award, result, workshop, owed, knows, slots,
     reset: () => ((data = null), squad()),
@@ -7516,7 +7518,7 @@ var rw = {
             iT.camSeen ||
               (this.set.teach && !this.taught.has(`pick`)) ||
               this.taught.has(`cam`) ||
-              (this.taught.add(`cam`), this.hud.hint(`Camera: drag to turn, pinch to zoom, two thumbs to move.`, `pick`)));
+              (this.taught.add(`cam`), this.hud.hint(`Camera: drag to turn, pinch to zoom. It stays where you put it.`, `pick`)));
           let e = await new Promise((e, t) => {
             ((this.choice = e), (this.choiceNo = t));
           });
@@ -7863,7 +7865,7 @@ var rw = {
     [-2, -15.2, 7, 1.6, 5.2],
     [-6.4, 1.6, 1.1, 0.8, 1.9],
   ],
-  blocked = (x, y, z) => y < 0.35 || WALLS.some(([a, b, c, d, h]) => Math.abs(x - a) < c && Math.abs(z - b) < d && y < h),
+  blocked = (x, y, z) => y < 0.35 || (EM.walls ?? WALLS).some(([a, b, c, d, h]) => Math.abs(x - a) < c && Math.abs(z - b) < d && y < h),
   uw = new W(),
   vw = new W(),
   dw = class {
@@ -8333,6 +8335,10 @@ var rw = {
     frames = 0;
     last = 0;
     quality = `high`;
+    floor = new ao();
+    yardSet = new ao();
+    drainSet = new ao();
+    rainSet = new ao();
     constructor(e) {
       ((this.renderer = new r5({ canvas: e, antialias: !0, powerPreference: `high-performance` })),
         (this.renderer.toneMapping = 4),
@@ -8345,10 +8351,15 @@ var rw = {
         (this.scene.environment = this.lightBox()),
         (this.scene.environmentIntensity = 0.75),
         this.lights(),
+        this.scene.add(this.floor, this.yardSet, this.drainSet, this.rainSet),
+        (this.into = this.floor),
         this.ground(),
+        (this.into = this.yardSet),
         this.yard(),
         this.signs(),
-        this.rain());
+        (this.into = this.rainSet),
+        this.rain(),
+        (this.drainSet.visible = !1));
     }
     lightBox() {
       let e = new ho();
@@ -8368,7 +8379,7 @@ var rw = {
       return (n.dispose(), r);
     }
     lights() {
-      this.scene.add(new d1(`#7f9bd0`, `#1a1410`, 1));
+      this.scene.add((this.hemi = new d1(`#7f9bd0`, `#1a1410`, 1)));
       let e = new u0(`#dbe7ff`, 2.5);
       (e.position.set(6, 12, 5), (e.castShadow = !0), e.shadow.mapSize.set(1024, 1024));
       let t = e.shadow.camera;
@@ -8380,8 +8391,9 @@ var rw = {
         (t.far = 30),
         (e.shadow.bias = -6e-4),
         (e.shadow.normalBias = 0.03),
-        this.scene.add(e));
-      let n = new s0(`#ff7a2e`, 70, 26, 1.7);
+        this.scene.add(e, e.target),
+        (this.key = e));
+      let n = (this.lamp = new s0(`#ff7a2e`, 70, 26, 1.7));
       (n.position.set(8.5, 4, -3), this.scene.add(n, this.spark));
     }
     ground() {
@@ -8439,14 +8451,14 @@ var rw = {
           normalScale: new U(0.7, 0.7),
         }),
       );
-      ((t.rotation.x = -Math.PI / 2), (t.receiveShadow = !0), (t.renderOrder = -2), this.scene.add(t), (this.wet = e.rough));
+      ((t.rotation.x = -Math.PI / 2), (t.receiveShadow = !0), (t.renderOrder = -2), this.into.add(t), (this.wet = e.rough), (this.normal = e.normal));
       let n = new lf(
         new lg(0.16, 13),
         new a_({ color: `#c79a1c`, roughness: 0.5, transparent: !0, opacity: 0.55, polygonOffset: !0, polygonOffsetFactor: -2 }),
       );
       for (let e of [-5.4, 5.4]) {
         let t = n.clone();
-        ((t.rotation.x = -Math.PI / 2), t.position.set(e, 0.004, 0), (t.receiveShadow = !0), this.scene.add(t));
+        ((t.rotation.x = -Math.PI / 2), t.position.set(e, 0.004, 0), (t.receiveShadow = !0), this.into.add(t));
       }
     }
     wet;
@@ -8519,12 +8531,12 @@ var rw = {
           { x: -5.9, y: 0.27 + t * 0.27, z: 2.08 },
         );
       let r = e.build(`#6fa0ff`, 0.22);
-      ((r.receiveShadow = !0), (r.castShadow = !0), this.scene.add(r));
+      ((r.receiveShadow = !0), (r.castShadow = !0), this.into.add(r));
       for (let e = 0; e < 13; e++) {
         let t = 5 + n() * 6,
           r = 15 + n() * 26,
           i = new lf(new lg(t, r), new cd({ map: h5(n7(e + 40)), fog: !0 }));
-        (i.position.set(-48 + e * 8 + n() * 3, r / 2 - 1, -34 - n() * 14), this.scene.add(i));
+        (i.position.set(-48 + e * 8 + n() * 3, r / 2 - 1, -34 - n() * 14), this.into.add(i));
       }
       let i = new r_({
         transparent: !0,
@@ -8539,12 +8551,12 @@ var rw = {
         [5.7, -5.4],
       ]) {
         let n = new lf(new ah(2.4, 5.2, 28, 1, !0), i);
-        (n.position.set(e, 2.62, t), this.scene.add(n));
+        (n.position.set(e, 2.62, t), this.into.add(n));
         let r = new lf(
           new lg(6, 6),
           new cd({ map: e7(), color: `#8a6a40`, transparent: !0, blending: 2, depthWrite: !1, polygonOffset: !0, polygonOffsetFactor: -3 }),
         );
-        ((r.rotation.x = -Math.PI / 2), r.position.set(e, 0.01, t), this.scene.add(r));
+        ((r.rotation.x = -Math.PI / 2), r.position.set(e, 0.01, t), this.into.add(r));
       }
     }
     signs() {
@@ -8584,13 +8596,13 @@ var rw = {
           i = new lf(new lg(e.w, e.h), r);
         (i.position.set(e.x, e.y, e.z),
           (i.rotation.y = e.ry ?? 0),
-          this.scene.add(i),
+          this.into.add(i),
           e.flick && this.flicker.push({ m: r, c: n, p: e.flick }));
         let a = new lf(
           new lg(e.w * 1.9, e.h * 2.6),
           new cd({ map: e7(), color: new q(e.color).multiplyScalar(0.35), transparent: !0, depthWrite: !1, blending: 2, fog: !1 }),
         );
-        (a.position.copy(i.position), a.rotation.copy(i.rotation), a.translateZ(0.06), this.scene.add(a));
+        (a.position.copy(i.position), a.rotation.copy(i.rotation), a.translateZ(0.06), this.into.add(a));
         let o = new lf(
           new lg(e.w * 1.05, e.h * 1.7),
           new r_({
@@ -8614,7 +8626,7 @@ var rw = {
           }`,
           }),
         );
-        (o.position.set(e.x, -e.y, e.z), (o.rotation.y = e.ry ?? 0), (o.renderOrder = -1), this.scene.add(o));
+        (o.position.set(e.x, -e.y, e.z), (o.rotation.y = e.ry ?? 0), (o.renderOrder = -1), this.into.add(o));
       }
     }
     rain() {
@@ -8638,7 +8650,7 @@ var rw = {
           fragmentShader: `varying float a; void main(){ gl_FragColor = vec4(vec3(0.62,0.74,0.95) * a, 1.0); }`,
         }),
       );
-      ((i.frustumCulled = !1), this.scene.add(i));
+      ((i.frustumCulled = !1), this.into.add(i));
       let a = new Float32Array(510),
         o = new Float32Array(170);
       for (let t = 0; t < 170; t++) (a.set([(e() - 0.5) * 18, 0.02, (e() - 0.5) * 18], t * 3), (o[t] = e()));
@@ -8655,7 +8667,7 @@ var rw = {
           fragmentShader: `varying float k; void main(){ vec2 c = (gl_PointCoord - 0.5) * vec2(1.0, 2.6); float r = length(c); float a = smoothstep(0.5,0.42,r) * smoothstep(0.3,0.4,r) * (1.0 - k); gl_FragColor = vec4(vec3(0.5,0.62,0.8) * a * 0.55, 1.0); }`,
         }),
       );
-      ((c.frustumCulled = !1), this.scene.add(c));
+      ((c.frustumCulled = !1), this.into.add(c));
     }
     light(e, t, n, r) {
       (this.spark.position.copy(e), this.spark.color.set(t), (this.sparkAt = r), (this.sparkPower = n));
@@ -9015,14 +9027,14 @@ function cT() {
       let e = window.innerWidth,
         t = window.innerHeight,
         r = t > e;
-      (r && !l && o && performance.now() - leftAt < 1500 && (l = !0),
+      (r && !l && (o || telling()) && performance.now() - leftAt < 1500 && (l = !0),
         r || (l = !1),
         tT.classList.toggle(`turn`, l),
         (tT.style.width = l ? `${t}px` : ``),
         (tT.style.height = l ? `${e}px` : ``));
       let i = l ? t : e,
         s = l ? e : t;
-      ((u = i / s), n.resize(i, s), a?.resize(i, s), f.classList.toggle(`hide`, !r || l), r && !l && o && y());
+      ((u = i / s), n.resize(i, s), a?.resize(i, s), f.classList.toggle(`hide`, !r || l), r && !l && (o || telling()) && y());
     },
     f = $(
       `div`,
@@ -9074,17 +9086,19 @@ function cT() {
     // Loads a newer version by itself, but only from the menu, never in the middle of a fight.
     mine = document.querySelector(`meta[name=version]`)?.content,
     fresh = async () => {
-      if (!mine || o || document.hidden) return;
+      if (!mine || o || telling() || document.hidden) return;
       try {
         let { v: e } = await (await fetch(`version.json?${Date.now()}`, { cache: `no-store` })).json();
-        if (!e || e === mine || o || sessionStorage.getItem(`eleventh.tried`) === e) return;
+        if (!e || e === mine || o || telling() || sessionStorage.getItem(`eleventh.tried`) === e) return;
         (sessionStorage.setItem(`eleventh.tried`, e), location.replace(`./?v=${e}`));
       } catch {}
     };
   let sounds = t,
     p = (e, t) => e[(e.indexOf(t) + 1) % e.length];
+  let telling = () => !!EM.story?.on,
+    menuDraw = null;
   function m() {
-    (rT.replaceChildren(),
+    (EM.story?.stop(), EM.place?.(`yard`), rT.replaceChildren(),
       g(),
       setTimeout(fresh, 400),
       (s = [
@@ -9124,7 +9138,9 @@ function cT() {
             () => rT.append(CBT.workshop(t, r)),
             $(`div`, ``, $(`b`, ``, `Workshop: level ${CBT.squad().lvl}`), $(`span`, ``, owed ? `${owed} part${owed > 1 ? `s` : ``} to fit` : `Parts and habits for your robots`)),
           );
+        menuDraw = r;
         e.replaceChildren(
+          ...(EM.story ? [EM.story.card()] : []),
           $(`div`, `duo`, shop, extra),
           ...aS.map((e) =>
             gw(
@@ -9166,7 +9182,7 @@ function cT() {
             `div`,
             `brand`,
             $(`h1`, ``, `The`, $(`br`), `Eleventh`, $(`br`), `Model`),
-            $(`p`, ``, `Battle arena. Three robots, three fights, one rainy yard full of things that used to belong to people.`),
+            $(`p`, ``, `Start with the prologue. The arena below has three fights in one rainy yard full of things that used to belong to people.`),
           ),
           e,
           fullKey(`full`, ``, `Full screen`),
@@ -9222,13 +9238,14 @@ function cT() {
     for (let e of s) e.rig.dispose();
     s = [];
   }
-  async function _(s) {
-    (t.start(), matchMedia(`(pointer:coarse)`).matches && iT.full && full(), g(), rT.replaceChildren());
+  async function _(s, opt) {
+    (EM.place?.(s.place ?? `yard`), t.start(), matchMedia(`(pointer:coarse)`).matches && iT.full && full(), g(), rT.replaceChildren());
     let l = (a = new eT(tT));
     (fingers.clear(),
       (i.hand = !1),
       rT.append(l.root),
-      (l.onAuto = () => (i.auto(), t.ui(`move`))),
+      (l.onAuto = () => (i.auto(), camSave(), t.ui(`move`))),
+      camLoad(),
       l.manual(!!i.mine),
       (l.onPause = y),
       (t.intensity = 1),
@@ -9240,9 +9257,9 @@ function cT() {
         k: oS[iT.diff].k * (1 + Math.min(0.3, c * 0.1)),
         bot: iT.bot ? `patch` : null,
         seed: (Date.now() ^ 0x5bd1e995) >>> 0,
-        teach: !iT.beaten.includes(`hounds`),
-        rank: CBT.squad().rank,
-        tempo: Math.max(0.82, 1 - 0.03 * CBT.squad().rank),
+        teach: opt ? opt.teach : !iT.beaten.includes(`hounds`),
+        rank: opt ? 0 : CBT.squad().rank,
+        tempo: opt ? 1 : Math.max(0.82, 1 - 0.03 * CBT.squad().rank),
       },
       e,
       n,
@@ -9251,22 +9268,23 @@ function cT() {
       t,
       l,
     ));
+    opt && ((u.s.kits = opt.kits), EM.drop(u));
     d();
     try {
       let e = await u.run();
-      ((c = e.won ? 0 : c + 1), e.won && !iT.beaten.includes(s.id) && (iT.beaten.push(s.id), aT()), o === u && v(s, e, CBT.award(s, e, u)));
+      ((c = e.won ? 0 : c + 1), e.won && !opt && !iT.beaten.includes(s.id) && (iT.beaten.push(s.id), aT()), o === u && v(s, e, CBT.award(s, e, u), opt));
     } catch (e) {
       if (e !== i5) throw e;
     }
   }
-  function v(e, t, won) {
+  function v(e, t, won, opt) {
     let shopKey = gw(``, () => rT.append(CBT.workshop(sounds, () => (shopKey.textContent = shopName()))), ``),
       shopName = () => (CBT.owed() ? `Workshop: ${CBT.owed()} part${CBT.owed() > 1 ? `s` : ``} to fit` : `Workshop`);
     shopKey.textContent = shopName();
-    let n = t.won ? aw[e.id] : ow[(c - 1) % ow.length],
+    let n = t.won ? (opt ? opt.after : aw[e.id]) : ow[(c - 1) % ow.length],
       r = (e, t) => $(`div`, ``, $(`b`, ``, String(e)), $(`span`, ``, t)),
       i = aS.indexOf(e),
-      a = t.won && i + 1 < aS.length ? aS[i + 1] : null;
+      a = !opt && t.won && i + 1 < aS.length ? aS[i + 1] : null;
     rT.append(
       $(
         `div`,
@@ -9274,7 +9292,7 @@ function cT() {
         $(
           `div`,
           `box`,
-          $(`h2`, ``, t.won ? `${e.name}: beaten` : `Squad down`),
+          $(`h2`, ``, t.won ? (opt?.head ?? `${e.name}: beaten`) : `Squad down`),
           $(`p`, ``, `${n.who}: ${n.text}`),
           $(
             `div`,
@@ -9290,7 +9308,9 @@ function cT() {
           $(
             `div`,
             `row`,
-            gw(a ? `` : `main`, () => void _(e), t.won ? `Fight again` : `Try again`),
+            opt && t.won
+              ? gw(`main`, () => (g(), rT.replaceChildren(), opt.done(!0)), `Go on`)
+              : gw(a ? `` : `main`, () => void _(e, opt), t.won ? `Fight again` : `Try again`),
             ...(a ? [gw(`main`, () => void _(a), `Next: ${a.name}`)] : []),
             shopKey,
             gw(``, m, `Menu`),
@@ -9300,7 +9320,7 @@ function cT() {
     );
   }
   function y() {
-    if (!o || e.paused || rT.querySelector(`.panel`)) return;
+    if ((!o && !telling()) || e.paused || rT.querySelector(`.panel`)) return;
     (e.pause(), t.sleep(!0));
     let n = $(
       `div`,
@@ -9312,7 +9332,7 @@ function cT() {
         $(
           `p`,
           ``,
-          `Every attack has its own move, shown at the bottom. White star: DODGE on the star, or PARRY a blink later. Red star: dodge only. Gold wave on the ground: jump. A full gold bar means a skill will stall that enemy. Camera: drag to turn it, pinch to zoom, slide two thumbs to move it. Auto camera takes over again.`,
+          !o ? EM.story.help() : `Every attack has its own move, shown at the bottom. White star: DODGE on the star, or PARRY a blink later. Red star: dodge only. Gold wave on the ground: jump. A full gold bar means a skill will stall that enemy. Camera: drag to turn it, pinch to zoom, slide two thumbs to move it. It stays there for your next fights. Auto camera takes over again.`,
         ),
         $(
           `div`,
@@ -9322,7 +9342,7 @@ function cT() {
             () => {
               (n.remove(), t.sleep(!1), e.resume());
             },
-            `Keep fighting`,
+            o ? `Keep fighting` : `Keep going`,
           ),
           fullKey(``, `Full screen: on`, `Full screen: off`),
           gw(``, h, `Settings`),
@@ -9332,13 +9352,25 @@ function cT() {
               let n = o;
               (e.resume(), t.sleep(!1), n?.stop(), m());
             },
-            `Leave fight`,
+            telling() ? `Main menu` : `Leave fight`,
           ),
         ),
       ),
     );
     rT.append(n);
   }
+  /* Where he put the camera, kept for the next fight and the next visit. Auto camera forgets it. */
+  let camSave = () => {
+      let e = i.mine,
+        n = (e) => Math.round(e * 1e3) / 1e3;
+      ((iT.view = e ? [e.at.x, e.at.y, e.at.z, e.yaw, e.tilt, e.far, e.fov].map(n) : null), aT());
+    },
+    camLoad = () => {
+      let e = iT.view;
+      if (!Array.isArray(e) || e.length !== 7 || !e.every(Number.isFinite)) return void (i.mine = null);
+      let n = (e, a, b) => Math.max(a, Math.min(b, e));
+      i.mine = { at: new W(n(e[0], -6.5, 6.5), n(e[1], 0.1, 4.5), n(e[2], -7, 8)), yaw: e[3], tilt: n(e[4], 0.04, 1.35), far: n(e[5], 4, 20), fov: n(e[6], 25, 60) };
+    };
   /* Thumbs. One dragging turns the camera, two pinch to zoom or slide together to move it, and a short press is a tap.
      An attack press in the good window counts at once. Any other press waits a moment, so that a thumb landing for the
      camera never costs a hit. */
@@ -9407,6 +9439,7 @@ function cT() {
       grip = null;
       if (!fingers.size) i.hand = !1;
       if (t.moved) {
+        camSave();
         if (t.plate) quiet = performance.now() + 60;
         return;
       }
@@ -9427,7 +9460,7 @@ function cT() {
   nT.addEventListener(
     `wheel`,
     (t) => {
-      o && !e.paused && (i.zoom(Math.exp(t.deltaY * 0.001)), a?.manual(!0));
+      o && !e.paused && (i.zoom(Math.exp(t.deltaY * 0.001)), a?.manual(!0), camSave());
     },
     { passive: !0 },
   );
@@ -9444,7 +9477,7 @@ function cT() {
     }),
     window.addEventListener(`keyup`, (t) => o?.up(`key`, e.at(t.timeStamp))),
     document.addEventListener(`visibilitychange`, () => {
-      document.hidden ? (o ? y() : t.sleep(!0)) : (e.paused || t.sleep(!1), fresh());
+      document.hidden ? (o || telling() ? y() : t.sleep(!0)) : (e.paused || t.sleep(!1), fresh());
     }),
     document.addEventListener(`contextmenu`, (e) => e.preventDefault()),
     document.addEventListener(`gesturestart`, (e) => e.preventDefault()));
@@ -9455,7 +9488,7 @@ function cT() {
       }));
   } catch {}
   (window.addEventListener(`beforeunload`, (t) => {
-    o && !e.paused && !rT.querySelector(`.panel`) && t.preventDefault();
+    (o || telling()) && !e.paused && !rT.querySelector(`.panel`) && t.preventDefault();
   }),
     window.addEventListener(`resize`, d),
     // left full screen, by the switch or by the phone's back gesture: pause, so nobody gets hit meanwhile
@@ -9465,6 +9498,13 @@ function cT() {
     nT.addEventListener(`webglcontextlost`, (e) => {
       (e.preventDefault(), y());
     }),
+    (EM.app = {
+      clock: e, snd: t, stage: n, fx: r, cam: i, ui: rT, prefs: iT, spot, menu: m, pause: y, resize: d,
+      fight: (e, t) => void _(e, t),
+      refresh: () => o || telling() || (rT.querySelector(`.menu`) && menuDraw?.()),
+      // from the menu into the story
+      begin: () => (t.start(), matchMedia(`(pointer:coarse)`).matches && iT.full && full(), g(), rT.replaceChildren()),
+    }),
     m(),
     d());
   let x = (a) => {
@@ -9472,6 +9512,7 @@ function cT() {
     e.tick();
     let c = e.now();
     if (o) o.frame(c);
+    else if (telling()) EM.story.frame(c);
     else {
       i.menu(c);
       for (let e of s) e.update(c);
@@ -9498,6 +9539,13 @@ function cT() {
         },
       }));
 }
+/* What prologue.js uses. It loads after this file and adds `story`, `place` and `drop`. */
+var EM = (window.eleventh = {
+  three: { Group: ao, Mesh: lf, Vector2: U, Vector3: W, Color: q, MeshBasicMaterial: cd, MeshStandardMaterial: a_, PlaneGeometry: lg, PointLight: s0, DirectionalLight: u0, PerspectiveCamera: a0, FogExp2: mo, Scene: ho },
+  kit: { rbox: Z, cyl: Q, ball: f7, ring: p7, cable: m7, glow: d7, PAINT: a7, STEEL: X, CHROME: o7, RUBBER: s7, CERAMIC: c7, PropBuilder: _7, Rig: e9, texture: h5, glowDot: e7, signCanvas: t7, towerCanvas: n7 },
+  tables: { robots: s9, foes: iS, body: BODY, songs: m9, moves: CBT.MOVES, lead: CBT.LEAD, tough: CBT.TOUGH, xp: CBT.XP, before: rw },
+  dom: $, btn: gw, quit: i5, walls: null,
+});
 try {
   cT();
 } catch (e) {
