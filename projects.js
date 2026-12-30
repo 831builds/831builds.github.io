@@ -30,7 +30,7 @@ window.PROJECTS = [
     text: "A monster-catching RPG about two roommates, $120 in late rent, and a roach who says the kitchen's his.",
     go: "Play on itch.io",
     url: "https://831builds.itch.io/last-call-valley",
-    also: { go: "Play on GitHub", url: "https://831builds.github.io/drizzlekin/game/" },
+    also: { go: "Play on GitHub", url: "https://831builds.github.io/last-call-valley/game/" },
     img: "img/last-call-valley.jpg",
     color: "#c9560c",
     // the roach
