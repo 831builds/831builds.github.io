@@ -117,6 +117,16 @@ window.PROJECTS = [
     icon: `<path fill="#fff" d="M3 76C4 36 26 7 57 7c28 0 41 24 32 47-3-14-13-22-25-21-15 1-22 15-17 27 5 11 24 13 50 7v9z"/><path fill="none" stroke="KEY" stroke-width="5" stroke-linecap="round" d="M17 66c2-22 14-38 34-43"/><path fill="#fff" d="M7 89c14-8 28-6 43-6s29-2 43 6c-14 7-28 7-43 7S21 96 7 89z"/>`
   },
   {
+    name: "MenuDeck",
+    text: "Puts buried Android settings, like SIM manager, on your home screen. One tap each.",
+    go: "See it and download",
+    url: "https://831builds.github.io/menudeck/",
+    img: "img/menudeck.jpg",
+    color: "#5d6b14",
+    // a stack of menu cards, the front one with a switch turned on
+    icon: `<path fill="#fff" d="M30 8h40a7 7 0 0 1 7 7v5H23v-5a7 7 0 0 1 7-7zM22 25h56a7 7 0 0 1 7 7v6H15v-6a7 7 0 0 1 7-7z"/><rect x="6" y="43" width="88" height="49" rx="12" fill="#fff"/><rect x="25" y="54" width="50" height="27" rx="13.500" fill="KEY"/><circle cx="61.500" cy="67.500" r="9" fill="#fff"/>`
+  },
+  {
     name: "831builds on GitHub",
     text: "Where the code and downloads for these projects live.",
     go: "Open GitHub",
