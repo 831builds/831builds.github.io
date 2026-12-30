@@ -5987,6 +5987,7 @@ var rw = {
     choice = null;
     choiceNo = null;
     tapFor = null;
+    goodAt = null;
     guardFor = null;
     skip = null;
     steamAt = 0;
@@ -5997,6 +5998,7 @@ var rw = {
     constructor(e, t, n, r, i, a, o) {
       ((this.set = e),
         (this.clock = t),
+        (i.watch = (e) => ((i.edge = o.edge()), this.watching(e))),
         (this.stage = n),
         (this.fx = r),
         (this.cam = i),
@@ -6084,7 +6086,7 @@ var rw = {
     body(e, t) {
       let a = this.a(e),
         b = BODY[a.kind];
-      return { id: e, x: t ? t.x : a.home.x, z: t ? t.y : a.home.y, r: b.r, h: b.h };
+      return { id: e, x: t ? t.x : a.home.x, z: t ? t.y : a.home.y, r: b.r, h: b.h, w: b.w, t: b.t };
     }
     // where `e` ends up when it runs at `t` and stops `n` short of it
     reach(e, t, n) {
@@ -6101,10 +6103,30 @@ var rw = {
         set = {
           act: { want: 78, up: 12, min: 5, speed: 5, flip: !0 },
           guard: { want: 58, up: 12, min: 5, speed: 6 },
-          pick: { want: 40, up: 20, min: 7, speed: 4 },
+          pick: { want: 45, up: 24, min: 7, speed: 4 },
           wide: { want: 50, up: 18, min: 8, speed: 3, flip: this.big },
         }[kind];
-      this.cam.frame({ main: main ? at(main) : null, also: this.focus.also.map(at), rest, safe: this.hud.safe(kind), ...set });
+      this.cam.frame({
+        main: main ? at(main) : null,
+        also: this.focus.also.map(at),
+        rest,
+        // all three of your robots stay on screen, with room for a dodge and for the run up
+        keep: [
+          ...sw.map(([e]) => this.body(e)),
+          ...used.filter(Boolean).map(at),
+          ...(kind === `guard`
+            ? used
+                .filter((e) => e && !this.a(e).foe)
+                .map((e) => {
+                  let b = this.body(e);
+                  return { ...b, x: b.x + (b.x > 1 ? 1.25 : -1.25) };
+                })
+            : []),
+        ],
+        safe: this.hud.safe(kind),
+        edge: this.hud.edge(),
+        ...set,
+      });
     }
     everyone(kind = `wide`) {
       let up = this.s.units.filter((e) => e.hp > 0);
@@ -6132,18 +6154,29 @@ var rw = {
         if (f && id !== f.main) {
           let b = now(id),
             grow = a.seen < 0.7 ? 1.12 : 1,
-            near = Math.hypot(c.x - b.x, c.z - b.z) < b.r + (f.also.includes(id) ? 1.1 : 2.6) && c.y < b.h + 2,
+            near = Math.hypot(c.x - b.x, c.z - b.z) < b.r + 1 && c.y < b.h + 1,
             inShot = f.also.includes(id),
-            hid = main ? hides(c.x, c.y, c.z, main, b, inShot ? 1.25 : grow) : 0,
-            deep = main ? Math.hypot(c.x - main.x, c.z - main.z) - Math.hypot(c.x - b.x, c.z - b.z) : 0;
+            hid = main ? hides(c.x, c.y, c.z, main, b, inShot ? 1.25 : grow) : 0;
           if (near) want = 0.06;
           else if (inShot) hid > 0.3 && (want = 0.35);
-          else if (hid > 0.05) want = 0.12;
-          else if (deep > 1.3 && !this.choosing) want = 0.22;
-          else if (also.some(([, e]) => hides(c.x, c.y, c.z, e, b, grow) > 0.12)) want = 0.2;
+          else if (hid > 0.05) want = 0.2;
+          else if (also.some(([, e]) => hides(c.x, c.y, c.z, e, b, grow) > 0.12)) want = 0.3;
         }
         ((a.seen += (want - a.seen) * (1 - Math.exp(-dt * (want < a.seen ? 13 : 6)))), a.rig.see(a.seen));
       }
+    }
+    watching(mine) {
+      let e = this.focus,
+        t = (e) => {
+          let t = this.a(e),
+            n = BODY[t.kind],
+            r = t.rig.root.position,
+            i = t.dead.value(this.t);
+          return { x: r.x, z: r.z, w: n.w, h: n.h * (1 - 0.6 * i) };
+        };
+      // his own view: only the robot being attacked, then the one attacking it
+      if (mine) return this.choosing || !e ? [] : [e.main, ...e.also].filter(Boolean).slice(0, 2).map(t);
+      return [...sw.map(([e]) => e), ...(e?.main && !sw.some(([t]) => t === e.main) ? [e.main] : [])].map(t);
     }
     // short word or number over a robot's head, never on its body
     say(e, t, n = ``) {
@@ -6174,7 +6207,7 @@ var rw = {
       ((this.quit = !0), this.clock.abort(), this.choiceNo?.(i5), this.skip?.(), (this.tapFor = this.guardFor = null));
     }
     dispose() {
-      (this.fx.ringOff(), this.fx.mark(null, ``, null, 0), this.hud.guard(!1));
+      ((this.cam.watch = null), this.fx.ringOff(), this.fx.mark(null, ``, null, 0), this.hud.guard(!1));
       for (let e of this.actors.values()) e.rig.dispose();
     }
     check() {
@@ -6262,7 +6295,11 @@ var rw = {
             (this.choosing = !0),
             this.look(),
             this.show(),
-            this.set.teach && !this.taught.has(`pick`) && this.hud.hint(`Pick an attack. Tap an enemy to switch target.`, `pick`));
+            this.set.teach && !this.taught.has(`pick`) && this.hud.hint(`Pick an attack. Tap an enemy to switch target.`, `pick`),
+            iT.camSeen ||
+              (this.set.teach && !this.taught.has(`pick`)) ||
+              this.taught.has(`cam`) ||
+              (this.taught.add(`cam`), this.hud.hint(`Camera: drag to turn, pinch to zoom, two thumbs to move.`, `pick`)));
           let e = await new Promise((e, t) => {
             ((this.choice = e), (this.choiceNo = t));
           });
@@ -6370,9 +6407,11 @@ var rw = {
           this.tapFor = (n) => {
             n < t - 0.42 || ((s = n), (this.tapFor = null), e());
           };
+          // true when a press at time n already counts as a hit
+          this.goodAt = (n) => Math.abs(n - t) <= mC.good * this.set.k;
         }),
       ]),
-        (this.tapFor = null),
+        (this.tapFor = this.goodAt = null),
         this.check());
       let l = tw(s, t, this.set.k);
       (this.report.rings++,
@@ -6395,7 +6434,7 @@ var rw = {
       let t = rC(this.s);
       (this.hud.say(`Overclock Merge: ${t}`), this.snd.boom());
       let n = new W(0, 1.3, 3.8);
-      ((this.focus = null), (this.hud.foe = `-`), this.cam.hero(n, 5.4, 2.1, this.t, 2.6, 0.9));
+      ((this.focus = null), (this.hud.foe = `-`), this.cam.hero(n, 8.2, 2.6, this.t, 2.6, 0.6));
       let r = this.snd.nextBeat(this.t + 1.9);
       for (let e of this.s.units)
         if (e.side === `squad`) {
@@ -6741,12 +6780,12 @@ var rw = {
   },
   // How big each robot is, for framing shots and for working out who hides whom: r = radius, h = height.
   BODY = {
-    jack: { r: 0.85, h: 2.2 },
-    kettle: { r: 0.75, h: 2.25 },
-    patch: { r: 0.62, h: 1.6 },
-    hound: { r: 0.72, h: 1.3 },
-    lockjaw: { r: 1, h: 2.25 },
-    tallyman: { r: 0.75, h: 3.9 },
+    jack: { r: 0.85, h: 2.2, w: 1.25, t: 2.5 },
+    kettle: { r: 0.75, h: 2.25, w: 1.05, t: 2.35 },
+    patch: { r: 0.62, h: 1.6, w: 0.95, t: 2.75 },
+    hound: { r: 0.72, h: 1.3, w: 1.2, t: 1.5 },
+    lockjaw: { r: 1, h: 2.25, w: 1.35, t: 2.9 },
+    tallyman: { r: 0.75, h: 3.9, w: 1.1, t: 4.7 },
   },
   // Share (0 to 1) of body `a` that body `b` hides from a camera at x,y,z. Nine sight lines, `b` as an upright cylinder.
   hides = (cx, cy, cz, a, b, grow = 1) => {
@@ -6769,7 +6808,19 @@ var rw = {
       }
     return n / 9;
   },
+  WALLS = [
+    [-9.5, -7, 3.4, 1.7, 5.2],
+    [9.4, -8.7, 3.4, 1.7, 5.2],
+    [-10.5, -1.5, 1.7, 3.4, 2.7],
+    [10.8, -1.5, 1.7, 3.4, 2.7],
+    [-11, 7, 1.7, 3.4, 2.7],
+    [11, 7.5, 1.7, 3.4, 2.7],
+    [-2, -15.2, 7, 1.6, 5.2],
+    [-6.4, 1.6, 1.1, 0.8, 1.9],
+  ],
+  blocked = (x, y, z) => y < 0.35 || WALLS.some(([a, b, c, d, h]) => Math.abs(x - a) < c && Math.abs(z - b) < d && y < h),
   uw = new W(),
+  vw = new W(),
   dw = class {
     shot = { pos: new W(7.5, 3.4, 10), look: new W(0, 1.1, -1), fov: 38, speed: 3 };
     pos = this.shot.pos.clone();
@@ -6787,8 +6838,9 @@ var rw = {
     }
     /* Picks the shot itself. `main` is the robot to keep in clear view, `also` has to fit in the picture too,
        `rest` only counts as things that can stand in the way. It tries camera spots all around the front of the
-       yard, fits everyone into `safe` (the part of the screen with no buttons or text on it) and keeps the best. */
-    frame({ main, also = [], rest = [], safe, want = 60, up = 14, min = 4.6, fov = 38, speed = 5, flip = !1 }) {
+       yard, fits the action into `safe` (the part of the screen with no buttons or text on it) and everyone in `keep`,
+       head to toe, inside `edge` (the screen itself). The best spot wins. */
+    frame({ main, also = [], rest = [], keep = [], safe, edge, want = 60, up = 14, min = 4.6, fov = 38, speed = 5, flip = !1 }) {
       let all = main ? [main, ...also] : also,
         cx = 0,
         cz = 0,
@@ -6799,74 +6851,88 @@ var rw = {
         kx = ky / this.aspect,
         best = null;
       for (let deg = -100; deg <= 100; deg += 10)
-        for (let el of [8, 14, 22, 32]) {
+        for (let el of [8, 14, 22, 30, 40]) {
           let a = (deg * Math.PI) / 180,
             b = (el * Math.PI) / 180,
             f = [-Math.sin(a) * Math.cos(b), -Math.sin(b), -Math.cos(a) * Math.cos(b)],
             rx = Math.cos(a),
             rz = -Math.sin(a),
             u = [-Math.sin(a) * Math.sin(b), Math.cos(b), -Math.cos(a) * Math.sin(b)],
-            pts = [];
-          for (let e of all)
-            for (let y of [0, e.h])
-              for (let w of [-e.r, e.r]) {
-                let x = e.x + rx * w - cx,
-                  z = e.z + rz * w - cz,
-                  h = y - cy;
-                pts.push([x * rx + z * rz, x * u[0] + h * u[1] + z * u[2], x * f[0] + h * f[1] + z * f[2]]);
+            inner = [],
+            outer = [],
+            put = (list, x, z, h) => {
+              ((x -= cx), (z -= cz), (h -= cy));
+              list.push([x * rx + z * rz, x * u[0] + h * u[1] + z * u[2], x * f[0] + h * f[1] + z * f[2]]);
+            };
+          for (let e of all) for (let y of [0, e.h]) for (let w of [-e.r, e.r]) put(inner, e.x + rx * w, e.z + rz * w, y);
+          for (let e of keep) for (let y of [0, e.t]) for (let w of [-e.w, e.w]) put(outer, e.x + rx * w, e.z + rz * w, y);
+          // how far the picture may slide at distance d so that everything still fits, or null if it can't
+          let near,
+            box = (list, d) => {
+              let q = [9, -9, 9, -9];
+              for (let [x, y, z] of list) {
+                let k = 1 / Math.max(0.2, d + z),
+                  X = x * kx * k,
+                  Y = y * ky * k;
+                (X < q[0] && (q[0] = X), X > q[1] && (q[1] = X), Y < q[2] && (q[2] = Y), Y > q[3] && (q[3] = Y));
+                d + z < near && (near = d + z);
               }
-          let d = min,
-            box;
-          for (; d < 24; d += 0.25) {
-            let x0 = 9,
-              x1 = -9,
-              y0 = 9,
-              y1 = -9,
-              near = 9;
-            for (let [x, y, z] of pts) {
-              let k = 1 / Math.max(0.2, d + z);
-              ((x0 = Math.min(x0, x * kx * k)),
-                (x1 = Math.max(x1, x * kx * k)),
-                (y0 = Math.min(y0, y * ky * k)),
-                (y1 = Math.max(y1, y * ky * k)));
-              near = Math.min(near, d + z);
-            }
-            box = [x0, x1, y0, y1];
-            if (near > 1.6 && x1 - x0 <= safe.x1 - safe.x0 && y1 - y0 <= safe.y1 - safe.y0) {
+              return q;
+            },
+            fit = (d, force) => {
+              near = 99;
+              let i = box(inner, d),
+                o = outer.length ? box(outer, d) : i,
+                g = outer.length ? edge : safe,
+                x0 = Math.max(i[1] - safe.x1, o[1] - g.x1),
+                x1 = Math.min(i[0] - safe.x0, o[0] - g.x0),
+                y0 = Math.max(i[3] - safe.y1, o[3] - g.y1),
+                y1 = Math.min(i[2] - safe.y0, o[2] - g.y0);
+              if (!force && (near < 1.6 || x0 > x1 || y0 > y1)) return null;
+              let mx = Math.min(x1, Math.max(x0, (i[0] + i[1] - safe.x0 - safe.x1) / 2)),
+                my = Math.min(y1, Math.max(y0, (i[2] + i[3] - safe.y0 - safe.y1) / 2));
               // nobody under the attack buttons either
-              let mx = (x0 + x1 - safe.x0 - safe.x1) / 2,
-                my = (y0 + y1 - safe.y0 - safe.y1) / 2;
-              if (
-                !safe.corner ||
-                !pts.some(([x, y, z]) => (x * kx) / (d + z) - mx > safe.corner[0] && (y * ky) / (d + z) - my < safe.corner[1])
-              )
-                break;
-            }
+              return !force &&
+                safe.corner &&
+                [...inner, ...outer].some(
+                  ([x, y, z]) => (x * kx) / (d + z) - mx > safe.corner[0] && (y * ky) / (d + z) - my < safe.corner[1],
+                )
+                ? null
+                : [mx, my];
+            },
+            d = min,
+            m = fit(d);
+          if (!m) {
+            let lo = min,
+              hi = 26;
+            for (let i = 0; i < 7; i++) fit((lo + hi) / 2) ? (hi = (lo + hi) / 2) : (lo = (lo + hi) / 2);
+            ((d = hi), (m = fit(d) ?? fit(d, !0)));
           }
-          let sx = (((box[0] + box[1]) / 2 - (safe.x0 + safe.x1) / 2) * d) / kx,
-            sy = (((box[2] + box[3]) / 2 - (safe.y0 + safe.y1) / 2) * d) / ky,
+          let sx = (m[0] * d) / kx,
+            sy = (m[1] * d) / ky,
             x = cx - f[0] * d + rx * sx + u[0] * sy,
             y = cy - f[1] * d + u[1] * sy,
             z = cz - f[2] * d + rz * sx + u[2] * sy,
             cost =
               Math.abs(Math.abs(deg) - want) * 0.006 +
-              (deg < 0 ? (flip ? 0.3 : 2) : 0) +
+              (deg < 0 ? (flip ? 1 : 3) : 0) +
               Math.abs(deg - this.side) * 0.003 +
               Math.abs(el - up) * 0.012 +
-              d * 0.03 +
+              d * 0.09 +
               // stay inside the yard and above the ground
-              Math.max(0, Math.abs(x) - 8.4) * 3 +
-              Math.max(0, z - 12) +
+              (blocked(x, y, z) ? 3 : 0) +
+              Math.max(0, Math.abs(x) - 12) +
+              Math.max(0, z - 15) +
               Math.max(0, 0.9 - y) * 4 +
               (x < -5 && z < 2.8 && y < 2.4 ? 1.5 : 0);
           for (let b of rest) {
             main && (cost += hides(x, y, z, main, b) * 1.6);
-            for (let a of also) cost += (hides(x, y, z, a, b) * 0.9) / also.length;
+            for (let a of also) cost += hides(x, y, z, a, b) * 0.6;
             Math.hypot(x - b.x, z - b.z) < b.r + 2.6 && (cost += 0.35);
           }
           for (let b of also) {
             main && (cost += hides(x, y, z, main, b) * 3);
-            for (let a of all) a !== b && a !== main && (cost += (hides(x, y, z, a, b) * 1.2) / also.length);
+            for (let a of all) a !== b && a !== main && (cost += hides(x, y, z, a, b) * 0.6);
           }
           main && also.forEach((e) => (cost += (hides(x, y, z, e, main) * 2.4) / also.length));
           (!best || cost < best.cost) && (best = { cost, deg, x, y, z, f, d });
@@ -6896,6 +6962,86 @@ var rw = {
     punch(e) {
       this.punchK = this.reduce ? e * 0.3 : e;
     }
+    /* The player's own view: a point to look at, a direction, and how far away. While it is set, the automatic shots wait. */
+    mine = null;
+    hand = !1;
+    slide = { x: 0, y: 0, back: 0 };
+    watch = null;
+    edge = null;
+    take() {
+      if (this.mine) return this.mine;
+      // start from exactly what is on screen now
+      let e = this.pos.clone().sub(this.look),
+        n = this.look.clone();
+      // keep the point it turns around above the ground, on the same line of sight
+      n.y < 0.4 && e.y > 0.1 && n.addScaledVector(e, Math.min(0.8, (0.4 - n.y) / e.y));
+      e = this.pos.clone().sub(n);
+      let t = e.length();
+      return (this.mine = {
+        at: n,
+        yaw: Math.atan2(e.x, e.z),
+        tilt: Math.asin(Math.max(-1, Math.min(1, e.y / t))),
+        far: t,
+        fov: this.fov,
+      });
+    }
+    // give the view back to the automatic camera, from where it is now
+    auto() {
+      this.mine = null;
+    }
+    turn(e, t) {
+      let n = this.take();
+      ((n.yaw -= e * 0.0055), (n.tilt = Math.max(0.04, Math.min(1.35, n.tilt + t * 0.0045))));
+    }
+    zoom(e) {
+      let t = this.take();
+      t.far = Math.max(4, Math.min(20, t.far * e));
+    }
+    // move the view with two thumbs: the yard follows the fingers
+    move(e, t, n) {
+      let r = this.take(),
+        i = (2 * r.far * Math.tan((this.lens(r.fov) * Math.PI) / 360)) / n,
+        a = Math.cos(r.yaw),
+        o = Math.sin(r.yaw);
+      ((r.at.x -= e * i * a), (r.at.z += e * i * o), (r.at.y += t * i));
+      ((r.at.x = Math.max(-6.5, Math.min(6.5, r.at.x))),
+        (r.at.z = Math.max(-7, Math.min(8, r.at.z))),
+        (r.at.y = Math.max(0.1, Math.min(4.5, r.at.y))));
+    }
+    /* How far to slide so everyone in `list` is inside the screen. Zero when they already are. */
+    need(list, fov) {
+      let f = vw.copy(this.look).sub(this.pos),
+        d = f.length();
+      f.multiplyScalar(1 / d);
+      let h = Math.hypot(f.x, f.z) || 1,
+        rx = -f.z / h,
+        rz = f.x / h,
+        ux = (-f.x * f.y) / h,
+        uz = (-f.z * f.y) / h,
+        ky = 1 / Math.tan((this.lens(fov) * Math.PI) / 360),
+        kx = ky / this.aspect,
+        q = [99, -99, 99, -99];
+      for (let e of list)
+        for (let y of [0, e.h])
+          for (let w of [-e.w, e.w]) {
+            let x = e.x + rx * w - this.pos.x,
+              z = e.z + rz * w - this.pos.z,
+              v = y - this.pos.y,
+              k = 1 / Math.max(0.8, x * f.x + v * f.y + z * f.z),
+              X = (x * rx + z * rz) * kx * k,
+              Y = (x * ux + v * h + z * uz) * ky * k;
+            ((q[0] = Math.min(q[0], X)), (q[1] = Math.max(q[1], X)), (q[2] = Math.min(q[2], Y)), (q[3] = Math.max(q[3], Y)));
+          }
+      let g = this.edge,
+        one = (lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, 0))),
+        over = Math.max((q[1] - q[0]) / (g.x1 - g.x0), (q[3] - q[2]) / (g.y1 - g.y0));
+      return {
+        x: (one(q[1] - g.x1, q[0] - g.x0) * d) / kx,
+        y: (one(q[3] - g.y1, q[2] - g.y0) * d) / ky,
+        back: over > 1 ? Math.min(7, d * (over - 1)) : 0,
+        over,
+      };
+    }
     update(e, t, n) {
       let r = Math.min(0.1, Math.max(0, e - this.last));
       this.aspect = n;
@@ -6904,19 +7050,46 @@ var rw = {
           n = t.a + (e - t.t0) * t.w;
         (this.shot.pos.set(t.c.x + Math.sin(n) * t.r, t.h, t.c.z + Math.cos(n) * t.r), this.shot.look.copy(t.c), (this.shot.fov = 38));
       }
-      let i = 1 - Math.exp(-r * this.shot.speed);
-      (this.pos.lerp(this.shot.pos, i),
-        this.look.lerp(this.shot.look, i),
-        (this.fov += (this.shot.fov - this.fov) * i),
-        (this.shakeK *= Math.exp(-r * 7)),
-        (this.punchK *= Math.exp(-r * 9)));
+      ((this.shakeK *= Math.exp(-r * 7)), (this.punchK *= Math.exp(-r * 9)));
+      let m = this.watch ? this.mine : null;
+      if (m) {
+        let e = Math.cos(m.tilt),
+          t = Math.sin(m.yaw) * e,
+          n = Math.sin(m.tilt),
+          r = Math.cos(m.yaw) * e,
+          i = m.far;
+        // stop in front of a container instead of going into it
+        for (let e = 1; e <= m.far; e += 0.25)
+          if (blocked(m.at.x + t * e, Math.max(0.4, m.at.y + n * e), m.at.z + r * e)) {
+            i = Math.max(1.5, e - 0.3);
+            break;
+          }
+        (this.look.copy(m.at), this.pos.set(m.at.x + t * i, m.at.y + n * i, m.at.z + r * i), (this.fov = m.fov));
+      } else {
+        let i = 1 - Math.exp(-r * this.shot.speed);
+        (this.pos.lerp(this.shot.pos, i), this.look.lerp(this.shot.look, i), (this.fov += (this.shot.fov - this.fov) * i));
+      }
+      // Nobody gets cut off. In his own view it only slides, only while an attack would play off screen, never under his thumbs.
+      let w = { x: 0, y: 0, back: 0 },
+        g = this.slide;
+      if (this.watch && !(this.orbit && !m)) {
+        let e = this.watch(!!m),
+          t = e.length ? this.need(e, this.fov) : w;
+        (m && t.over > 1 && (t = this.need(e.slice(0, 1), this.fov)), (w = m ? { ...t, back: 0 } : t));
+      }
+      if (!this.hand) {
+        let e = 1 - Math.exp(-r * 6);
+        for (let t of [`x`, `y`, `back`]) g[t] += (w[t] - g[t]) * e;
+      }
       let a = this.shakeK * 0.22;
-      (t.position.copy(this.pos),
-        (t.position.x += Math.sin(e * 91) * a + Math.sin(e * 0.5) * 0.05),
-        (t.position.y += Math.sin(e * 77 + 2) * a + Math.sin(e * 0.7) * 0.03),
-        t.lookAt(uw.copy(this.look)),
+      (t.position.copy(this.pos), t.lookAt(uw.copy(this.look)));
+      let o = vw.copy(this.pos).sub(this.look).normalize().multiplyScalar(g.back);
+      (t.position.add(o), t.translateX(g.x), t.translateY(g.y), (t.position.y = Math.max(0.3, t.position.y)));
+      m || ((t.position.x += Math.sin(e * 0.5) * 0.05), (t.position.y += Math.sin(e * 0.7) * 0.03));
+      ((t.position.x += Math.sin(e * 91) * a),
+        (t.position.y += Math.sin(e * 77 + 2) * a),
         t.rotateZ(Math.sin(e * 63) * a * 0.12),
-        (t.fov = Math.min(66, this.fov * Math.max(1, 1.9 / n)) - this.punchK * 5),
+        (t.fov = this.lens(this.fov) - this.punchK * (m ? 2 : 5)),
         t.updateProjectionMatrix());
     }
   },
@@ -7485,6 +7658,11 @@ var _w = new W(),
     onFoe = () => {};
     onAct = () => {};
     onPause = () => {};
+    onAuto = () => {};
+    manual(e) {
+      this.autoKey.classList.toggle(`hide`, !e);
+    }
+    autoKey = gw(`auto hide`, () => (this.manual(!1), this.onAuto()), `Auto camera`);
     onGuard = () => {};
     pips = $(`div`, `pips`);
     mergeBar = $(`div`, `merge`, $(`i`));
@@ -7506,7 +7684,7 @@ var _w = new W(),
     safe(e) {
       let { w: t, h: n } = this.size,
         [r, i, a, o] = {
-          act: [0.05 * t, 0.05 * t, 84, 46],
+          act: [0.12 * t, 0.15 * t, 84, 46],
           guard: [0.15 * t, 0.15 * t, 84, 48],
           pick: [0.05 * t, 0.07 * t, this.root.querySelector(`.boss`) ? 100 : 74, 44],
           wide: [0.06 * t, 0.06 * t, 60, 90],
@@ -7519,6 +7697,11 @@ var _w = new W(),
         y1: 1 - (2 * a * s) / n,
         corner: e === `pick` ? [1 - 464 / t, -1 + 200 / n] : null,
       };
+    }
+    // the whole screen, less a thin rim
+    edge() {
+      let { w: e, h: t } = this.size;
+      return { x0: -1 + 20 / e, x1: 1 - 20 / e, y0: -1 + 52 / t, y1: 1 - 60 / t };
     }
     where(e, t) {
       return (_w.copy(e).project(t), { x: (_w.x * 0.5 + 0.5) * this.size.w, y: (-_w.y * 0.5 + 0.5) * this.size.h });
@@ -7546,6 +7729,7 @@ var _w = new W(),
           this.vig,
           $(`div`, `top`, $(`span`, `lab`, `Compute`), this.pips, $(`span`, `lab`, `Merge`), this.mergeBar),
           gw(`pause`, () => this.onPause(), `II`),
+          this.autoKey,
           this.cards,
           this.acts,
           this.tip,
@@ -7927,7 +8111,14 @@ function cT() {
   async function _(s) {
     (t.start(), matchMedia(`(pointer:coarse)`).matches && full(), g(), rT.replaceChildren());
     let l = (a = new eT(tT));
-    (rT.append(l.root), (l.onPause = y), (t.intensity = 1), t.play(s.music));
+    (fingers.clear(),
+      (i.hand = !1),
+      rT.append(l.root),
+      (l.onAuto = () => (i.auto(), t.ui(`move`))),
+      l.manual(!!i.mine),
+      (l.onPause = y),
+      (t.intensity = 1),
+      t.play(s.music));
     let u = (o = new lw(
       {
         fight: s,
@@ -8000,7 +8191,7 @@ function cT() {
         $(
           `p`,
           ``,
-          `Tap when the gold ring meets the white ring. The star flashes just before a hit: DODGE on the star, PARRY a blink later.`,
+          `Tap when the gold ring meets the white ring. The star flashes just before a hit: DODGE on the star, PARRY a blink later. Camera: drag to turn it, pinch to zoom, slide two thumbs to move it. Auto camera takes over again.`,
         ),
         $(
           `div`,
@@ -8026,10 +8217,98 @@ function cT() {
     );
     rT.append(n);
   }
+  /* Thumbs. One dragging turns the camera, two pinch to zoom or slide together to move it, and a short press is a tap.
+     An attack press in the good window counts at once. Any other press waits a moment, so that a thumb landing for the
+     camera never costs a hit. */
+  let fingers = new Map(),
+    SLOP = 9,
+    held = null,
+    letGo = () => {
+      if (!held) return;
+      let e = held;
+      ((held = null), clearTimeout(e.timer), o?.tap(e.stamp));
+    },
+    forget = () => held && (clearTimeout(held.timer), (held = null)),
+    camOn = () => {
+      (forget(), (i.hand = !0), a?.manual(!0), iT.camSeen || ((iT.camSeen = !0), aT()));
+    },
+    press = (t) => {
+      if (e.paused || rT.querySelector(`.panel`)) return;
+      let n = t.target.closest(`button`);
+      if (n && !n.classList.contains(`plate`)) return;
+      let [r, s] = spot(t),
+        c = { x: r, y: s, x0: r, y0: s, stamp: t.timeStamp, moved: !1, tapped: !1, plate: !!n };
+      if (o.tapFor && !fingers.size && o.goodAt?.(e.at(t.timeStamp))) (o.tap(t.timeStamp), (c.tapped = !0));
+      else if (o.tapFor && [...fingers.values()].every((e) => e.moved) && fingers.size === 1 && o.goodAt?.(e.at(t.timeStamp)))
+        // one thumb on the camera, the other one attacks
+        return void o.tap(t.timeStamp);
+      else if (o.tapFor && !fingers.size) held = { stamp: t.timeStamp, timer: setTimeout(letGo, 110) };
+      (fingers.size < 2 && (fingers.set(t.pointerId, c), (grip = null)), fingers.size === 2 && forget());
+    },
+    grip = null,
+    // middle point and spread of the thumbs on the screen
+    now = () => {
+      let e = [...fingers.values()],
+        t = e.length;
+      return {
+        n: t,
+        x: e.reduce((e, t) => e + t.x, 0) / t,
+        y: e.reduce((e, t) => e + t.y, 0) / t,
+        gap: t > 1 ? Math.hypot(e[0].x - e[1].x, e[0].y - e[1].y) : 0,
+      };
+    },
+    drag = (e) => {
+      let t = fingers.get(e.pointerId);
+      if (!t || !o) return;
+      [t.x, t.y] = spot(e);
+      let n = [...fingers.values()];
+      if (!n.some((e) => e.moved)) {
+        if (Math.hypot(t.x - t.x0, t.y - t.y0) < SLOP) return;
+        grip = null;
+      }
+      for (let e of n) e.moved = !0;
+      let r = now(),
+        s = grip;
+      grip = r;
+      if (!s || s.n !== r.n) return void camOn();
+      if (r.n === 1) i.turn(r.x - s.x, r.y - s.y);
+      else (s.gap > 20 && r.gap > 20 && i.zoom(s.gap / r.gap), i.move(r.x - s.x, r.y - s.y, n4.h));
+    },
+    lift = (e) => {
+      let t = fingers.get(e.pointerId);
+      if (!t) return;
+      fingers.delete(e.pointerId);
+      // the thumb that stays down starts afresh, so the view doesn't jump
+      grip = null;
+      if (!fingers.size) i.hand = !1;
+      if (t.moved) {
+        if (t.plate) quiet = performance.now() + 60;
+        return;
+      }
+      if (e.type === `pointercancel` || t.tapped || !o) return forget();
+      held ? letGo() : o.tapFor || (o.choosing ? t.plate || o.touch(t.x0, t.y0) : o.tap(t.stamp));
+    },
+    quiet = 0,
+    n4 = n;
+  for (let [e, t] of [
+    [`pointermove`, drag],
+    [`pointerup`, lift],
+    [`pointercancel`, lift],
+  ])
+    window.addEventListener(e, t);
+  // a drag that began on an enemy's name must not also pick that enemy
+  window.addEventListener(`click`, (e) => performance.now() < quiet && e.target.closest(`.plate`) && e.stopPropagation(), !0);
+  nT.addEventListener(
+    `wheel`,
+    (t) => {
+      o && !e.paused && (i.zoom(Math.exp(t.deltaY * 0.001)), a?.manual(!0));
+    },
+    { passive: !0 },
+  );
   // finger position in the game's own pixels, also when the picture is turned by hand
   let spot = (e) => (l ? [e.clientY, window.innerWidth - e.clientX] : [e.clientX, e.clientY]);
   (tT.addEventListener(`pointerdown`, (e) => {
-    (t.ctx || (t.start(), t.play(`menu`)), e.target.closest(`button,input,.box`) || (o?.tap(e.timeStamp), o?.touch(...spot(e))));
+    (t.ctx || (t.start(), t.play(`menu`)), o && press(e));
   }),
     window.addEventListener(`keydown`, (t) => {
       t.repeat ||
