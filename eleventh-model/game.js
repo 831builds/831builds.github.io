@@ -4391,24 +4391,36 @@ var CBT = (() => {
   const BASIC = {
       jack: { id: `haymaker`, name: `Haymaker`, cost: 0, power: [0.95], on: `foe`, game: `hold`, text: `Hold, let go on the gold line. Gives 1 Compute` },
       kettle: { id: `jabs`, name: `Three Jabs`, cost: 0, power: [0.27, 0.27, 0.36], on: `foe`, game: `rhythm`, text: `Tap the rhythm. Gives 1 Compute` },
+      dolly: { id: `paddles`, name: `Paddles`, cost: 0, power: [0.85], on: `foe`, game: `pulse`, text: `Press on the big heartbeat. Gives 1 Compute` },
       patch: { id: `poke`, name: `Quick Poke`, cost: 0, power: [0.85], on: `foe`, game: `sweep`, text: `Tap when the needle is on gold. Gives 1 Compute` },
     },
-    GAME = { clamp: `mash`, boil: `boil`, ghost: `shells`, chain: `blind`, herd: `spots`, hotfix: `count`, crosswind: `sides` },
+    GAME = { clamp: `jaws`, pry: `swing`, brace: `plates`, boil: `boil`, cloud: `spread`, burst: `redline`, tag: `scope`, ghost: `shells`, overclock: `dials`, stitch: `weave`, jolt: `lamps`, rewire: `sparks`, chain: `blind`, herd: `spots`, hotfix: `bolt`, crosswind: `sides` },
     RULE = {
       jack: { name: `Springs`, text: `Hits and parries load a spring. Each adds 25% to the next Haymaker.` },
       kettle: { name: `Steam`, text: `Clean jabs build steam. Each adds 20% to the next skill.` },
+      dolly: { name: `Charge`, text: `Builds when a robot is hurt or repaired. Each adds 25% to the next shock.` },
       patch: { name: `Nerve`, text: `Clean moves add 10% damage each. One hit and it's gone.` },
     },
     HINT = {
       hold: `Press and hold. Let go on the gold line.`,
       rhythm: `Tap each dot as it reaches the gold ring.`,
       sweep: `Tap when the needle is on gold.`,
-      mash: `Tap as fast as you can.`,
+      jaws: `Two jaws close. Press once, as they meet.`,
+      swing: `The bar swings. Press at the bottom, both times.`,
+      plates: `Four plates fall. Press as each one lands.`,
+      spread: `Steam rolls outward. Press as it crosses each gold ring.`,
+      redline: `The needle speeds up. Press on the gold line, before it blows.`,
+      scope: `Press when the crosshair lines up with the gold dot.`,
+      dials: `Two dials. Press when both point straight up.`,
+      pulse: `Skip the small bump. Press as the big beat reaches the gold line.`,
+      weave: `Press each time the needle goes through the cloth.`,
+      lamps: `The lamps go out evenly. Press the moment the red one does.`,
+      sparks: `Two sparks run at each other. Press as they cross.`,
+      bolt: `The bolt slows down. Press as the red mark stops at the top.`,
       boil: `Hold to heat, let go to cool. Stay on gold.`,
       shells: `Follow the lit token. Then tap it.`,
       blind: `Tap on the ring, then again with no ring. Same beat.`,
       spots: `Tap each mark before it closes.`,
-      count: `Tap exactly that many times. Not one more.`,
       sides: `Tap the side of the screen the arrow points to.`,
       ring: `Tap when the gold ring meets the white ring.`,
     };
@@ -4416,7 +4428,7 @@ var CBT = (() => {
   // where the little instrument sits: bottom middle, right of the squad's health
   const band = (f) => {
       let { w, h } = f.hud.size;
-      return { x: Math.max(w / 2, Math.min(w - 135, 424)), y: h - 30, w: 236, h: 14 };
+      return { x: Math.max(w / 2, Math.min(w - 135, 590)), y: h - 30, w: 236, h: 14 };
     },
     box = (c, x, y, w, h, fill, r = 3) => {
       ((c.fillStyle = fill), c.beginPath(), c.roundRect(x, y, w, h, r), c.fill());
@@ -4540,40 +4552,6 @@ var CBT = (() => {
               box(c, x + pos(this.over ?? t) * b.w - 2, b.y - 5, 4, b.h + 10, this.grade ? tint(this.grade) : INK));
           },
           best: () => ({ taps: [o.open + run + (1 - z) * run] }),
-        };
-      return g;
-    },
-    // JACK, Clamp: tap fast, the jaws slip open again
-    mash(f, k, o) {
-      let need = Math.round(9 / Math.sqrt(k)),
-        v = 0,
-        last = o.open,
-        a = f.a(o.robot),
-        g = {
-          own: !0,
-          label: `Tap fast`,
-          down(t) {
-            if (t < o.open - 0.25 || this.over) return;
-            ((v += 1 / need), f.snd.count(v), a.jolt.kick(0.15, t, 0.12), f.cam.shake(0.1));
-            v >= 0.999 && this.done(t < o.open + 1.55 ? `perfect` : `good`);
-          },
-          tick(t) {
-            ((v = Math.max(0, v - (t - last) * 0.28)), (last = t), a.wind.to(0.3 + v * 0.7, t, 0.04));
-            t > o.open + 2.1 && this.done(v > 0.62 ? `good` : `miss`, `IT SLIPPED OUT`);
-          },
-          draw(c, t) {
-            // two jaws closing on each other
-            let b = band(f),
-              h = b.w / 2,
-              n = clamp(v, 0, 1) * (h - 6);
-            (box(c, b.x - h - 4, b.y - 4, b.w + 8, b.h + 8, BACK, 5),
-              box(c, b.x - h, b.y, n, b.h, this.grade ? tint(this.grade) : `#ff8a2b`),
-              box(c, b.x + h - n, b.y, n, b.h, this.grade ? tint(this.grade) : `#ff8a2b`),
-              box(c, b.x - 1.5, b.y - 4, 3, b.h + 8, GOLD));
-            let left = clamp(1 - (t - o.open) / 1.55, 0, 1);
-            box(c, b.x - h * left, b.y + b.h + 6, b.w * left, 2, INK);
-          },
-          best: () => ({ mash: [o.open, 0.12] }),
         };
       return g;
     },
@@ -4739,33 +4717,6 @@ var CBT = (() => {
         };
       return g;
     },
-    // Hotfix: tap the exact number
-    count(f, k, o) {
-      let want = 3 + Math.floor(cS(f.s) * 4),
-        n = 0,
-        len = 1.35 + want * 0.17 * Math.sqrt(k),
-        last = -9,
-        g = {
-          own: !0,
-          label: `Tap exactly ${want}`,
-          down(t) {
-            t < o.open - 0.2 || this.over || (n++, (last = t), f.snd.count(n / want));
-          },
-          tick(t) {
-            t > o.open + len && this.done(n === want ? `perfect` : Math.abs(n - want) === 1 ? `good` : `miss`, n > want ? `TOO MANY` : `TOO FEW`);
-          },
-          draw(c, t) {
-            let b = band(f),
-              w = want * 24,
-              x = b.x - w / 2 + 12;
-            box(c, b.x - w / 2 - 8, b.y - 6, w + 16, 26, BACK, 13);
-            for (let i = 0; i < Math.max(want, n); i++) ((c.lineWidth = 2), dot(c, x + i * 24, b.y + 7, 7, i < n ? (i < want ? OK : BAD) : null, i < want ? GOLD : BAD));
-            box(c, b.x - w / 2, b.y + 23, w * clamp(1 - (t - o.open) / len, 0, 1), 2, INK);
-          },
-          best: () => ({ mash: [o.open + 0.05, 0.16, want] }),
-        };
-      return g;
-    },
     // Crosswind: arrows, tap that side of the screen
     sides(f, k, o) {
       let seq = Array.from({ length: 5 }, () => (cS(f.s) < 0.5 ? 0 : 1)),
@@ -4802,6 +4753,303 @@ var CBT = (() => {
         };
       return g;
     },
+    /* One press at one moment, or a few in a row. Everything below is built on this: it judges the presses, each game
+       only says when they are due and what you see. at = the moments, draw(c, t, b, got, over). Never a race to tap fast. */
+    timed(f, k, o, at, { label, why = `MISSED IT`, sound = !0, wide = 1, up = 0, tick, draw }) {
+      let got = at.map(() => null),
+        next = () => got.indexOf(null),
+        set = (i, v) => {
+          ((got[i] = v), sound && at.length > 1 && f.snd.ring(v, i));
+          if (next() >= 0) return;
+          let p = got.filter((e) => e === `perfect`).length,
+            m = got.filter((e) => e === `miss`).length;
+          g.done(at.length === 1 ? v : m === 0 && p >= at.length / 2 ? `perfect` : m <= at.length / 2 ? `good` : `miss`, why);
+        },
+        g = {
+          label,
+          // how far above the usual spot the words go, for the taller instruments
+          up,
+          times: at,
+          tap(t) {
+            let i = next();
+            if (i < 0 || t < o.open || (at.length > 1 && t < at[i] - 0.24)) return;
+            i < at.length - 1 && Math.abs(t - at[i + 1]) < Math.abs(t - at[i]) && (set(i, `miss`), i++);
+            this.over || set(i, gradeOf(t - at[i], k * wide));
+          },
+          good: (t) => at.some((e, i) => got[i] === null && Math.abs(t - e) <= GD * k * wide),
+          tick(t) {
+            tick?.(t);
+            let i = next();
+            i >= 0 && t > at[i] + GD * k * wide + 0.01 && set(i, `miss`);
+          },
+          draw(c, t) {
+            draw(c, this.over ?? t, band(f), got, this.over);
+          },
+          best: () => ({ taps: at }),
+        };
+      return g;
+    },
+    // JACK, Clamp: two jaws close, slow and then all at once
+    jaws(f, k, o) {
+      let T = any(f.s, [0.95, 1.2, 1.5]),
+        end = o.open + 0.15 + T;
+      return GAMES.timed(f, k, o, [end], {
+        label: `Press as they meet`,
+        tick: (t) => f.a(o.robot).wind.to(clamp((t - o.open) / T, 0.2, 1), t, 0.05),
+        draw(c, t, b, got) {
+          let p = clamp((t - o.open - 0.15) / T, 0, 1),
+            gap = (1 - p * p) * 92 + 7,
+            col = got[0] ? tint(got[0]) : `#ff8a2b`;
+          box(c, b.x - 122, b.y - 9, 244, 32, BACK, 6);
+          for (let s of [-1, 1]) {
+            let x = b.x + s * gap;
+            ((c.fillStyle = col), c.beginPath(), c.moveTo(x, b.y - 6), c.lineTo(x + s * 26, b.y - 6), c.lineTo(x + s * 26, b.y + 20), c.lineTo(x, b.y + 20));
+            for (let i = 0; i < 3; i++) (c.lineTo(x - s * 6, b.y + 15.6 - i * 8.6), c.lineTo(x, b.y + 11.3 - i * 8.6));
+            c.fill();
+          }
+          dot(c, b.x, b.y + 7, 4, GOLD);
+        },
+      });
+    },
+    // JACK, Pry Bar: a heavy bar swings. Press at the bottom, both times.
+    swing(f, k, o) {
+      let half = any(f.s, [0.62, 0.74, 0.86]),
+        a = o.open + 0.2 + half / 2,
+        dir = cS(f.s) < 0.5 ? 1 : -1;
+      return GAMES.timed(f, k, o, [a + half, a + half * 2], {
+        label: `Press at the bottom, twice`,
+        up: 22,
+        draw(c, t, b, got) {
+          let an = Math.sin(((t - a) / half) * Math.PI) * 1.05 * dir,
+            x = b.x + Math.sin(an) * 62,
+            y = b.y - 40 + Math.cos(an) * 62,
+            n = got.filter(Boolean).length;
+          (c.beginPath(), c.arc(b.x, b.y - 40, 62, Math.PI / 2 - 1.1, Math.PI / 2 + 1.1), (c.strokeStyle = BACK), (c.lineWidth = 24), c.stroke());
+          (c.beginPath(), c.arc(b.x, b.y - 40, 62, Math.PI / 2 - 0.16, Math.PI / 2 + 0.16), (c.strokeStyle = GOLD), (c.lineWidth = 5), c.stroke());
+          ((c.strokeStyle = `#aab2bd`), (c.lineWidth = 5), c.beginPath(), c.moveTo(b.x + Math.sin(an) * 24, b.y - 40 + Math.cos(an) * 24), c.lineTo(x, y), c.stroke());
+          dot(c, x, y, 10, n ? tint(got[n - 1]) : `#ff8a2b`, INK);
+          for (let i = 0; i < 2; i++) dot(c, b.x + 92 + i * 16, b.y + 14, 5, got[i] ? tint(got[i]) : DIM);
+        },
+      });
+    },
+    // JACK, Brace: four steel plates come down. Catch each one as it lands.
+    plates(f, k, o) {
+      let g0 = any(f.s, [[0, 0.5, 0.86, 1.4], [0, 0.42, 0.98, 1.4], [0, 0.6, 1.02, 1.44]]),
+        at = g0.map((e) => o.open + 0.6 + e);
+      return GAMES.timed(f, k, o, at, {
+        label: `Catch each plate`,
+        up: 28,
+        draw(c, t, b, got) {
+          box(c, b.x - 112, b.y - 46, 224, 68, BACK, 6);
+          at.forEach((e, i) => {
+            let x = b.x - 78 + i * 52,
+              p = clamp(1 - (e - t) / 0.6, 0, 1);
+            box(c, x - 20, b.y + 14, 40, 3, GOLD, 1);
+            p > 0 && box(c, x - 18, b.y - 44 + p * p * 50, 36, 8, got[i] ? tint(got[i]) : `#c9d2de`, 2);
+          });
+        },
+      });
+    },
+    // KETTLE, Steam Cloud: a wave rolls out from the middle. Press as it crosses each vent.
+    spread(f, k, o) {
+      let n = Math.max(2, uS(f.s, `foe`).length),
+        far = n === 2 ? any(f.s, [[0.45, 0.95], [0.38, 0.8]]) : [0.34, 0.66, 1],
+        run = 1.75,
+        // it slows down as it spreads
+        when = (d) => o.open + 0.3 + run * (1 - Math.sqrt(1 - d * 0.94)),
+        at = far.map(when);
+      return GAMES.timed(f, k, o, at, {
+        label: `Press as it passes`,
+        tick: (t) => Math.random() < 0.3 && f.fx.steam(f.a(o.robot).spot(`stack`)),
+        draw(c, t, b, got) {
+          let u = clamp((t - o.open - 0.3) / run, 0, 1),
+            d = (1 - (1 - u) ** 2) / 0.94;
+          box(c, b.x - 124, b.y - 10, 248, 34, BACK, 17);
+          let r = Math.min(1, d) * 112;
+          box(c, b.x - r, b.y - 3, r * 2, 20, `rgba(233,241,255,.16)`, 10);
+          for (let s of [-1, 1]) {
+            box(c, b.x + s * r - 2, b.y - 7, 4, 28, INK, 2);
+            far.forEach((e, i) => ((c.lineWidth = 3), dot(c, b.x + s * e * 112, b.y + 7, 8, got[i] ? tint(got[i]) : null, got[i] ? tint(got[i]) : GOLD)));
+          }
+        },
+      });
+    },
+    // KETTLE, Overpressure: the needle climbs faster and faster. Let go of the valve before it blows.
+    redline(f, k, o) {
+      let len = any(f.s, [1.5, 1.8, 2.15]),
+        a = 3.1,
+        pos = (u) => (Math.exp(a * u) - 1) / (Math.exp(a) - 1),
+        end = o.open + 0.1 + len;
+      return GAMES.timed(f, k, o, [end], {
+        label: `Stop it in the red`,
+        up: 32,
+        why: `IT BLEW`,
+        tick: (t) => (f.a(o.robot).wind.to(clamp(pos((t - o.open - 0.1) / len), 0.1, 1), t, 0.04), Math.random() < 0.4 && f.fx.steam(f.a(o.robot).spot(`stack`))),
+        draw(c, t, b, got) {
+          let u = Math.max(0, (t - o.open - 0.1) / len),
+            p = Math.min(1.1, pos(u)),
+            an = (e) => Math.PI * (1 + e * 0.92),
+            y = b.y + 18;
+          ((c.lineWidth = 16), (c.strokeStyle = BACK), c.beginPath(), c.arc(b.x, y, 56, Math.PI, Math.PI * 2.1), c.stroke());
+          ((c.lineWidth = 9), (c.strokeStyle = `rgba(160,190,240,.35)`), c.beginPath(), c.arc(b.x, y, 56, Math.PI, an(0.86)), c.stroke());
+          ((c.strokeStyle = BAD), c.beginPath(), c.arc(b.x, y, 56, an(0.86), an(1.03)), c.stroke());
+          ((c.strokeStyle = GOLD), (c.lineWidth = 13), c.beginPath(), c.arc(b.x, y, 56, an(0.985), an(1.015)), c.stroke());
+          ((c.strokeStyle = got[0] ? tint(got[0]) : INK), (c.lineWidth = 4), c.beginPath(), c.moveTo(b.x, y), c.lineTo(b.x + Math.cos(an(p)) * 60, y + Math.sin(an(p)) * 60), c.stroke());
+          dot(c, b.x, y, 6, INK);
+        },
+      });
+    },
+    // PATCH, Tag: a crosshair drifts over the target and lines up now and then
+    scope(f, k, o) {
+      let w = any(f.s, [2.5, 2.9, 3.3]),
+        T0 = o.open + 0.1,
+        at = [T0 + Math.PI / w, T0 + (2 * Math.PI) / w, T0 + (3 * Math.PI) / w],
+        flip = cS(f.s) < 0.5 ? 1 : -1,
+        pick = (t) => at.reduce((a, e) => (Math.abs(e - t) < Math.abs(a - t) ? e : a)),
+        g = GAMES.timed(f, k, o, [at[2]], {
+          label: `Press when it lines up`,
+          draw(c, t, b, got, over) {
+            let p = f.hud.where(f.a(o.target).spot(`core`), f.stage.camera),
+              u = t - T0,
+              x = p.x + Math.sin(u * w) * 74 * flip,
+              y = p.y + Math.sin(u * w * 2) * 30,
+              col = got[0] ? tint(got[0]) : INK;
+            ((c.lineWidth = 2.5), dot(c, p.x, p.y, 9, null, GOLD), dot(c, p.x, p.y, 2.5, GOLD));
+            ((c.lineWidth = 3), dot(c, x, y, 21, null, col), (c.strokeStyle = col), c.beginPath());
+            for (let [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) (c.moveTo(x + dx * 12, y + dy * 12), c.lineTo(x + dx * 30, y + dy * 30));
+            c.stroke();
+          },
+        }),
+        done = !1;
+      // any of the three passes will do
+      g.tap = function (t) {
+        if (t < T0 || done) return;
+        ((done = !0), this.done(gradeOf(t - pick(t), k * 1.1), `OFF TARGET`));
+      };
+      g.good = (t) => Math.abs(t - pick(t)) <= GD * k * 1.1;
+      g.times = [at[0]];
+      g.best = () => ({ taps: [at[0]] });
+      return g;
+    },
+    // PATCH, Overclock: two dials at different speeds. Press when both point straight up.
+    dials(f, k, o) {
+      let T = any(f.s, [1.5, 1.75, 2]),
+        [a, b1] = any(f.s, [[1, 2], [2, 3], [1, 3]]),
+        end = o.open + 0.1 + T;
+      return GAMES.timed(f, k, o, [end], {
+        label: `Press when both point up`,
+        up: 20,
+        draw(c, t, b, got) {
+          let u = (t - o.open - 0.1) / T;
+          box(c, b.x - 74, b.y - 26, 148, 52, BACK, 26);
+          [a, b1].forEach((n, i) => {
+            let x = b.x + (i ? 36 : -36),
+              an = -Math.PI / 2 + u * n * Math.PI * 2 * (i ? -1 : 1);
+            ((c.lineWidth = 2.5), dot(c, x, b.y, 20, null, got[0] ? tint(got[0]) : `#2fe0c8`));
+            box(c, x - 1.5, b.y - 26, 3, 8, GOLD, 1);
+            ((c.strokeStyle = INK), (c.lineWidth = 4), c.beginPath(), c.moveTo(x, b.y), c.lineTo(x + Math.cos(an) * 16, b.y + Math.sin(an) * 16), c.stroke());
+          });
+        },
+      });
+    },
+    // DOLLY, Paddles: a heartbeat runs across the screen. The little bump comes first. Press on the big one.
+    pulse(f, k, o) {
+      let gap = any(f.s, [0.3, 0.42, 0.55]),
+        end = o.open + any(f.s, [1.05, 1.3, 1.6]),
+        // the trace, by how long before or after the peak
+        wave = (d) => (Math.abs(d) < 0.07 ? 1 - Math.abs(d) / 0.07 : d > 0.07 && d < 0.13 ? -0.35 * (1 - Math.abs(d - 0.1) / 0.03) : 0) + (Math.abs(d + gap) < 0.08 ? 0.32 * (1 - Math.abs(d + gap) / 0.08) : 0);
+      return GAMES.timed(f, k, o, [end], {
+        label: `Press on the big beat`,
+        up: 22,
+        draw(c, t, b, got) {
+          let l = b.x - 116,
+            now = b.x - 40;
+          (box(c, l - 4, b.y - 28, 240, 52, `rgba(4,16,14,.82)`, 5), box(c, now - 1, b.y - 24, 2, 44, GOLD));
+          ((c.strokeStyle = got[0] ? tint(got[0]) : `#5dffa8`), (c.lineWidth = 2.5), c.beginPath());
+          for (let x = 0; x <= 232; x += 2) c.lineTo(l + x, b.y + 8 - wave(t + (l + x - now) / 150 - end) * 30);
+          c.stroke();
+        },
+      });
+    },
+    // DOLLY, Stitch Up: a needle weaves through the cloth, quicker each time. Press as it goes through.
+    weave(f, k, o) {
+      let s0 = o.open + 0.55,
+        gaps = any(f.s, [[0.62, 0.5], [0.7, 0.52], [0.56, 0.46]]),
+        at = [s0, s0 + gaps[0], s0 + gaps[0] + gaps[1]],
+        // half a wave between one stitch and the next
+        ph = (t) => (t < at[0] ? (t - at[0]) / 0.62 : t < at[1] ? (t - at[0]) / gaps[0] : 1 + (t - at[1]) / gaps[1]);
+      return GAMES.timed(f, k, o, at, {
+        label: `Press as it goes through`,
+        up: 20,
+        draw(c, t, b, got) {
+          box(c, b.x - 118, b.y - 26, 236, 56, BACK, 6);
+          (box(c, b.x - 112, b.y + 1, 224, 3, `#ff9ab0`), at.forEach((e, i) => dot(c, b.x - 60 + i * 60, b.y + 2.5, 5, got[i] ? tint(got[i]) : GOLD)));
+          let X = (p) => b.x - 60 + p * 60,
+            Y = (p) => b.y + 2.5 - Math.sin(p * Math.PI) * 21,
+            p = ph(t);
+          ((c.strokeStyle = `rgba(238,243,255,.55)`), (c.lineWidth = 2), c.beginPath());
+          for (let q = -0.9; q <= p; q += 0.05) c.lineTo(X(q), Y(q));
+          (c.stroke(), dot(c, X(p), Y(p), 6, INK));
+        },
+      });
+    },
+    // DOLLY, Jolt: three lamps go out one after the other. Press the moment the last one does.
+    lamps(f, k, o) {
+      let d = any(f.s, [0.4, 0.52, 0.66]),
+        s0 = o.open + 0.45,
+        off = [s0, s0 + d, s0 + d * 2];
+      return GAMES.timed(f, k, o, [off[2]], {
+        label: `Press when the last one goes`,
+        up: 8,
+        why: `WRONG MOMENT`,
+        draw(c, t, b, got) {
+          box(c, b.x - 78, b.y - 16, 156, 40, BACK, 20);
+          off.forEach((e, i) => {
+            let on = t < e;
+            (on && dot(c, b.x - 48 + i * 48, b.y + 4, 19, i === 2 ? `rgba(255,90,74,.25)` : `rgba(255,199,90,.2)`), dot(c, b.x - 48 + i * 48, b.y + 4, 13, on ? (i === 2 ? BAD : GOLD) : got[0] && i === 2 ? tint(got[0]) : `#1b2436`, `#7fa0cc`));
+          });
+        },
+      });
+    },
+    // DOLLY, Rewire: two sparks run at each other along a wire, one faster than the other. Press as they cross.
+    sparks(f, k, o) {
+      let T = any(f.s, [0.95, 1.2, 1.45]),
+        m = 0.28 + cS(f.s) * 0.44,
+        end = o.open + 0.25 + T;
+      return GAMES.timed(f, k, o, [end], {
+        label: `Press as they cross`,
+        draw(c, t, b, got) {
+          let u = (t - o.open - 0.25) / T,
+            l = b.x - 112,
+            w = 224,
+            y = (x) => b.y + 5 + Math.sin(x * 9) * 7;
+          (box(c, l - 6, b.y - 14, w + 12, 38, BACK, 19), (c.strokeStyle = `#5b6b86`), (c.lineWidth = 3), c.beginPath());
+          for (let x = 0; x <= 1; x += 0.04) c.lineTo(l + x * w, y(x));
+          c.stroke();
+          let p = Math.max(0, u) * m,
+            q = 1 - Math.max(0, u) * (1 - m);
+          (dot(c, l + p * w, y(p), 8, got[0] ? tint(got[0]) : `#49e2ff`, INK), dot(c, l + q * w, y(q), 8, got[0] ? tint(got[0]) : `#ff7a9a`, INK));
+        },
+      });
+    },
+    // Hotfix: a bolt spins and runs down. Press as the mark comes to the top for the last time.
+    bolt(f, k, o) {
+      let turns = any(f.s, [2, 3]),
+        T = turns === 2 ? 1.6 : 2.1,
+        end = o.open + 0.1 + T;
+      return GAMES.timed(f, k, o, [end], {
+        label: `Press as it stops at the top`,
+        up: 26,
+        wide: 1.15,
+        draw(c, t, b, got) {
+          let u = clamp((t - o.open - 0.1) / T, 0, 1.2),
+            an = -Math.PI / 2 - (1 - (1 - Math.pow(1 - Math.min(1, u) * 0.82, 2)) / (1 - Math.pow(0.18, 2))) * turns * Math.PI * 2 + Math.max(0, u - 1) * 1.2;
+          (dot(c, b.x, b.y - 4, 30, BACK), box(c, b.x - 1.5, b.y - 38, 3, 9, GOLD, 1), (c.fillStyle = got[0] ? tint(got[0]) : `#aab2bd`), c.beginPath());
+          for (let i = 0; i < 6; i++) c.lineTo(b.x + Math.cos(an + (i * Math.PI) / 3) * 22, b.y - 4 + Math.sin(an + (i * Math.PI) / 3) * 22);
+          (c.fill(), dot(c, b.x + Math.cos(an) * 16, b.y - 4 + Math.sin(an) * 16, 4.5, `#ff5a4a`));
+        },
+      });
+    },
   };
   // three small grades into one
   const sum = (l) => {
@@ -4813,8 +5061,10 @@ var CBT = (() => {
   /* Runs one mini game to its end and gives back the grade. */
   async function play(f, id, o) {
     let k = f.set.k * (lS(f.s, o.unit).reflex ?? 1),
-      g = GAMES[id](f, k, o),
+      dice = f.s.seed,
+      g = (f.co && (f.s.seed = (Math.random() * 2 ** 32) >>> 0), GAMES[id](f, k, o)),
       res = null;
+    f.co && (f.s.seed = dice);
     ((g.id = id),
       (g.over = null),
       (g.grade = ``),
@@ -4845,7 +5095,7 @@ var CBT = (() => {
     let m = 1,
       c = u.charge ?? 0;
     (u.robot === `jack` && kind === `basic` && ((m += 0.25 * c), (u.charge = 0)),
-      u.robot === `kettle` && kind === `skill` && u.skill.on !== `ally` && ((m += 0.2 * c), (u.charge = 0)),
+      (u.robot === `kettle` || u.robot === `dolly`) && kind[0] === `s` && eC(u, kind).on !== `ally` && ((m += (u.robot === `dolly` ? 0.25 : 0.2) * c), (u.charge = 0)),
       u.robot === `patch` && (m += 0.1 * c));
     u.grudge && ((m += 0.3), (u.grudge = !1));
     wears(u, `show`) && (m += 0.08 * Math.min(3, u.show ?? 0));
@@ -4854,6 +5104,337 @@ var CBT = (() => {
   const load = (u, n) => (u.charge = clamp((u.charge ?? 0) + n, 0, 3)),
     wears = (u, id) => !!u?.wear?.includes(id);
 
+  /* What every skill does besides damage. It happens on a good hit, lasts longer on a perfect one, and is weak or
+     missing on a miss. f = fight, u = who did it, t = the target, g = how well. */
+  const turns = (g) => (g === `perfect` ? 3 : 2),
+    put = (t, s, g, ev) => {
+      if (t.hp <= 0 || g === `miss`) return;
+      if (t.immune[s]) return void ev.push({ e: `immune`, id: t.id });
+      ((t.status[s] = Math.max(t.status[s] ?? 0, turns(g))), ev.push({ e: `status`, id: t.id, s }));
+    },
+    burn = (t, n, u, ev) => {
+      t.hp > 0 && n > 0 && ((t.hot = Math.min(9, (t.hot ?? 0) + n)), (t.hotBy = u.output), ev.push({ e: `status`, id: t.id, s: `hot`, n: t.hot }));
+    },
+    friends = (s) => uS(s, `squad`),
+    weakest = (s) => friends(s).reduce((a, b) => (b.hp / b.max < a.hp / a.max ? b : a)),
+    mend = (s, t, part, ev) => {
+      let n = Math.min(t.max - t.hp, Math.round(t.max * part));
+      ((t.hp += n), ev.push({ e: `heal`, id: t.id, n }));
+      let d = s.units.find((e) => e.robot === `dolly`);
+      n > 0 && d && load(d, 1);
+    },
+    EFFECT = {
+      clamp: (f, u, t, g, ev) => put(t, `lock`, g, ev),
+      pry: (f, u, t, g, ev) => put(t, `throttle`, g, ev),
+      brace(f, u, t, g, ev) {
+        for (let e of g === `miss` ? [u] : friends(f.s)) ((e.shield = g === `perfect` && e === u ? 2 : 1), ev.push({ e: `status`, id: e.id, s: `shield` }));
+        g === `perfect` && load(u, 1);
+      },
+      boil: (f, u, t, g, ev) => burn(t, { perfect: 4, good: 3, miss: 1 }[g], u, ev),
+      cloud(f, u, t, g, ev) {
+        for (let e of uS(f.s, `foe`)) burn(e, { perfect: 2, good: 1, miss: 0 }[g], u, ev);
+      },
+      burst(f, u, t, g, ev) {
+        // everything that burns goes off at once
+        if (!t.hot || t.hp <= 0) return;
+        let n = t.hot;
+        ((t.hot = 0), hS(f.s, u, t, n * { perfect: 0.42, good: 0.34, miss: 0.2 }[g], void 0, ev), ev.push({ e: `burst`, id: t.id, n }));
+      },
+      tag: (f, u, t, g, ev) => put(t, `mark`, g, ev),
+      ghost: (f, u, t, g, ev) => put(t, `hallucinate`, g, ev),
+      overclock(f, u, t, g, ev) {
+        // whoever has still to act this round first, the strongest of them
+        let l = friends(f.s)
+          .filter((e) => e !== u)
+          .sort((a, b) => a.acted - b.acted || b.output - a.output);
+        for (let e of l.slice(0, g === `perfect` ? 2 : 1)) ((e.status.power = g === `miss` ? 1 : 2), ev.push({ e: `status`, id: e.id, s: `power` }));
+      },
+      stitch(f, u, t, g, ev) {
+        let e = weakest(f.s);
+        ((e.jammed = 0), mend(f.s, e, { perfect: 0.44, good: 0.34, miss: 0.16 }[g], ev));
+      },
+      jolt: (f, u, t, g, ev) => put(t, `slow`, g, ev),
+      rewire: (f, u, t, g, ev) => mend(f.s, weakest(f.s), { perfect: 0.3, good: 0.22, miss: 0.1 }[g], ev),
+    };
+  // one hit is caught by a shield. True means nothing else happens.
+  function guarded(t, ev) {
+    if (!(t.shield > 0)) return !1;
+    (t.shield--, ev.push({ e: `block`, id: t.id }));
+    return !0;
+  }
+  // what the state of both sides does to one hit
+  function edge(t, n) {
+    let m = n.stalled ? 1.35 : 1;
+    t.side === `squad` && n.status.mark && ((m *= 1.5), delete n.status.mark);
+    t.status.power && (m *= 1.3);
+    t.status.slow && (m *= 0.65);
+    return m;
+  }
+  // the heat does its work when the round is over, and cools by one
+  function cook(s) {
+    let ev = [];
+    for (let t of uS(s, `foe`)) {
+      if (!t.hot) continue;
+      let n = Math.max(1, Math.round(t.hot * t.hotBy * 0.11));
+      ((t.hp = Math.max(0, t.hp - n)), t.hot--, ev.push({ e: `damage`, id: t.id, n, hot: 1 }), t.hp <= 0 && ((t.status = {}), (t.hot = 0), ev.push({ e: `down`, id: t.id })));
+    }
+    return gS(s, ev);
+  }
+  /* What the bot partner does with a robot. It never spends the last 2 Compute. */
+  function bot(s, id) {
+    let u = lS(s, id),
+      foes = uS(s, `foe`),
+      low = foes.reduce((a, b) => (b.hp < a.hp ? b : a)),
+      big = foes.reduce((a, b) => (b.hp > a.hp ? b : a)),
+      hurt = weakest(s),
+      out = (kind, target = low.id) => ({ unit: id, kind, target }),
+      can = (n) => {
+        let i = u.skills.findIndex((e) => e.id === n);
+        return i >= 0 && !tC(s, id, `s${i}`) && s.compute - u.skills[i].cost >= 1 ? `s${i}` : null;
+      },
+      k;
+    if (hurt.hp / hurt.max < 0.4) {
+      if ((k = can(`stitch`) ?? can(`rewire`) ?? can(`hotfix`))) return out(k);
+      if (!tC(s, id, `kit`) && hurt.hp / hurt.max < 0.3) return out(`kit`);
+    }
+    let ready = foes.find((e) => e.strain >= 100);
+    if (ready && (k = can(`burst`) ?? can(`pry`) ?? can(`rewire`))) return out(k, ready.id);
+    let hot = foes.find((e) => (e.hot ?? 0) >= 4);
+    if (hot && (k = can(`burst`))) return out(k, hot.id);
+    if (cS(s) < 0.62) {
+      let list = [
+        [`tag`, !big.status.mark],
+        [`pry`, !big.status.throttle],
+        [`boil`, (big.hot ?? 0) < 4],
+        [`cloud`, foes.length > 1],
+        [`clamp`, !big.status.lock],
+        [`ghost`, !big.status.hallucinate && !big.immune.hallucinate],
+        [`jolt`, !big.status.slow],
+        [`brace`, friends(s).filter((e) => !e.shield).length > 2],
+        [`overclock`, friends(s).some((e) => !e.acted && e !== u)],
+        [`chain`, !0],
+        [`herd`, foes.length > 1],
+        [`crosswind`, !0],
+      ].filter(([e, ok]) => ok && can(e));
+      if (list.length) return out(can(any(s, list)[0]), big.id);
+    }
+    return out(`basic`);
+  }
+  /* Hold a finger on a skill and a card says what it does and how, with the robot doing it and the timing game playing itself.
+     Let go and it is gone. A quick tap still uses the skill. Nothing in here touches the fight. */
+  // [what it does, what a Perfect adds, the word that pops up on whoever it happens to]
+  const MORE = {
+      haymaker: [`Damage to one enemy, and it gives 1 Compute. It uses up JACK's springs: each one makes it 25% stronger.`, `The most damage.`, ``],
+      jabs: [`Three quick hits on one enemy, and it gives 1 Compute. Clean jabs build steam for KETTLE's next skill.`, `Every jab does more damage.`, ``],
+      poke: [`Damage to one enemy, and it gives 1 Compute. Clean moves keep PATCH's nerve up, for more damage.`, `The most damage.`, ``],
+      paddles: [`A shock for one enemy, and it gives 1 Compute.`, `The most damage.`, ``],
+      clamp: [`Damages one enemy and pins it. A pinned enemy can't use its special attacks.`, `It stays pinned longer.`, `PINNED`],
+      pry: [`Damages one enemy and cuts its armor in half, so everybody hits it harder.`, `Its armor stays cracked longer.`, `CRACKED`],
+      brace: [`Gives every robot a shield. A shield stops one hit completely.`, `JACK's own shield stops two hits, and it loads a spring.`, `SHIELD`],
+      boil: [`Damages one enemy and puts 3 Hot on it. Hot burns it at the end of every round and cools by one each time.`, `4 Hot instead of 3.`, `3 HOT`],
+      cloud: [`Hits every enemy and puts 1 Hot on each of them.`, `2 Hot on each.`, `HOT`],
+      burst: [`Sets off all the Hot on one enemy at once. The more Hot it has, the bigger the blast, so heat it up first.`, `A much bigger blast.`, `BOOM`],
+      tag: [`A light hit that marks one enemy. The next hit on it does 50% more damage.`, `The mark stays longer.`, `MARKED`],
+      ghost: [`Damages one enemy and confuses it. Its next attack hits its own side.`, `It stays confused longer.`, `CONFUSED`],
+      overclock: [`The strongest robot that still has to act does 30% more damage. Use it early in the round.`, `It powers up two robots.`, `POWERED`],
+      stitch: [`Repairs your weakest robot by about a third, and clears a jam.`, `It repairs almost half.`, `REPAIRED`],
+      jolt: [`Shocks one enemy and slows it. A slowed enemy hits a third softer.`, `It stays slowed longer.`, `SLOWED`],
+      rewire: [`Shocks one enemy and repairs whichever robot is worst off.`, `A bigger repair.`, `SHOCKED`],
+      hotfix: [`Repairs your weakest robot.`, `A bigger repair.`, `REPAIRED`],
+    },
+    GLOW = { jack: `#ff9a3a`, kettle: `#ff6a3a`, patch: `#2fe0c8`, dolly: `#8fd8ff` };
+  let card = null,
+    held = !1,
+    wait = 0;
+  // one round of the timing game, played perfectly by nobody
+  function demo(id, c, actor, t0, onHit) {
+    if (!GAMES[id] || id === `spots` || id === `sides`) return null;
+    let w = 250,
+      h = 128,
+      f = {
+        s: { seed: (Math.random() * 2 ** 32) >>> 0, units: [{ id: `me`, side: `squad`, hp: 1, max: 1, status: {} }, { id: `one`, side: `foe`, hp: 1, max: 1, status: {} }, { id: `two`, side: `foe`, hp: 1, max: 1, status: {} }] },
+        t: t0,
+        set: { k: 1.2 },
+        co: null,
+        a: () => ({ wind: actor.wind, spot: () => new W() }),
+        hud: { size: { w, h }, where: () => ({ x: w / 2, y: 66 }), hint: noop },
+        snd: { ring: noop, beat: 0.5, nextBeat: (t) => t },
+        fx: { steam: noop },
+        stage: { camera: null },
+      },
+      g = GAMES[id](f, 1.2, { unit: `me`, robot: `me`, target: `one`, open: t0 + 0.55, hit: (n) => onHit(n) }),
+      i = 0,
+      down = !1,
+      seen = -9;
+    ((g.id = id), (g.over = null), (g.grade = ``), (g.done = (v) => g.over ?? ((g.over = f.t), (g.grade = v), g.many || onHit(0))));
+    let b = g.best(),
+      press = (t) => (seen = t);
+    return {
+      get over() {
+        return g.over;
+      },
+      step(t) {
+        f.t = t;
+        if (g.over === null) {
+          if (b.taps) for (; i < b.taps.length && t >= b.taps[i]; i++) (press(t), (f.t = b.taps[i]), g.over === null && g.tap(b.taps[i]), (f.t = t));
+          else if (b.boil) {
+            let want = b.boil();
+            want !== down && ((down = want), want ? g.down(t) : g.up(t));
+          } else if (b.slot) t >= b.slot[0] && !i++ && (press(t), g.down(t, b.slot[1](), h - 20));
+          else if (b.down) {
+            !i && t >= b.down && ((i = 1), (down = !0), g.down(b.down));
+            i === 1 && t >= b.up && ((i = 2), (down = !1), g.up(b.up));
+          }
+          g.over === null && g.tick?.(t);
+        }
+        (c.setTransform(2, 0, 0, 2, 0, 0), c.clearRect(0, 0, w, h));
+        c.globalAlpha = g.over === null ? 1 : Math.max(0, 1 - (t - g.over) / 0.7);
+        (g.draw(c, t), word(c, w / 2, 14, g.over === null ? g.label : g.grade === `perfect` ? `PERFECT` : `GOOD`, g.over === null ? INK : GOLD));
+        // the thumb: filled while it presses
+        let on = down || t - seen < 0.16;
+        ((c.globalAlpha = 1), (c.lineWidth = 2), dot(c, w - 14, 14, on ? 9 : 7, on ? GOLD : null, on ? INK : DIM));
+      },
+    };
+  }
+  // the robot, a hound to hit, and somebody to help
+  function booth(u, atk) {
+    let S = new ho(),
+      ally = atk.on === `ally`,
+      now = performance.now() / 1e3,
+      cam = new a0(30, 1.6, 0.1, 40),
+      key = new u0(`#ffe6c8`, 3.2),
+      rim = new u0(`#5aa0ff`, 1.8),
+      floor = new lf(new lg(30, 30), new a_({ color: `#1d2940`, roughness: 0.95 })),
+      me = new f9(`me`, u.robot, new U(0, 1.5), !1),
+      others = ally ? [new f9(`pal`, u.robot === `jack` ? `patch` : `jack`, new U(-1.5, 0.2), !1)] : atk.on === `foes` ? [new f9(`one`, `hound`, new U(-0.8, -1.4), !0), new f9(`two`, `hound`, new U(0.9, -1.7), !0)] : [new f9(`one`, `hound`, new U(0, -1.4), !0)];
+    S.background = new q(`#121b2e`);
+    (key.position.set(5, 6, 4), rim.position.set(-4, 3, -3), (floor.rotation.x = -Math.PI / 2));
+    S.add(key, rim, floor, me.rig.root, ...others.map((e) => e.rig.root));
+    (cam.position.set(...(ally ? [2.6, 2.1, -6] : [6.4, 2.4, 1.4])), cam.lookAt(ally ? -0.6 : 0, 0.85, ally ? 0.8 : 0));
+    let flashes = (ally ? [me, ...others] : others).map((e) => {
+      let m = new lf(new lg(1, 1), new cd({ map: e7(), color: `#000000`, transparent: !0, blending: 2, depthWrite: !1 }));
+      (m.position.set(e.home.x, 0.9, e.home.y), S.add(m), m.quaternion.copy(cam.quaternion));
+      return m;
+    });
+    let at = -9;
+    for (let e of [me, ...others]) e.lastT = now;
+    return {
+      S,
+      cam,
+      me,
+      go: (t) => ally || me.charge(new U(0, -1.4), nS[u.robot].reach + 0.3, t, t + 0.55),
+      hit(t, n) {
+        at = t + 0.12;
+        if (ally) return void (me.cheer.to(1, t, 0.12).to(0, t + 0.5, 0.3), others[0].cheer.to(1, t + 0.1, 0.12).to(0, t + 0.6, 0.3));
+        ((me.arm = n % 2 ? -1 : 1), me.swing(t, at, 0.05));
+        for (let e of others) (e.jolt.to(1, at, 0.05).to(0, at + 0.08, 0.4), e.flash.to(1, at, 0.02).to(0, at + 0.05, 0.2));
+      },
+      back: (t) => ally || (me.back(t), me.wind.to(0, t, 0.2)),
+      get since() {
+        return performance.now() / 1e3 - at;
+      },
+      step(t) {
+        for (let e of [me, ...others]) e.update(t);
+        let k = clamp((t - at) / 0.45, 0, 1),
+          v = t < at ? 0 : (1 - k) ** 2;
+        for (let m of flashes) (m.scale.setScalar(1.2 + k * 2.6), m.material.color.set(GLOW[u.robot] ?? `#ffffff`).multiplyScalar(v * 1.6));
+      },
+      end() {
+        for (let e of [me, ...others]) e.rig.dispose();
+        for (let m of [floor, ...flashes]) (m.geometry.dispose(), m.material.dispose());
+      },
+    };
+  }
+  function peek(hud, u, atk) {
+    unpeek();
+    let id = atk.game ?? GAME[atk.id],
+      [what, more, label] = MORE[atk.id] ?? [atk.text, ``, ``],
+      view = $(`canvas`, `robot`),
+      pad = $(`canvas`, `game`),
+      how = HINT[id] ?? TELL[id];
+    ((view.width = 420), (view.height = 256), (pad.width = 500), (pad.height = 256));
+    let box = $(
+      `div`,
+      `peek`,
+      $(`div`, `hd`, $(`b`, ``, atk.name), $(`em`, ``, atk.cost ? `Costs ${atk.cost} Compute` : `Free`), ...(atk.breaker ? [$(`em`, `brk`, `Breaker`)] : [])),
+      $(`p`, ``, what),
+      $(`div`, `show`, view, pad),
+      ...(how ? [$(`p`, ``, $(`b`, ``, `How: `), how)] : []),
+      ...(more ? [$(`p`, ``, $(`b`, ``, `Perfect: `), more)] : []),
+      ...(atk.breaker ? [$(`p`, ``, $(`b`, ``, `Breaker: `), `Use it when an enemy's stall bar is full. The enemy loses its turn and takes more damage.`)] : []),
+    );
+    hud.root.append(box);
+    let set = booth(u, atk),
+      c = pad.getContext(`2d`),
+      v = view.getContext(`2d`),
+      game = null,
+      end = 0,
+      gone = !1;
+    pad.classList.toggle(`none`, !GAMES[id] || id === `spots` || id === `sides`);
+    card = {
+      atk,
+      box,
+      set,
+      off() {
+        (box.remove(), set.end());
+      },
+      // called just before the fight itself is drawn, so the big canvas can be borrowed for a moment
+      draw(stage) {
+        let t = performance.now() / 1e3;
+        if (!end) {
+          (set.go(t), (gone = !1));
+          game = demo(id, c, set.me, t, (n) => set.hit(performance.now() / 1e3, n));
+          end = game ? 1 / 0 : t + 3;
+          game || setTimeout(() => card?.set === set && set.hit(performance.now() / 1e3, 0), 900);
+        }
+        game?.step(t);
+        let done = game ? game.over : end - 2.1;
+        if (done !== null && t > done + 0.55 && !gone) ((gone = !0), set.back(t));
+        done !== null && t > done + 1.7 && (end = 0);
+        set.step(t);
+        let r = stage.renderer,
+          p = r.getPixelRatio(),
+          w = Math.min(210, stage.w),
+          h = Math.min(128, stage.h);
+        (r.setScissorTest(!0), r.setScissor(0, 0, w, h), r.setViewport(0, 0, w, h), r.render(set.S, set.cam), v.drawImage(r.domElement, 0, r.domElement.height - Math.round(h * p), Math.round(w * p), Math.round(h * p), 0, 0, 420, 256));
+        (r.setScissorTest(!1), r.setViewport(0, 0, stage.w, stage.h));
+        let k = set.since;
+        label && k > 0 && k < 1.2 && (v.save(), v.scale(2, 2), (v.globalAlpha = Math.min(1, (1.2 - k) * 3)), word(v, 105, 34 - k * 9, label, GOLD, 19), v.restore());
+      },
+    };
+  }
+  function unpeek() {
+    (clearTimeout(wait), card?.off(), (card = null));
+  }
+  // makes a button something you can hold
+  function holds(hud, b, u, atk) {
+    b.peek = () => peek(hud, u, atk);
+    b.addEventListener(`pointerdown`, (e) => {
+      held = !1;
+      clearTimeout(wait);
+      let x = e.clientX,
+        y = e.clientY,
+        open = () => ((held = !0), b.peek()),
+        move = (e) => {
+          if (!held) return void (Math.hypot(e.clientX - x, e.clientY - y) > 22 && clearTimeout(wait));
+          // slide to another one and it shows that one
+          let o = document.elementFromPoint(e.clientX, e.clientY)?.closest(`.act`);
+          o?.peek && o !== b && ((b = o), o.peek());
+        },
+        up = () => {
+          unpeek();
+          for (let [n, g] of [[`pointermove`, move], [`pointerup`, up], [`pointercancel`, up]]) window.removeEventListener(n, g, !0);
+        };
+      e.target.releasePointerCapture?.(e.pointerId);
+      wait = setTimeout(open, 330);
+      for (let [n, g] of [[`pointermove`, move], [`pointerup`, up], [`pointercancel`, up]]) window.addEventListener(n, g, !0);
+    });
+    if (hud.acts.holds) return;
+    hud.acts.holds = 1;
+    // after a hold the finger comes up on a button, and that must not use it
+    hud.acts.addEventListener(`click`, (e) => held && ((held = !1), e.stopPropagation(), e.preventDefault()), !0);
+    hud.acts.addEventListener(`contextmenu`, (e) => e.preventDefault());
+  }
   // one hit of an attack lands
   function land(f, e, atk, n, grade, mult, whole) {
     let s = f.s,
@@ -4868,6 +5449,10 @@ var CBT = (() => {
       u.robot === `patch` && whole === `perfect` && load(u, 1);
     }
     u.robot === `kettle` && e.kind === `basic` && grade !== `miss` && load(u, 1);
+    if (atk.on === `ally` && EFFECT[atk.id]) {
+      whole && EFFECT[atk.id](f, u, null, whole, ev);
+      return gS(s, ev);
+    }
     if (atk.on === `ally`) {
       let t = uS(s, `squad`).reduce((e, t) => (t.hp / t.max < e.hp / e.max ? t : e)),
         n = Math.min(t.max - t.hp, Math.round(t.max * (grade === `miss` ? 0.2 : grade === `good` ? 0.33 : 0.42)));
@@ -4875,21 +5460,20 @@ var CBT = (() => {
     }
     let t = lS(s, e.target),
       p = atk.power[n] * mult * (atk.id === `chain` && n === 1 && grade === `perfect` ? 4 / 3 : 1);
-    for (let e of atk.on === `foes` ? uS(s, `foe`) : [t]) (hS(s, u, e, p, grade, ev), whole && strain(f, e, whole, e === t || atk.on === `foes`, atk.cost > 0, u, ev));
-    if (whole === `perfect` && atk.cost)
-      (atk.status && t.hp > 0 && (t.immune[atk.status] ? ev.push({ e: `immune`, id: t.id }) : ((t.status[atk.status] = 2), ev.push({ e: `status`, id: t.id, s: atk.status }))),
-        atk.id === `crosswind` && fS(s, 1, ev));
+    for (let e of atk.on === `foes` ? uS(s, `foe`) : [t]) (hS(s, u, e, p, grade, ev), whole && strain(f, e, whole, e === t || atk.on === `foes`, atk.cost > 0, u, ev, atk.breaker));
+    if (whole && atk.cost)
+      (EFFECT[atk.id]?.(f, u, t, whole, ev), atk.status && put(t, atk.status, whole, ev), atk.id === `crosswind` && whole === `perfect` && fS(s, 1, ev));
     return gS(s, ev);
   }
 
   /* The stall bar. Clean hits, parries and counters fill it. Once it is full, the next skill that lands stalls the enemy:
      it loses its turn and takes 35% more until the round ends. */
   const TOUGH = { hound: 1, lockjaw: 0.8, tallyman: 0.42 };
-  function strain(f, t, grade, on, skill, u, ev) {
+  function strain(f, t, grade, on, skill, u, ev, breaker) {
     if (t.side !== `foe` || t.hp <= 0 || t.stalled || !on) return;
     let n = (skill ? 24 : 15) * (grade === `perfect` ? 1.4 : grade === `good` ? 1 : 0.4) * (wears(u, `heavy`) ? 1.4 : 1);
     push(t, n);
-    t.strain >= 100 && skill && grade !== `miss` && ((t.strain = 0), (t.stalled = !0), f.note(`stall`), ev.push({ e: `stall`, id: t.id }));
+    t.strain >= 100 && breaker && grade !== `miss` && ((t.strain = 0), (t.stalled = !0), f.note(`stall`), ev.push({ e: `stall`, id: t.id }));
   }
   const push = (t, n) => t.stalled || t.side !== `foe` || (t.strain = Math.min(100, (t.strain ?? 0) + n * TOUGH[t.kind]));
 
@@ -4909,25 +5493,43 @@ var CBT = (() => {
       game = null,
       go = f.t,
       id = atk.game ?? GAME[atk.id],
-      last = atk.power.length - 1;
-    (f.show(), f.hud.say(atk.name, bot ? `Bot partner` : ``));
+      last = atk.power.length - 1,
+      co = f.co,
+      base = co?.take(8),
+      far1 = co && e.seat !== co.me,
+      sent = 0;
+    (f.show(), f.hud.say(atk.name, far1 ? (e.seat === `bot` ? `Bot` : co.room.mateName) : bot ? `Bot partner` : ``));
     ally
       ? ((f.hud.foe = `-`), f.shoot(`act`, u.id, [dS(s).id]))
       : (r.charge(l, far, go, go + 0.6),
         (f.hud.foe = c),
         f.shoot(`act`, c, [u.id], { [u.id]: f.reach(u.id, l, far - 0.5) }),
         f.snd.whoosh(go, 0.8));
-    let hit = (n, grade, at = Math.max(f.t, go + 0.62) + 0.1) => {
+    let hit = (n, grade, at = Math.max(f.t, go + 0.62) + 0.1, all = null) => {
       ((grades[n] = grade), (r.arm = n % 2 ? -1 : 1), ally || r.swing(f.t, at, 0.05));
       let p = f.clock.until(at).then(() => {
         if (stop || f.quit) return;
-        let ev = land(f, e, atk, n, grade, mult, n === last ? (last ? (id === `blind` ? grade : sum(grades)) : grade) : null);
+        let whole = n === last ? (all ?? (last ? (id === `blind` ? grade : sum(grades)) : grade)) : null;
+        co && !far1 && co.put(base + sent++, { n, g: grade, w: whole });
+        let ev = land(f, e, atk, n, grade, mult, whole);
         (ally || f.strikeFx(c, u.robot, grade, atk.power[n] * mult), f.apply(ev, e.unit));
         (s.over || (!ally && lS(s, e.target).hp <= 0)) && ((stop = !0), game?.done(sum(grades)));
       });
       (p.catch(noop), jobs.push(p));
     };
-    if (bot || f.auto) {
+    if (far1) {
+      await f.clock.until(go + 0.7);
+      for (let i = 0; ; i++) {
+        let v = await co.grade(base + i, e.seat, () => {
+          if (stop || i > last) return { end: 1 };
+          let g = co.luck();
+          return { n: i, g, w: i === last ? (last && id !== `blind` ? sum([...grades.slice(0, i), g]) : g) : null };
+        });
+        if (v.end) break;
+        (hit(v.n, v.g, void 0, v.w), await Promise.all(jobs));
+        v.n === last && f.say(c, v.w === `perfect` || flat(f) ? `PERFECT` : v.w === `good` ? `GOOD` : `MISS`, v.w === `miss` && !flat(f) ? `hurt` : `word`);
+      }
+    } else if (bot || f.auto) {
       await f.clock.until(go + 0.95);
       for (let n = 0; n <= last && !stop; n++) {
         let t = f.auto ? f.auto(id, u) : ((e) => (e < 0.15 ? `perfect` : e < 0.85 ? `good` : `miss`))(cS(s));
@@ -4948,10 +5550,11 @@ var CBT = (() => {
         p = play(f, id, o);
       game = f.game;
       game = await p;
-      if (!game.many) (hit(0, game.grade), f.say(c, game.grade === `perfect` ? `PERFECT` : game.grade === `good` ? `GOOD` : game.why || `MISS`, game.grade === `miss` ? `hurt` : `word`));
-      else stop || f.say(c, game.grade === `perfect` ? `PERFECT` : game.grade === `good` ? `GOOD` : `OFF BEAT`, game.grade === `miss` ? `hurt` : `word`);
+      if (!game.many) (hit(0, game.grade), f.say(c, game.grade === `perfect` || flat(f) ? `PERFECT` : game.grade === `good` ? `GOOD` : game.why || `MISS`, game.grade === `miss` && !flat(f) ? `hurt` : `word`));
+      else stop || f.say(c, game.grade === `perfect` || flat(f) ? `PERFECT` : game.grade === `good` ? `GOOD` : `OFF BEAT`, game.grade === `miss` && !flat(f) ? `hurt` : `word`);
     }
     await Promise.all(jobs);
+    co && !far1 && co.put(base + sent, { end: 1 });
     (await f.clock.wait(0.26), ally || r.back(f.t), r.wind.to(0, f.t, 0.2), f.hud.say(null), await f.clock.wait(ally ? 0.3 : 0.42), await f.phases());
   }
 
@@ -5024,7 +5627,7 @@ var CBT = (() => {
   // what this enemy will do. Never the same thing twice running, and the first fight starts easy.
   function choose(s, u) {
     let all = MOVES[u.kind],
-      pool = all.filter((e) => (!e.ph || e.ph.includes(u.phase)) && !(e.special && u.status.lock) && e.id !== u.lastMove);
+      pool = all.filter((e) => !e.pails && (!e.ph || e.ph.includes(u.phase)) && !(e.special && u.status.lock) && e.id !== u.lastMove);
     pool = pool.filter((e) => !e.pair || (s.round > 2 && uS(s, `foe`).some((t) => t !== u && t.kind === u.kind && !t.planned)));
     if (u.kind === `hound` && s.teach) {
       s.round === 1 && (pool = [all[0]]);
@@ -5033,6 +5636,7 @@ var CBT = (() => {
     if (u.kind === `lockjaw` && s.round === 1) pool = [all[0]];
     let fixed = all.find((e) => e.turn === s.round);
     fixed && (pool = [fixed]);
+    if (u.kind === `keeper` && s.pails >= 2 && !s.thrown) ((s.thrown = !0), (pool = all.filter((e) => e.pails)));
     let m = any(s, pool.length ? pool : [all[0]]);
     return ((u.lastMove = m.id), build(s, m));
   }
@@ -5043,7 +5647,7 @@ var CBT = (() => {
   function plans(s) {
     let squad = uS(s, `squad`),
       out = [];
-    for (let e of s.units) e.planned = !1;
+    for (let e of s.units) (e.planned = !1), e.kind === `keeper` && ((s.thrown = !1), (s.pails = Math.min(2, (s.pails ?? -1) + 1)), (e.lit ??= 8));
     for (let u of uS(s, `foe`)) {
       if (u.planned) continue;
       for (let n = 0; n < (u.boss ? 2 : 1); n++) {
@@ -5147,6 +5751,61 @@ var CBT = (() => {
     }
   }
 
+  // how many of its eight lamps are still on
+  const lamps = (u) => Math.ceil((u.hp / u.max) * 8 - 1e-6);
+  // lamps go dark, and the light in the buckets rises
+  function glowing(f) {
+    let u = f.s.units.find((e) => e.kind === `keeper`),
+      rig = u && f.a(u.id)?.rig;
+    if (!rig?.bones) return;
+    let on = lamps(u);
+    f.lampsOn ??= 8;
+    for (let i = 0; i < 8; i++) rig.bones.get(`lamp${7 - i}`)?.scale.setScalar(i < 8 - on ? 0.001 : 1);
+    for (; f.lampsOn > on; f.lampsOn--) (f.fx.burst(f.a(u.id).spot(`core`), `#ffd27a`, 34, 7, 0.1, 0.7, 6), f.snd.impact(f.t, 0.8, `patch`), f.say(u.id, `LAMP OUT`, `word`));
+    let k = [0.25, 0.7, 1.25][f.s.pails ?? 0];
+    for (let n of [`pailL`, `pailR`]) rig.bones.get(n)?.scale.setScalar(k);
+  }
+  // what a boss says when it changes, one line or several
+  async function words(f, e) {
+    e.kind === `keeper` && E.dusk?.();
+    for (let w of [(WORDS[e.kind] ?? iw)[f.shown]].flat()) await f.speak(w);
+  }
+  const flat = (f) => f.s.units.some((e) => e.kind === `yesman` && e.hp > 0);
+  // kind words: the strongest friend is powered up and mended a little. Alone, it talks itself into a shield.
+  function gift(s, id) {
+    let ev = [],
+      me = lS(s, id),
+      l = uS(s, `foe`).filter((e) => e !== me).sort((a, b) => b.hp - a.hp);
+    if (!l.length) return (me.shield || ((me.shield = 1), ev.push({ e: `status`, id, s: `shield` })), ev);
+    let t = l[0],
+      n = Math.min(t.max - t.hp, Math.round(t.max * 0.08));
+    ((t.status.power = 2), ev.push({ e: `status`, id: t.id, s: `power` }));
+    n > 0 && ((t.hp += n), ev.push({ e: `heal`, id: t.id, n }));
+    return ev;
+  }
+  // the one who shut you up is gone
+  function unmute(s) {
+    if (uS(s, `foe`).some((e) => MOVES[e.kind].some((m) => m.mute))) return;
+    for (let u of s.units) u.muted && ((u.muted = !1), (u.jammed = 0));
+  }
+  // a copy of the last thing you did, with the same feeling in the thumb
+  function echo(s) {
+    let l = s.last,
+      u = l && s.units.find((e) => e.id === l.unit);
+    if (!u) return null;
+    let big = /^s/.test(l.kind),
+      of = l.kind === `merge` ? `merge` : l.kind === `kit` ? `kit` : u.robot,
+      name = `Your ${ { merge: `Merge`, kit: `Repair Kit` }[of] ?? eC(u, l.kind).name }`,
+      one = {
+        jack: big ? { power: 0.6, make: () => [{ g: 3.5 }, { g: 1.5 }, { g: 2.5, p: 1.5, hold: 0.6 }] } : { power: 0.9, make: () => [{ g: 4, hold: 0.7 }] },
+        kettle: big ? { far: !0, power: 0.55, make: () => [{ g: 3, k: `shot`, fly: 0.9 }, { g: 1, k: `shot`, fly: 0.9 }, { g: 1.5, k: `shot`, fly: 1.35, arc: 2.6 }] } : { far: !0, power: 0.9, make: () => [{ g: 4.5, k: `beam`, beep: 1 }] },
+        patch: big ? { power: 1.1, make: () => [{ g: 5, fake: 1.05 }] } : { power: 0.4, make: () => [{ g: 3 }, { g: 0.75 }, { g: 0.75 }] },
+        dolly: big ? { all: !0, far: !0, power: 0.5, make: () => [{ g: 2.5, k: `stomp` }, { g: 2.5, k: `stomp` }] } : { power: 0.8, make: () => [{ g: 3 }, { g: 1.5, k: `wave` }] },
+        merge: { all: !0, far: !0, power: 0.6, make: () => [{ g: 2.5, k: `stomp` }, { g: 2, k: `stomp` }, { g: 2, k: `stomp` }] },
+        kit: { far: !0, power: 0.2, make: () => [{ g: 4, k: `shot`, fly: 1.35, arc: 2.6 }] },
+      }[of];
+    return build(s, { id: `echo`, name, ...one });
+  }
   // one hit reaches one robot
   function take(f, e, id, how, hit) {
     let s = f.s,
@@ -5156,8 +5815,10 @@ var CBT = (() => {
     if (how === `hit`) {
       (hS(s, foe, u, e.strike.power * hit.p, void 0, ev),
         e.strike.grab && u.hp > 0 && ((u.jammed = 3), ev.push({ e: `jam`, id })),
+        e.strike.mute && u.hp > 0 && ((u.jammed = 9), (u.muted = !0), ev.push({ e: `jam`, id })),
         u.robot === `jack` && load(u, 1),
         u.robot === `patch` && (u.charge = 0),
+        ((d) => d && d.hp > 0 && load(d, 1))(s.units.find((e) => e.robot === `dolly`)),
         wears(u, `grudge`) && (u.grudge = !0),
         (u.show = 0),
         (u.hurt = !0),
@@ -5180,8 +5841,10 @@ var CBT = (() => {
     e = { ...e, strike: m };
     let b = f.snd.beat * f.set.tempo,
       lead = LEAD[foe.kind],
-      isBot = (e) => e === f.set.bot,
-      a = f.snd.nextBeat(f.t + 0.35),
+      co = f.co,
+      base = co ? co.take(64) : 0,
+      isBot = (e) => e === f.set.bot || (co && !co.mine(e)),
+      a = (co && (await co.ready(base, e.targets)), f.snd.nextBeat(f.t + 0.35)),
       at = a,
       main = lS(f.s, e.targets[0]),
       w = f.set.k * (lS(f.s, e.targets.find((e) => !isBot(e)) ?? e.targets[0]).reflex ?? 1),
@@ -5319,25 +5982,8 @@ var CBT = (() => {
         (r === `early` && f.say(mine(h)[0], `TOO EARLY`, `hurt`), r === `nope` && f.say(mine(h)[0], `CAN'T PARRY THAT`, `hurt`));
       }
     };
-    for (; g < hits.length; g++) {
-      let h = hits[g],
-        ids = h.to.filter((e) => lS(f.s, e).hp > 0);
-      if (f.s.over) break;
-      if (!ids.length) continue;
-      (face(), g && say(h), (early = !1));
-      if (mine(h).length) await Promise.race([f.clock.until(h.t + 0.06 * w), new Promise((e) => (wake = e)), ...(got[g] ? [Promise.resolve()] : [])]);
-      ((wake = null), await f.clock.until(h.t), f.check());
-      let res = ids.map((t) => {
-          let r = isBot(t) ? pC(f.s) : (got[g] ?? `hit`);
-          if (isBot(t)) {
-            r !== `hit` && (r = h.k === `wave` ? `jump` : h.k === `grab` ? `dodge` : r);
-            let e = f.a(t);
-            r !== `hit` && (r === `jump` ? e.hop : r === `dodge` ? e.side : e.block).to(r === `jump` ? 0.8 : 1, f.t, 0.05).to(0, f.t + 0.16, 0.24);
-          } else f.report[r === `hit` ? `hits` : r === `parry` ? `parry` : `dodge`]++;
-          return (hist.get(t)?.push(r), [t, r, take(f, e, t, r, h)]);
-        }),
-        rang = ``;
-      for (let [t, r, ev] of res) {
+    let rang = ``;
+    let show = (h, t, r) => {
         let u = f.a(t),
           by = h.by ? (buddy ?? foe) : foe,
           p = u.spot(`core`).lerp(by.spot(by.weapon), h.k === `hit` || h.k === `grab` ? 0.4 : 0.12);
@@ -5358,14 +6004,63 @@ var CBT = (() => {
           isBot(t) || learnt(`guard`, r !== `jump`);
         }
         isBot(t) || h.k === `hit` || learnt(h.k, r !== `hit`);
-        f.apply(ev, e.foe);
+    };
+    let chain = Promise.resolve();
+    for (; g < hits.length; g++) {
+      let h = hits[g],
+        ids = h.to.filter((e) => lS(f.s, e).hp > 0);
+      if (f.s.over) break;
+      if (!ids.length) continue;
+      (face(), g && say(h), (early = !1));
+      if (mine(h).length) await Promise.race([f.clock.until(h.t + 0.06 * w), new Promise((e) => (wake = e)), ...(got[g] ? [Promise.resolve()] : [])]);
+      ((wake = null), await f.clock.until(h.t), f.check());
+      if (co) {
+        // my robots answer at once, on what I pressed. The damage is counted in the same order on both phones.
+        let slot = base + 2 + g * 4,
+          own = new Map();
+        rang = ``;
+        h.to.forEach((t, i) => {
+          if (isBot(t) || lS(f.s, t).hp <= 0) return;
+          let r = got[g] ?? `hit`;
+          (own.set(t, r), co.put(slot + i, r), f.report[r === `hit` ? `hits` : r === `parry` ? `parry` : `dodge`]++, show(h, t, r));
+        });
+        chain = chain.then(async () => {
+          for (let [i, t] of h.to.entries()) {
+            if (f.s.over || lS(f.s, t).hp <= 0) continue;
+            let r = own.get(t);
+            if (!r) {
+              r = (await co.wait(slot + i, co.owner(t), () => co.guess(h.k))).v;
+              let u = f.a(t);
+              r !== `hit` && (r === `jump` ? u.hop : r === `parry` ? u.block : u.side).to(r === `jump` ? 0.8 : 1, f.t, 0.05).to(0, f.t + 0.16, 0.24);
+              (own.size || (rang = ``), show(h, t, r));
+            }
+            (hist.get(t)?.push(r), f.apply(take(f, e, t, r, h), e.foe));
+          }
+          f.show();
+        });
+        chain.catch(noop);
+        continue;
       }
+      let res = ids.map((t) => {
+          let r = isBot(t) ? pC(f.s) : (got[g] ?? `hit`);
+          if (isBot(t)) {
+            r !== `hit` && (r = h.k === `wave` ? `jump` : h.k === `grab` ? `dodge` : r);
+            let e = f.a(t);
+            r !== `hit` && (r === `jump` ? e.hop : r === `dodge` ? e.side : e.block).to(r === `jump` ? 0.8 : 1, f.t, 0.05).to(0, f.t + 0.16, 0.24);
+          } else f.report[r === `hit` ? `hits` : r === `parry` ? `parry` : `dodge`]++;
+          return (hist.get(t)?.push(r), [t, r, take(f, e, t, r, h)]);
+        });
+      rang = ``;
+      for (let [t, r, ev] of res) (show(h, t, r), f.apply(ev, e.foe));
       f.show();
     }
+    co && (await chain, f.check());
     ((f.guardFor = null), (f.sched = null), f.hud.hint(null), f.hud.face(``), await f.clock.wait(0.12));
     // every hit answered, at least one of them with a parry, or a clean run of jumps: hit back
     let sums = new Map([...hist].map(([e, t]) => [e, t]));
     await f.counter(e, sums);
+    m.gift && !f.s.over && lS(f.s, e.foe).hp > 0 && f.apply(gift(f.s, e.foe, m.gift), null);
+    unmute(f.s);
     for (let e of who) (e.tell.to(0, f.t, 0.1), e.turn.to(0, f.t, 0.1), m.far || e.back(f.t));
     (f.hud.say(null), await f.clock.wait(0.4), f.props.clear());
   }
@@ -5397,12 +6092,30 @@ var CBT = (() => {
       spare: { name: `Spare Parts`, text: `Repairs 6% after a round without a hit.`, how: `Win without a repair kit`, of: 2, by: `noKit` },
     },
     NEED = (l) => 40 + l * 25,
-    ROB = [`jack`, `kettle`, `patch`],
-    fresh = () => ({ v: 1, xp: 0, lvl: 1, parts: { jack: [0, 0, 0, 0], kettle: [0, 0, 0, 0], patch: [0, 0, 0, 0] }, did: {}, wear: { jack: [], kettle: [], patch: [] }, rank: 0, top: 0 });
-  let data = null;
-  function save() {
+    ROB = [`jack`, `kettle`, `patch`, `dolly`],
+    fresh = () => ({ v: 1, xp: 0, lvl: 1, parts: { jack: [0, 0, 0, 0], kettle: [0, 0, 0, 0], patch: [0, 0, 0, 0], dolly: [0, 0, 0, 0] }, did: {}, wear: { jack: [], kettle: [], patch: [], dolly: [] }, rank: 0, top: 0 });
+  let slotKey = () => {
+    let n = 1;
     try {
-      localStorage.setItem(`eleventh.squad`, JSON.stringify(data));
+      n = Number(localStorage.getItem(`eleventh.slot`));
+    } catch {}
+    return `eleventh.squad${n > 1 && n < 6 ? `.${n}` : ``}`;
+  };
+  let data = null,
+    lent = !1;
+  function lend(lvl, xp = 0) {
+    ((lent = !!lvl), (data = null));
+    if (!lvl) return;
+    ((data = fresh()), (data.lvl = lvl), (data.xp = xp));
+    // one part for each level, spread so every robot gets what suits it
+    ROB.forEach((e, i) => {
+      for (let n = 0; n < lvl - 1; n++) data.parts[e][(i + n) % 4]++;
+    });
+  }
+  function save() {
+    if (lent) return;
+    try {
+      localStorage.setItem(slotKey(), JSON.stringify(data));
     } catch {}
   }
   // reads the save, and mends anything odd in it instead of failing
@@ -5410,7 +6123,7 @@ var CBT = (() => {
     if (data) return data;
     let e = null;
     try {
-      e = JSON.parse(localStorage.getItem(`eleventh.squad`));
+      e = JSON.parse(localStorage.getItem(slotKey()));
     } catch {}
     data = fresh();
     if (e && typeof e === `object`) {
@@ -5422,7 +6135,7 @@ var CBT = (() => {
           (data.wear[t] = [...new Set(Array.isArray(e.wear?.[t]) ? e.wear[t] : [])].filter((e) => HABITS[e]).slice(0, slots())));
       }
       for (let t of Object.values(HABITS)) data.did[t.by] = int(e.did?.[t.by], 0, 999, 0);
-    } else if (iT.beaten?.length) {
+    } else if (iT.beaten?.length && slotKey() === `eleventh.squad`) {
       // he had already won fights before there were levels: they count
       for (let e of iT.beaten) gain(XP[e] ?? 0);
       iT.beaten.includes(`tallyman`) && (data.top = 1);
@@ -5456,10 +6169,26 @@ var CBT = (() => {
           (u.wear = q.wear[u.robot].filter(knows)),
           (u.charge = 0),
           wears(u, `savings`) && s.compute++);
-      } else ((u.hp = u.max = Math.round(u.max * (1 + 0.35 * r))), (u.output *= 1 + 0.22 * r), (u.strain = 0));
+      } else ((u.hp = u.max = Math.round(u.max * (1 + 0.35 * r) * (1 + GROW.hp * (u.boss ? 0.5 : 1) * ((set.fight?.tier ?? 1) - 1)))), (u.output *= (1 + 0.22 * r) * (1 + GROW.hit * (u.boss ? 0.32 : 1) * ((set.fight?.tier ?? 1) - 1))), (u.strain = 0));
+    tune(s, iT.hard);
+  }
+  const WORDS = {};
+  const GROW = { hp: 0.045, hit: 0.1 };
+  const HARD = { easy: { name: `Easy`, us: 1.65, them: 0.62 }, medium: { name: `Medium`, us: 1, them: 1 }, hard: { name: `Hard`, us: 0.63, them: 1.2 } };
+  // sets everybody's health to a difficulty, in the middle of a fight too. Whoever was half broken stays half broken.
+  function tune(s, to) {
+    let d = HARD[to] ?? HARD.medium;
+    s.hard = to;
+    for (let u of s.units) {
+      u.full ??= u.max;
+      let part = u.hp / u.max;
+      u.max = Math.max(1, Math.round(u.full * (u.side === `squad` ? d.us : d.them)));
+      u.hp = u.hp > 0 ? Math.max(1, Math.round(u.max * part)) : 0;
+    }
   }
   // end of a round
   function round(f) {
+    unmute(f.s);
     let ev = [];
     for (let u of f.s.units) {
       if (u.side === `squad` && u.hp > 0 && !u.hurt && wears(u, `spare`) && u.hp < u.max) {
@@ -5485,6 +6214,7 @@ var CBT = (() => {
     for (let [e, t] of Object.entries(f.tally)) add(e, t);
     (f.best.show >= 3 && add(`show3`, 1), s.compute >= 5 && add(`rich`, 1), won && s.kits === 3 && add(`noKit`, 1), won && s.units.some((e) => e.side === `squad` && e.hp <= 0) && add(`downWin`, 1));
     let news = Object.keys(HABITS).filter((e) => knows(e) && !had.includes(e));
+    if (!won && iT.hard !== `easy`) lines.push(`Too tough? The pause menu has an Easy setting.`);
     for (let e of news) lines.push(`New habit: ${HABITS[e].name}. ${HABITS[e].text}`);
     if (won && fight.id === `tallyman` && r === q.top && q.top < 9) ((q.top = r + 1), lines.push(`Overtime ${q.top} is open: tougher enemies, more experience.`));
     save();
@@ -5591,13 +6321,14 @@ var CBT = (() => {
   return {
     BASIC, GAME, GAMES, HINT, TELL, RULE, MOVES, LEAD, TOUGH, XP, HABITS, PARTS, CAP, NEED,
     play, attack, plans, build, shorter, judge, strike, verdict, Props, push, wears, word,
-    squad, save, gear, round, award, result, workshop, owed, knows, slots,
+    squad, save, lend, keep: () => ((lent = !1), save()), gear, round, award, result, workshop, owed, knows, slots,
     reset: () => ((data = null), squad()),
     // called from hS: the last word on a hit
     pain(n, hp, ev) {
       return hp <= 0 && wears(n, `wind`) && !n.windUsed ? ((n.windUsed = !0), ev.push({ e: `wind`, id: n.id }), 1) : Math.max(0, hp);
     },
-    edge: (t, n) => (n.stalled ? 1.35 : 1),
+    holds, unpeek, echo, flat, lamps, glowing, words, show: (stage) => card?.draw(stage),
+    edge, guarded, cook, bot, tune, HARD, GROW, WORDS,
   };
 })();
 function p5(e) {
@@ -5694,6 +6425,8 @@ function n7(e) {
         t() > 0.2 || ((e.globalAlpha = 0.25 + t() * 0.7), (e.fillStyle = n[Math.floor(t() * 4)]), e.fillRect(i, r, 5, 4));
   });
 }
+// lamps painted into one picture that every surface looks up. The story fills it in; in a fight it is off.
+var LITE = { uLit: { value: null }, uLitBox: { value: [0, 0, 1, 1] }, uLitOn: { value: 0 } };
 var r7 = null;
 function i7(e, t = 1) {
   r7 ??= (function () {
@@ -5755,7 +6488,7 @@ function i7(e, t = 1) {
       });
     return { map: h5(a, !0, !0), rough: h5(o, !1, !0), normal: h5(g5(s, 2.2), !1, !0) };
   })();
-  let n = { uFlash: { value: new q(0, 0, 0) }, uGlow: { value: 1 }, uRim: { value: new q(e).multiplyScalar(t) } },
+  let n = { uFlash: { value: new q(0, 0, 0) }, uGlow: { value: 1 }, uRim: { value: new q(e).multiplyScalar(t) }, uWorldUv: { value: 0 } },
     r = new a_({
       vertexColors: !0,
       map: r7.map,
@@ -5767,19 +6500,24 @@ function i7(e, t = 1) {
     });
   return (
     (r.onBeforeCompile = (e) => {
-      (Object.assign(e.uniforms, n),
+      (Object.assign(e.uniforms, n, LITE),
         (e.vertexShader = e.vertexShader
           .replace(
             `#include <common>`,
             `#include <common>
 attribute vec4 aPbr;
-varying vec4 vPbr;`,
+varying vec4 vPbr;
+varying vec3 vW;
+uniform float uWorldUv;`,
           )
           .replace(
             `#include <begin_vertex>`,
             `#include <begin_vertex>
-vPbr = aPbr;`,
-          )),
+vPbr = aPbr;
+if (uWorldUv > 0.0) { vec3 an = abs(normal); vec2 wq = (an.y > 0.6 ? position.xz : an.x > an.z ? position.zy : position.xy) * uWorldUv; vMapUv = wq; vRoughnessMapUv = wq; vNormalMapUv = wq; }`,
+          )
+          .replace(`#include <project_vertex>`, `#include <project_vertex>
+vW = (modelMatrix * vec4(transformed, 1.0)).xyz;`)),
         (e.fragmentShader = e.fragmentShader
           .replace(
             `#include <common>`,
@@ -5787,8 +6525,13 @@ vPbr = aPbr;`,
 varying vec4 vPbr;
 uniform vec3 uFlash;
 uniform float uGlow;
-uniform vec3 uRim;`,
+uniform vec3 uRim;
+varying vec3 vW;
+uniform float uWorldUv, uLitOn;
+uniform sampler2D uLit;
+uniform vec4 uLitBox;`,
           )
+          .replace(`#include <normal_fragment_maps>`, `vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0; mapN.xy *= normalScale * (uWorldUv > 0.0 ? vPbr.w : 1.0); normal = normalize(tbn * mapN);`)
           .replace(`#include <map_fragment>`, `diffuseColor.rgb *= mix(vec3(1.0), texture2D(map, vMapUv).rgb, vPbr.w);`)
           .replace(
             `#include <roughnessmap_fragment>`,
@@ -5800,10 +6543,12 @@ uniform vec3 uRim;`,
             `
         float rimK = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.0);
         totalEmissiveRadiance += uRim * rimK * (0.35 + 0.65 * clamp(normal.y * 0.5 + 0.5, 0.0, 1.0));
-        totalEmissiveRadiance += vColor.rgb * vPbr.z * uGlow + uFlash;`,
+        totalEmissiveRadiance += vColor.rgb * vPbr.z * uGlow + uFlash;
+        if (uLitOn > 0.0) { vec2 lq = (vW.xz - uLitBox.xy) / uLitBox.zw; totalEmissiveRadiance += diffuseColor.rgb * texture2D(uLit, vec2(lq.x, 1.0 - lq.y)).rgb * min(uLitOn, 2.6) * mix(0.75, 0.35, clamp(vW.y / 4.0, 0.0, 1.0)); }`,
           )));
     }),
     (r.customProgramCacheKey = () => `pbr`),
+    (r.userData.u = n),
     { material: r, uniforms: n }
   );
 }
@@ -6170,6 +6915,112 @@ var _7 = class {
         t.mark(`tipL`, `head`, 0, 0.08, 0.5).mark(`tipR`, `mast`, 0, 1.36, 0).mark(`core`, `torso`, 0, 0.3, 0.4),
         t.build(`#4affea`, 0.9)
       );
+    },
+    // a hospital hand truck with a crash cart bolted on, a heart monitor for a face and a paddle in each fist
+    dolly: function () {
+      let e = `#e9e4da`,
+        t = `#c8344c`,
+        n = new e9();
+      (n
+        .joint(`hips`, null, 0, 0.62, 0)
+        .joint(`torso`, `hips`, 0, 0.14, 0)
+        .joint(`head`, `torso`, 0, 1.12, 0.1),
+        n.add(`hips`, Z(0.66, 0.2, 0.5, 0.06), `#23252b`, X).add(`hips`, Q(0.06, 0.06, 0.98, 14), `#8a8f99`, o7, { y: -0.2, z: -0.12, rz: Math.PI / 2 }),
+        n
+          .add(`torso`, Z(0.78, 0.86, 0.5, 0.07), e, a7, { y: 0.48, z: 0.04 })
+          .add(`torso`, Z(0.82, 0.09, 0.54, 0.03), t, a7, { y: 0.06, z: 0.04 })
+          .add(`torso`, Z(0.82, 0.07, 0.54, 0.03), t, a7, { y: 0.93, z: 0.04 }));
+      // three drawers and a red cross
+      for (let r = 0; r < 3; r++)
+        n.add(`torso`, Z(0.64, 0.2, 0.04, 0.02), r === 1 ? `#d6d0c4` : `#f1ede4`, a7, { y: 0.23 + r * 0.24, z: 0.3 }).add(`torso`, Z(0.22, 0.03, 0.05, 0.012), `#8a8f99`, o7, { y: 0.27 + r * 0.24, z: 0.335 });
+      (n.add(`torso`, Z(0.055, 0.17, 0.03, 0.01), t, d7(0.8), { x: 0.27, y: 0.72, z: 0.335 }).add(`torso`, Z(0.17, 0.055, 0.03, 0.01), t, d7(0.8), { x: 0.27, y: 0.72, z: 0.335 }),
+        // the hand truck behind: two rails with a bent handle, a bottle, a drip bag on a pole
+        n.both((r) => {
+          n.add(
+            `torso`,
+            m7(
+              [
+                [r * 0.3, -0.16, -0.3],
+                [r * 0.3, 0.6, -0.32],
+                [r * 0.29, 1.22, -0.34],
+                [r * 0.2, 1.36, -0.48],
+              ],
+              0.032,
+            ),
+            t,
+            a7,
+          );
+        }),
+        n
+          .add(`torso`, Q(0.03, 0.03, 0.42, 10), `#2a2d33`, s7, { y: 1.36, z: -0.48, rz: Math.PI / 2 })
+          .add(`torso`, Q(0.11, 0.11, 0.62, 18), `#3f8f6a`, a7, { x: -0.16, y: 0.42, z: -0.34 })
+          .add(`torso`, Q(0.045, 0.06, 0.1, 12), `#aab2bd`, o7, { x: -0.16, y: 0.78, z: -0.34 })
+          .add(`torso`, Q(0.014, 0.014, 0.9, 8), `#aab2bd`, o7, { x: 0.3, y: 1.3, z: -0.24 })
+          .add(`torso`, Z(0.15, 0.23, 0.06, 0.03), `#7fd8ff`, d7(0.5), { x: 0.3, y: 1.6, z: -0.2 })
+          .add(
+            `torso`,
+            m7(
+              [
+                [0.3, 1.48, -0.2],
+                [0.4, 1.1, -0.1],
+                [0.42, 0.9, 0.02],
+              ],
+              0.012,
+            ),
+            `#bfeaff`,
+            s7,
+          ),
+        // the face
+        n
+          .add(`head`, Q(0.07, 0.09, 0.16, 12), `#2a2d33`, X, { y: -0.08 })
+          .add(`head`, Z(0.62, 0.46, 0.34, 0.07), `#4a525c`, a7, { y: 0.2, z: 0.02 })
+          .add(`head`, Z(0.52, 0.34, 0.04, 0.03), `#04120e`, X, { y: 0.21, z: 0.19 }),
+        n.both((r) => {
+          n.add(`head`, Z(0.07, 0.1, 0.02, 0.015), `#5dffa8`, d7(3), { x: r * 0.12, y: 0.27, z: 0.215 }).add(`head`, Q(0.045, 0.045, 0.06, 12), `#c8344c`, d7(1.2), { x: r * 0.22, y: 0.47, z: 0 });
+        }));
+      // the heartbeat, for a mouth
+      for (let [r, i, a, o] of [
+        [-0.15, 0.13, 0.12, 0],
+        [-0.065, 0.155, 0.075, 1.05],
+        [-0.02, 0.14, 0.11, -1.25],
+        [0.03, 0.115, 0.06, 1.0],
+        [0.12, 0.13, 0.15, 0],
+      ])
+        n.add(`head`, Z(a, 0.018, 0.015, 0.006), `#5dffa8`, d7(2.6), { x: r, y: i, z: 0.216, rz: o });
+      n.both((r, i) => {
+        (n.joint(`arm${i}`, `torso`, r * 0.5, 0.82, 0.04).joint(`fore${i}`, `arm${i}`, r * 0.03, -0.42, 0),
+          n
+            .add(`arm${i}`, f7(0.13, 14), `#4a525c`, X)
+            .add(`arm${i}`, Q(0.06, 0.055, 0.4, 12), `#aab2bd`, o7, { y: -0.2 })
+            .add(`fore${i}`, f7(0.085, 12), `#2a2d33`, X)
+            .add(`fore${i}`, Q(0.08, 0.07, 0.34, 14), e, a7, { y: -0.18 })
+            .add(`fore${i}`, Z(0.1, 0.09, 0.1, 0.03), `#2a2d33`, s7, { y: -0.38 })
+            // the paddle: a flat plate that lights up
+            .add(`fore${i}`, Q(0.17, 0.17, 0.07, 22, 0.02), t, a7, { y: -0.46, z: 0.03 })
+            .add(`fore${i}`, Q(0.13, 0.13, 0.03, 22, 0.01), `#9fe8ff`, d7(1.8), { y: -0.505, z: 0.03 })
+            .add(
+              `arm${i}`,
+              m7(
+                [
+                  [r * 0.02, 0.02, -0.12],
+                  [r * 0.12, -0.24, -0.12],
+                  [r * 0.05, -0.52, -0.06],
+                ],
+                0.016,
+              ),
+              `#1a1c20`,
+              s7,
+            ),
+          n.mark(`tip${i}`, `fore${i}`, 0, -0.52, 0.06),
+          // wheels on short struts, so it can still step
+          n.joint(`leg${i}`, `hips`, r * 0.42, -0.04, 0).joint(`foot${i}`, `leg${i}`, 0, -0.24, 0),
+          n
+            .add(`leg${i}`, Q(0.05, 0.05, 0.28, 10), `#aab2bd`, o7, { y: -0.12 })
+            .add(`foot${i}`, p7(0.2, 0.075, 26), `#17181b`, s7, { y: -0.08, ry: Math.PI / 2 })
+            .add(`foot${i}`, Q(0.13, 0.13, 0.08, 18), `#8a8f99`, X, { y: -0.08, rz: Math.PI / 2 })
+            .add(`foot${i}`, Q(0.05, 0.05, 0.11, 14), t, a7, { y: -0.08, rz: Math.PI / 2 }));
+      });
+      return n.mark(`core`, `torso`, 0, 0.5, 0.3).build(`#ff9ab0`, 0.7);
     },
     hound: function () {
       let e = new e9();
@@ -6624,7 +7475,73 @@ var _7 = class {
       )
         (this.note(this.step, this.when(this.origin + this.step * n), n), this.step++);
     }
+    // the fight can hold the band for a moment, and thin it out when a robot is nearly gone
+    hush = 0;
+    thin = !1;
+    hit(k, t, v = 1) {
+      let c = this.song;
+      k === `k`
+        ? this.tone(c, 150, t, 0.2, 0.7 * v, `sine`, 42)
+        : k === `s`
+          ? (this.noise(c, t, 0.16, 0.34 * v, 1900, `bandpass`, 0.8), this.tone(c, 210, t, 0.09, 0.16 * v, `triangle`, 120))
+          : k === `c`
+            ? [0, 0.012, 0.026].forEach((e) => this.noise(c, t + e, 0.1, 0.2 * v, 1500, `bandpass`, 1.6))
+            : k === `h`
+              ? this.noise(c, t, 0.03, 0.1 * v, 8e3, `highpass`)
+              : k === `o`
+                ? this.noise(c, t, 0.13, 0.12 * v, 7e3, `highpass`)
+                : k === `t`
+                  ? this.tone(c, 118, t, 0.26, 0.42 * v, `sine`, 60)
+                  : k === `m`
+                    ? [523, 811, 1287, 1950].forEach((e, i) => this.tone(c, e, t, 0.22 - i * 0.03, 0.07 * v, `square`, e * 0.985, 3600))
+                    : k === `d`
+                      ? this.tone(c, 900 + Math.random() * 500, t, 0.09, 0.11 * v, `sine`, 2100)
+                      : k === `b`
+                        ? [1, 2.76, 5.4].forEach((e, i) => this.tone(c, 1046 * e, t, 0.9 - i * 0.25, 0.05 / (i + 1), `sine`))
+                        : k === `w`
+                          ? this.tone(c, 880, t, 0.045, 0.2 * v, `triangle`, 620)
+                          : k === `f` && [58.3, 58.9, 87.3].forEach((e, i) => this.tone(c, e, t, 1.7, i === 2 ? 0.1 : 0.17, `sawtooth`, e * 0.97, 260));
+    }
+    // four bars to a part, then the next one. More of the band plays as the fight gets hotter.
+    band(q, e, t, n) {
+      let i = e % 16,
+        bar = Math.floor(e / 16),
+        lv = this.thin ? 1 : this.intensity,
+        part = q.parts[Math.floor(bar / 4) % q.parts.length],
+        ch = q.chords[bar % q.chords.length],
+        c = this.song,
+        off = q.swing && i % 2 ? n * q.swing : 0,
+        pick = (l, oct = 0) => (l >= `0` && l <= `9` ? ch[+l % ch.length] : ch[(l.charCodeAt(0) - 65) % ch.length] + 12) + oct,
+        play = (o, m, len, vol = 1) => {
+          (this.tone(c, p9(m), t + off, n * len, o.vol * vol, o.wave, void 0, o.cut + lv * o.cut * 0.18),
+            o.wide && this.tone(c, p9(m) * o.wide, t + off, n * len, o.vol * vol * 0.7, o.wave, void 0, o.cut));
+        };
+      if (i === 0) for (let m of ch.slice(1)) this.pad(p9(m), t, n * 16, q.pad.vol, q.pad);
+      if (lv < 1) {
+        let b = part.bass[i];
+        (b !== `.` && i === 0 && play(q.bass, pick(b), Math.max(6, q.bass.len), 0.8), part.arp && part.arp[i] !== `.` && i % 4 === 0 && play(q.arp, pick(part.arp[i], q.arp.oct), q.arp.len));
+        q.calm && part.lead?.forEach(([s, m, l]) => s === (bar % 4) * 16 + i && play(q.lead, m, l));
+        return;
+      }
+      part.drums.forEach((d, r) => {
+        let k = d[i];
+        k !== `.` && (r < 2 || lv >= 2 || k === `s` || k === `c`) && !(this.thin && r > 1) && this.hit(k, t + off, i % 4 ? 0.8 : 1);
+      });
+      let b = part.bass[i];
+      b !== `.` && play(q.bass, pick(b), q.bass.len);
+      if (this.thin) return;
+      part.arp && part.arp[i] !== `.` && play(q.arp, pick(part.arp[i], q.arp.oct), q.arp.len, lv >= 2 ? 1 : 0.65);
+      part.lead?.forEach(([s, m, l]) => s === (bar % 4) * 16 + i && play(q.lead, m, l * q.lead.len, lv >= 2 ? 1 : 0.7));
+    }
+    // a note that belongs to the chord of the moment: good play adds to the song
+    chordNote(i) {
+      let q = m9[this.mode];
+      if (!q?.parts) return null;
+      let ch = q.chords[Math.floor((this.clock.now() - this.origin) / (this.beat * 4)) % q.chords.length].slice(1);
+      return ch[i % ch.length] + 12 * (1 + Math.floor(i / ch.length));
+    }
     note(e, t, n) {
+      if (m9[this.mode].parts) return this.clock.now() < this.hush ? void 0 : this.band(m9[this.mode], e, t, n);
       let r = this.mode === `menu`,
         i = e % 16,
         a = Math.floor(e / 16),
@@ -6675,15 +7592,15 @@ var _7 = class {
       } else l.connect(u);
       (u.connect(e), l.start(n), l.stop(n + r + 0.02));
     }
-    pad(e, t, n, r) {
+    pad(e, t, n, r, how) {
       let i = this.ctx;
       for (let a of [0.996, 1.004]) {
         let o = i.createOscillator(),
           s = i.createGain(),
           c = i.createBiquadFilter();
-        ((o.type = `sawtooth`),
+        ((o.type = how?.wave ?? `sawtooth`),
           (o.frequency.value = e * a),
-          (c.frequency.value = 700 + this.intensity * 250),
+          (c.frequency.value = (how?.cut ?? 700) + this.intensity * 250),
           s.gain.setValueAtTime(1e-4, t),
           s.gain.linearRampToValueAtTime(r, t + n * 0.3),
           s.gain.linearRampToValueAtTime(1e-4, t + n * 1.05),
@@ -6753,7 +7670,7 @@ var _7 = class {
       if (!this.ok()) return;
       let n = this.ctx.currentTime;
       if (e === `miss`) return this.tone(this.cues, 160, n, 0.12, 0.2, `triangle`, 90);
-      let r = 76 + [0, 3, 8][t % 3];
+      let r = this.chordNote(t % 3) ?? 76 + [0, 3, 8][t % 3];
       (this.tone(this.cues, p9(r), n, e === `perfect` ? 0.4 : 0.16, 0.24, `triangle`),
         e === `perfect` &&
           (this.tone(this.cues, p9(r + 12), n + 0.03, 0.45, 0.16, `sine`), this.tone(this.cues, p9(r + 19), n + 0.06, 0.4, 0.08, `sine`)));
@@ -6765,6 +7682,7 @@ var _7 = class {
         this.noise(this.sfx, r, 0.13 + t * 0.1, 0.42, 1500, `lowpass`, 0.8, 260),
         n === `jack` && (this.tone(this.sfx, 420, r, 0.3, 0.13, `square`, 390, 2400), this.tone(this.sfx, 633, r, 0.24, 0.1, `square`)),
         n === `kettle` && (this.noise(this.sfx, r, 0.5, 0.35, 5200, `highpass`), this.tone(this.sfx, 1350, r, 0.36, 0.05, `sine`, 1750)),
+        n === `dolly` && (this.noise(this.sfx, r, 0.22, 0.4, 3400, `bandpass`, 2.5, 900), this.tone(this.sfx, 2600, r, 0.16, 0.12, `sawtooth`, 140), this.tone(this.sfx, 62, r, 0.3, 0.25, `square`, 48, 600)),
         n === `patch` &&
           (this.tone(this.sfx, 900, r, 0.09, 0.14, `square`, 2100), this.tone(this.sfx, 2100, r + 0.05, 0.12, 0.1, `square`, 500)));
     }
@@ -6794,10 +7712,15 @@ var _7 = class {
     }
   },
   eS = {
-    overflow: { name: `Context Overflow`, icon: `OVR`, text: `Loses its next attack` },
-    hallucinate: { name: `Hallucinate`, icon: `HAL`, text: `Next attack hits its own side` },
-    throttle: { name: `Thermal Throttle`, icon: `HOT`, text: `Guard halved` },
-    lock: { name: `Weight Lock`, icon: `LCK`, text: `No special attacks` },
+    hot: { name: `Hot`, icon: `HOT`, text: `Burns at the end of every round`, k: `hot` },
+    throttle: { name: `Cracked`, icon: `CRACKED`, text: `Armor cut in half`, k: `crk` },
+    mark: { name: `Marked`, icon: `MARKED`, text: `The next hit does 50% more`, k: `mrk` },
+    lock: { name: `Pinned`, icon: `PINNED`, text: `No special attacks`, k: `pin` },
+    hallucinate: { name: `Confused`, icon: `CONFUSED`, text: `Next attack hits its own side`, k: `cnf` },
+    slow: { name: `Slowed`, icon: `SLOWED`, text: `Hits a third softer`, k: `slo` },
+    overflow: { name: `Overloaded`, icon: `OVERLOADED`, text: `Loses its next attack`, k: `cnf` },
+    shield: { name: `Shield`, icon: `SHIELD`, text: `Blocks one hit`, k: `shd` },
+    power: { name: `Powered`, icon: `POWERED`, text: `30% more damage`, k: `pow` },
   },
   tS = { id: `basic`, name: `Attack`, cost: 0, power: [0.8], on: `foe`, text: `Gives 1 Compute` },
   nS = {
@@ -6810,15 +7733,11 @@ var _7 = class {
       output: 22,
       guard: 14,
       reach: 2.1,
-      skill: {
-        id: `clamp`,
-        name: `Clamp`,
-        cost: 2,
-        power: [1.7],
-        on: `foe`,
-        status: `lock`,
-        text: `Tap fast. Perfect: Weight Lock, no special attacks`,
-      },
+      skills: [
+        { id: `clamp`, name: `Clamp`, cost: 2, power: [1.5], on: `foe`, short: `Pinned`, text: `Pins an enemy: no special attacks` },
+        { id: `pry`, name: `Pry Bar`, cost: 2, power: [1.4], on: `foe`, short: `Cracks. Breaker`, breaker: !0, text: `Cracks its armor in half` },
+        { id: `brace`, name: `Brace`, cost: 2, power: [0], on: `ally`, short: `Shields everyone`, text: `A shield for each robot. It blocks one hit` },
+      ],
     },
     kettle: {
       id: `kettle`,
@@ -6829,15 +7748,26 @@ var _7 = class {
       output: 28,
       guard: 9,
       reach: 3.3,
-      skill: {
-        id: `boil`,
-        name: `Flash Boil`,
-        cost: 2,
-        power: [1.5],
-        on: `foe`,
-        status: `throttle`,
-        text: `Hold it on the boil. Perfect: Thermal Throttle, half Guard`,
-      },
+      skills: [
+        { id: `boil`, name: `Flash Boil`, cost: 2, power: [1.1], on: `foe`, short: `3 Hot`, text: `Sets an enemy burning` },
+        { id: `cloud`, name: `Steam Cloud`, cost: 3, power: [0.75], on: `foes`, short: `Hits all. 1 Hot`, text: `Hits everyone and heats them up` },
+        { id: `burst`, name: `Overpressure`, cost: 4, power: [1.2], on: `foe`, short: `Pops Hot. Breaker`, breaker: !0, text: `Sets off all the heat on one enemy at once` },
+      ],
+    },
+    dolly: {
+      id: `dolly`,
+      name: `DOLLY`,
+      role: `Medic`,
+      color: `#ff7a9a`,
+      hull: 110,
+      output: 23,
+      guard: 9,
+      reach: 2.4,
+      skills: [
+        { id: `stitch`, name: `Stitch Up`, cost: 2, power: [0], on: `ally`, short: `Repairs weakest`, text: `Repairs your weakest robot by a third` },
+        { id: `jolt`, name: `Jolt`, cost: 2, power: [1.4], on: `foe`, short: `Slowed`, text: `A shock. It hits a third softer afterwards` },
+        { id: `rewire`, name: `Rewire`, cost: 3, power: [1.2], on: `foe`, short: `+repair. Breaker`, breaker: !0, text: `Shocks an enemy and repairs whoever is worst off` },
+      ],
     },
     patch: {
       id: `patch`,
@@ -6848,15 +7778,11 @@ var _7 = class {
       output: 24,
       guard: 7,
       reach: 2.9,
-      skill: {
-        id: `ghost`,
-        name: `Ghost Token`,
-        cost: 2,
-        power: [1.4],
-        on: `foe`,
-        status: `hallucinate`,
-        text: `Find the real one. Perfect: Hallucinate, it hits its own side`,
-      },
+      skills: [
+        { id: `tag`, name: `Tag`, cost: 1, power: [0.6], on: `foe`, short: `Marked`, text: `The next hit on it does 50% more` },
+        { id: `ghost`, name: `Ghost Token`, cost: 2, power: [1.3], on: `foe`, short: `Confused`, text: `Its next attack hits its own side` },
+        { id: `overclock`, name: `Overclock`, cost: 2, power: [0], on: `ally`, short: `Powers a friend`, text: `The strongest robot still to act does 30% more` },
+      ],
     },
   },
   rS = {
@@ -6870,6 +7796,8 @@ var _7 = class {
       shift: `Output up, Hull down`,
       skill: {
         id: `chain`,
+        breaker: !0,
+        short: `Two beats. Breaker`,
         name: `Chain of Thought`,
         cost: 3,
         power: [0.8, 1.2],
@@ -6887,6 +7815,8 @@ var _7 = class {
       shift: `Hull up`,
       skill: {
         id: `herd`,
+        breaker: !0,
+        short: `Hits all. Breaker`,
         name: `Herd`,
         cost: 3,
         power: [0.9],
@@ -6903,7 +7833,7 @@ var _7 = class {
       output: 1,
       guard: 1.1,
       shift: `Guard up`,
-      skill: { id: `hotfix`, name: `Hotfix`, cost: 2, power: [0], on: `ally`, text: `Tap an exact number. Repairs your weakest robot by up to 42%` },
+      skill: { id: `hotfix`, name: `Hotfix`, cost: 2, power: [0], on: `ally`, short: `Repairs weakest`, text: `Repairs your weakest robot by up to 42%` },
     },
     mistral: {
       id: `mistral`,
@@ -6913,14 +7843,14 @@ var _7 = class {
       output: 1.08,
       guard: 1,
       shift: `Output up a little`,
-      skill: { id: `crosswind`, name: `Crosswind`, cost: 2, power: [1.4], on: `foe`, text: `Follow five arrows. Perfect: gives 1 Compute back` },
+      skill: { id: `crosswind`, name: `Crosswind`, cost: 2, power: [1.4], on: `foe`, breaker: !0, short: `May refund 1`, text: `Follow five arrows. Perfect: gives 1 Compute back` },
     },
   },
   iS = {
     hound: {
       kind: `hound`,
       name: `Repo Hound`,
-      hull: 225,
+      hull: 300,
       output: 50,
       guard: 4,
       reach: 1.9,
@@ -6928,7 +7858,8 @@ var _7 = class {
     lockjaw: {
       kind: `lockjaw`,
       name: `Lockjaw`,
-      hull: 420,
+      hull: 560,
+      shield: 1,
       output: 58,
       guard: 16,
       reach: 2.2,
@@ -6936,7 +7867,7 @@ var _7 = class {
     tallyman: {
       kind: `tallyman`,
       name: `TALLYMAN`,
-      hull: 1900,
+      hull: 2650,
       output: 64,
       guard: 14,
       boss: !0,
@@ -6979,14 +7910,14 @@ var pS = (e, t) => {
   },
   mS = (e, t, n) => (e.hot > 0 && t.core ? 1 / rS[t.core][n] : 1);
 function hS(e, t, n, r, i, a) {
-  if (n.hp <= 0) return;
+  if (n.hp <= 0 || CBT.guarded(n, a)) return;
   let o = i === `perfect` ? 1.5 : i === `miss` ? 0.8 : i === `good` ? 1.2 : 1,
     s = n.guard * mS(e, n, `guard`) * (n.status.throttle ? 0.5 : 1),
     c = Math.max(1, Math.round((t.output * mS(e, t, `output`) * r * o * CBT.edge(t, n) * 50) / (50 + s)));
   if (((n.hp = CBT.pain(n, n.hp - c, a)), a.push({ e: `damage`, id: n.id, n: c, grade: i, from: t.id }), n.hp <= 0))
-    ((n.status = {}), a.push({ e: `down`, id: n.id }));
-  else if (n.kind === `tallyman`) {
-    let e = n.hp / n.max > 0.6 ? 1 : n.hp / n.max > 0.25 ? 2 : 3;
+    ((n.status = {}), (n.hot = n.shield = 0), a.push({ e: `down`, id: n.id }));
+  else if (n.boss) {
+    let e = n.kind === `keeper` ? (n.hp / n.max > 0.5 ? 1 : 2) : n.hp / n.max > 0.6 ? 1 : n.hp / n.max > 0.25 ? 2 : 3;
     e > (n.phase ?? 1) && ((n.phase = e), a.push({ e: `phase`, id: n.id, n: e }));
   }
 }
@@ -6999,16 +7930,17 @@ function gS(e, t) {
 }
 function _S(e) {
   let t = [];
-  (e.round++, e.round > 1 && fS(e, 1, t));
+  (e.round++, e.round > 1 && fS(e, 2, t));
   for (let t of e.units) t.acted = !1;
   return t;
 }
-var eC = (e, t) => (t === `skill` && e.skill ? e.skill : (CBT.BASIC[e.robot] ?? tS));
+var eC = (e, t) => (/^s\d$/.test(t) ? e.skills[+t[1]] : (CBT.BASIC[e.robot] ?? tS));
 function tC(e, t, n) {
   let r = lS(e, t);
   if (r.hp <= 0) return `Out of action`;
   if (r.acted) return `Already acted`;
-  if (n === `skill`) {
+  if (/^s\d$/.test(n)) {
+    if (!eC(r, n)) return `Not fitted`;
     if (r.jammed) return `Repossessed`;
     if (eC(r, n).cost > e.compute) return `Not enough Compute`;
   }
@@ -7029,7 +7961,7 @@ function iC(e, t, n, r) {
     o = e.units.filter((e) => e.side === `squad`),
     s = { ...o[0], id: `squad`, core: null, output: o.reduce((e, t) => e + t.output, 0) },
     c = a === `Monolith` ? [lS(e, t)] : uS(e, `foe`),
-    l = (a === `Monolith` ? 1.6 : a === `Ensemble` ? 1 : 0.7) / 3;
+    l = (a === `Monolith` ? 1.6 : a === `Ensemble` ? 1 : 0.7) / 4;
   for (let t of c) hS(e, s, t, l, n, i);
   if (r) {
     if (a === `Consensus`) {
@@ -7045,6 +7977,10 @@ function sC(e, t) {
     r = [];
   if (n.hp <= 0 || n.stalled || e.over) return { how: `skip`, plan: t, ev: r };
   let { strike: i } = t;
+  n.kind === `mirror` && (i = CBT.echo(e) ?? i);
+  // a lamp went out since last time: it stops and changes the bulb
+  if (n.kind === `keeper` && CBT.lamps(n) < n.lit) return ((n.lit = CBT.lamps(n)), { how: `skip`, plan: t, ev: r });
+  i.pails && (e.pails = 0);
   if (
     (i.special && n.status.lock && (i = CBT.build(e, CBT.MOVES[n.kind][0])), !n.boss && n.status.lock && (i = CBT.shorter(i)),
     n.status.overflow)
@@ -7078,18 +8014,7 @@ function dC(e) {
   }
 }
 function fC(e, t) {
-  let n = uS(e, `foe`),
-    r = lS(e, t),
-    i = dS(e),
-    a = n.reduce((e, t) => (t.hp < e.hp ? t : e)),
-    o = (e, n = a.id) => ({ unit: t, kind: e, target: n });
-  if (i.hp / i.max < 0.35) {
-    if (r.skill?.on === `ally` && i.hp > 0 && !tC(e, t, `skill`)) return o(`skill`);
-    if (!tC(e, t, `kit`)) return o(`kit`);
-  }
-  if (!(!tC(e, t, `skill`) && r.skill.on !== `ally` && e.compute - r.skill.cost >= 2) || a.hp < r.output * 0.7) return o(`basic`);
-  let s = r.skill.status;
-  return o(`skill`, (s ? n.filter((e) => !e.status[s] && !e.immune[s]).sort((e, t) => t.hp - e.hp)[0] : void 0)?.id ?? a.id);
+  return CBT.bot(e, t);
 }
 function pC(e) {
   let t = cS(e);
@@ -7138,9 +8063,10 @@ var rw = {
     { who: `MAGS`, text: `Up you get. We quit once already. That is how we ended up here.` },
   ],
   sw = [
-    [`jack`, -0.2, 2.2],
-    [`kettle`, 2.6, 5.2],
-    [`patch`, -2.9, 4.4],
+    [`jack`, -1.2, 2.3],
+    [`kettle`, 3, 4.5],
+    [`patch`, -3.5, 4.7],
+    [`dolly`, 0.9, 5.3],
   ],
   cw = {
     1: [[0, -3.2]],
@@ -7212,7 +8138,7 @@ var rw = {
         (this.hud = o),
         (this.s = (function (e, t, n, r) {
           let i = 1 + sS * (t - 1),
-            a = [`jack`, `kettle`, `patch`].map((e) => {
+            a = [`jack`, `kettle`, `patch`, `dolly`].map((e) => {
               let t = nS[e],
                 r = n[e] ? rS[n[e]] : null,
                 a = Math.round(t.hull * i * (r?.hull ?? 1));
@@ -7222,7 +8148,10 @@ var rw = {
                 name: t.name,
                 robot: e,
                 core: r?.id ?? null,
-                skill: r?.skill ?? t.skill,
+                skills: [...t.skills, ...(r ? [r.skill] : [])],
+                skill: r?.skill ?? t.skills[0],
+                hot: 0,
+                shield: 0,
                 hp: a,
                 max: a,
                 output: t.output * i * (r?.output ?? 1),
@@ -7248,14 +8177,16 @@ var rw = {
                 guard: n.guard,
                 status: {},
                 immune: {},
+                shield: n.shield ?? 0,
+                hot: 0,
               });
             }),
-            { units: a, compute: 4, merge: 0, kits: 3, round: 0, hot: 0, seed: r >>> 0, over: null }
+            { units: a, compute: 5, merge: 0, kits: 3, round: 0, hot: 0, seed: r >>> 0, over: null }
           );
         })(e.fight.foes, 1, e.cores, e.seed)),
         CBT.gear(this.s, e),
         (this.props = new CBT.Props(n.scene)),
-        (this.big = e.fight.foes.includes(`tallyman`)));
+        (this.big = e.fight.foes.some((e) => iS[e].boss)));
       for (let [e, t, n] of sw) this.actors.set(e, new f9(e, e, new U(t, n), !1));
       e.fight.foes.forEach((t, n) => {
         let [r, i] = cw[e.fight.foes.length][n];
@@ -7297,8 +8228,8 @@ var rw = {
         ? ((e === `KeyJ` || e === `Space` || e === `ArrowRight`) && this.guardFor(`parry`, this.clock.at(t)),
           (e === `KeyF` || e === `KeyK` || e === `ArrowLeft`) && this.guardFor(`dodge`, this.clock.at(t)))
         : (e === `Space` || e === `Enter`) && this.tap(t);
-      let n = [`Digit1`, `Digit2`, `Digit3`, `Digit4`].indexOf(e);
-      n >= 0 && this.choosing && this.choose([`basic`, `skill`, `kit`, `merge`][n]);
+      let n = [`Digit1`, `Digit2`, `Digit3`, `Digit4`, `Digit5`, `Digit6`].indexOf(e);
+      n >= 0 && this.choosing && this.choose([`basic`, `s0`, `s1`, `s2`, `kit`, `merge`][n]);
     }
     body(e, t) {
       let a = this.a(e),
@@ -7439,7 +8370,7 @@ var rw = {
         ((this.steamAt = e + 0.13),
           lS(this.s, `kettle`).hp > 0 && this.a(`kettle`).seen > 0.6 && this.fx.steam(this.a(`kettle`).spot(`stack`)));
         for (let e of this.s.units)
-          e.hp > 0 && e.status.throttle && this.fx.burst(this.a(e.id).spot(`core`), `#ff5a1a`, 2, 1.4, 0.16, 0.6, -2);
+          e.hp > 0 && e.hot && this.fx.burst(this.a(e.id).spot(`core`), `#ff5a1a`, 2, 1.4, 0.16, 0.6, -2);
       }
       let t = this.choosing && this.sel ? this.a(this.sel) : null,
         n = this.choosing ? this.a(this.target) : null;
@@ -7450,7 +8381,7 @@ var rw = {
       (this.everyone(), this.hud.state(this.s, null, null, [], !1));
       for (let e of rw[this.set.fight.id] ?? []) await this.speak(e);
       for (; !this.s.over && (_S(this.s), (this.plans = CBT.plans(this.s)), await this.squadTurn(), !this.s.over);)
-        (await this.foeTurn(), dC(this.s), CBT.round(this));
+        (await this.foeTurn(), await this.simmer(), dC(this.s), CBT.round(this));
       if (
         (this.hud.guard(!1),
         this.hud.menu(this.s, null),
@@ -7469,17 +8400,15 @@ var rw = {
     }
     async speak(e) {
       (this.hud.talk(e),
-        await Promise.race([
-          this.clock.wait(1.6 + e.text.length * 0.052),
-          new Promise((e) => {
-            this.skip = e;
-          }),
-        ]),
+        await this.clock.wait(0.2),
+        await (this.co ? Promise.race([new Promise((e) => (this.skip = e)), this.clock.wait(3.2)]) : new Promise((e) => (this.skip = e))),
         (this.skip = null),
         this.hud.talk(null),
         this.check());
     }
     show() {
+      CBT.glowing(this);
+      this.snd.thin = !this.s.over && uS(this.s, `squad`).some((e) => e.hp / e.max < 0.25);
       (this.choosing && (this.hud.foe = null),
         this.hud.state(this.s, this.sel, this.target, this.plans, this.choosing),
         this.choosing && this.hud.menu(this.s, this.sel));
@@ -7493,6 +8422,7 @@ var rw = {
     }
     pick(e) {
       if (!this.choosing || e === this.set.bot) return;
+      if (this.co && !this.co.mine(e)) return this.snd.ui(`no`);
       let t = lS(this.s, e);
       t.hp <= 0 || t.acted ? this.snd.ui(`no`) : ((this.sel = e), this.snd.ui(`move`), this.look(), this.show());
     }
@@ -7505,6 +8435,7 @@ var rw = {
           : (this.snd.ui(`pick`), this.choice({ unit: this.sel, kind: e, target: this.target })));
     }
     async squadTurn() {
+      if (this.co) return this.co.squadTurn();
       for (this.snd.intensity = Math.max(1, this.level() - 1); ;) {
         if ((this.check(), this.s.over)) return;
         let e = uS(this.s, `squad`).filter((e) => !e.acted),
@@ -7546,6 +8477,7 @@ var rw = {
       return Math.min(3, e ? (e.phase ?? 1) + 1 : t ? 3 : 2);
     }
     async perform(e, t) {
+      this.s.last = { unit: e.unit, kind: e.kind };
       let n = lS(this.s, e.unit),
         r = this.a(e.unit);
       if (
@@ -7558,7 +8490,7 @@ var rw = {
             if (
               ((i.acted = !0),
               t.kind === `basic` && fS(e, 1, r),
-              t.kind === `skill` && fS(e, -eC(i, t.kind).cost, r),
+              /^s\d$/.test(t.kind) && fS(e, -eC(i, t.kind).cost, r),
               t.kind === `merge` && (e.merge = 0),
               t.kind === `kit`)
             ) {
@@ -7613,8 +8545,8 @@ var rw = {
       return (
         this.say(
           e,
-          l === `perfect` ? `PERFECT` : l === `good` ? `GOOD` : s === null ? `TOO LATE` : u < 0 ? `EARLY` : `LATE`,
-          l === `miss` ? `hurt` : `word`,
+          l === `perfect` || CBT.flat(this) ? `PERFECT` : l === `good` ? `GOOD` : s === null ? `TOO LATE` : u < 0 ? `EARLY` : `LATE`,
+          l === `miss` && !CBT.flat(this) ? `hurt` : `word`,
         ),
         l
       );
@@ -7624,7 +8556,10 @@ var rw = {
       (this.hud.say(`Overclock Merge: ${t}`), this.snd.boom());
       let n = new W(0, 1.3, 3.8);
       ((this.focus = null), (this.hud.foe = `-`), this.cam.hero(n, 8.2, 2.6, this.t, 2.6, 0.6));
-      let r = this.snd.nextBeat(this.t + 1.9);
+      let r = this.snd.nextBeat(this.t + 1.9),
+        co = this.co,
+        base = co?.take(8),
+        far1 = co && e.seat !== co.me;
       for (let e of this.s.units)
         if (e.side === `squad`) {
           let t = this.a(e.id);
@@ -7650,10 +8585,14 @@ var rw = {
         let n = r + o * 2 * a,
           s = this.a(t);
         s.charge(i, nS[t].reach + 0.3, n - 0.75, n - 0.15);
-        let c = await this.ringTap(e.target, n, n - [0.86, 0.58, 0.4][o], o, null),
+        let c = far1
+          ? (await this.clock.until(n), await co.grade(base + o, e.seat, () => co.luck()))
+          : await this.ringTap(e.target, n, n - [0.86, 0.66, 0.5, 0.4][o], o, null);
+        co && !far1 && co.put(base + o, c);
+        let
           l = Math.max(this.t, n) + 0.06;
         (s.swing(this.t, l, 0.05), await this.clock.until(l));
-        let u = iC(this.s, e.target, c, o === 2);
+        let u = iC(this.s, e.target, c, o === sw.length - 1);
         CBT.push(lS(this.s, e.target), c === `miss` ? 4 : 11);
         if ((this.strikeFx(e.target, t, c === `miss` ? `good` : `perfect`, 2), this.apply(u, t), o++, this.s.over)) break;
         lS(this.s, e.target).hp <= 0 && (this.aim(), (e.target = this.hud.foe = this.focus.main = this.target), (i = this.pos(e.target)));
@@ -7665,6 +8604,11 @@ var rw = {
       }
       (this.hud.say(null), await this.clock.wait(0.45), await this.phases());
     }
+    async simmer() {
+      if (this.s.over || !uS(this.s, `foe`).some((e) => e.hot)) return;
+      for (let e of uS(this.s, `foe`)) e.hot && (this.fx.burst(this.a(e.id).spot(`core`), `#ff6a1a`, 10 + e.hot * 4, 3, 0.16, 0.8, -3), this.a(e.id).jolt.kick(0.3, this.t, 0.25));
+      (this.snd.ok() && this.snd.noise(this.snd.sfx, this.snd.ctx.currentTime, 0.6, 0.25, 900, `bandpass`, 0.8, 3000), this.apply(CBT.cook(this.s), null), await this.clock.wait(0.55), await this.phases());
+    }
     async foeTurn() {
       this.snd.intensity = this.level();
       for (let e of this.plans) {
@@ -7673,7 +8617,7 @@ var rw = {
           n = this.a(e.foe);
         t.how === `skip`
           ? lS(this.s, e.foe).hp > 0 &&
-            (this.shoot(`act`, e.foe), this.say(e.foe, lS(this.s, e.foe).stalled ? `Stalled` : `Lost its place`, `cy`), this.show(), await this.clock.wait(0.8))
+            (this.shoot(`act`, e.foe), this.say(e.foe, lS(this.s, e.foe).stalled ? `Stalled` : lS(this.s, e.foe).kind === `keeper` ? `Changing the bulb` : `Lost its place`, `cy`), this.show(), await this.clock.wait(0.8))
           : (t.how === `own` ? await this.own(t.plan) : await CBT.strike(this, t.plan), this.show(), await this.phases());
       }
       (this.hud.guard(!1), (this.plans = []));
@@ -7782,14 +8726,16 @@ var rw = {
             this.say(t.id, `+${t.n}`, `n heal`));
         } else if (t.e === `stall`) {
           let e = this.a(t.id);
-          (this.snd.boom(),
+          ((this.snd.hush = this.t + this.snd.beat * 0.75), this.snd.boom(),
             this.cam.shake(0.7),
             e.jolt.kick(1.2, this.t, 0.6),
             this.fx.wave(e.spot(`core`), `#ffc75a`, 6, 0.7),
             this.fx.burst(e.spot(`core`), `#ffc75a`, 50, 8, 0.14, 0.9),
             this.say(t.id, `STALLED`, `st2 word`));
         } else if (t.e === `wind`) this.say(t.id, `Second wind`, `st2 heal`);
-        else if (t.e === `status`) (this.snd.ui(`status`), this.say(t.id, eS[t.s].name, `st2 cy`));
+        else if (t.e === `status`) (this.snd.ui(t.s === `shield` || t.s === `power` ? `pick` : `status`), this.say(t.id, t.n ? `${eS[t.s].name} ${t.n}` : eS[t.s].name, `st2 cy`), t.s === `shield` && this.fx.wave(this.a(t.id).spot(`core`), `#7fd8ff`, 2.2, 0.45));
+        else if (t.e === `block`) (this.say(t.id, `BLOCKED`, `st2 word`), this.fx.wave(this.a(t.id).spot(`core`), `#7fd8ff`, 3, 0.35), this.fx.sparkle(this.a(t.id).spot(`core`), `#bfeaff`, 1.8, 0.25));
+        else if (t.e === `burst`) (this.snd.boom(), this.cam.shake(0.9), this.fx.burst(this.a(t.id).spot(`core`), `#ff6a1a`, 40 + t.n * 8, 10, 0.18, 0.9), this.fx.wave(this.a(t.id).spot(`core`), `#ffb066`, 6, 0.6), this.say(t.id, `BOOM`, `st2 word`));
         else if (t.e === `immune`) this.say(t.id, `Resisted`, `st2`);
         else if (t.e === `jam`) this.say(t.id, `Skill repossessed`, `st2 hurt`);
         else if (t.e === `down`) {
@@ -7820,7 +8766,7 @@ var rw = {
         this.fx.burst(t.spot(`core`), `#ff4a3a`, 70, 9, 0.16, 1.2),
         (this.snd.intensity = this.level()),
         this.hud.say(`Phase ${this.shown}`),
-        await this.speak(iw[this.shown]),
+        await CBT.words(this, e),
         this.hud.say(null),
         this.everyone());
     }
@@ -7829,6 +8775,7 @@ var rw = {
   BODY = {
     jack: { r: 0.85, h: 2.2, w: 1.25, t: 2.5 },
     kettle: { r: 0.75, h: 2.25, w: 1.05, t: 2.35 },
+    dolly: { r: 0.62, h: 2.3, w: 1, t: 2.5 },
     patch: { r: 0.62, h: 1.6, w: 0.95, t: 2.75 },
     hound: { r: 0.72, h: 1.3, w: 1.2, t: 1.5 },
     lockjaw: { r: 1, h: 2.25, w: 1.35, t: 2.9 },
@@ -8688,6 +9635,7 @@ var rw = {
         let n = Math.sin(e * 13) * Math.sin(e * 7.3 + t.p) > -0.72 ? 1 : 0.25;
         t.m.color.copy(t.c).multiplyScalar(n);
       }
+      CBT.show(this);
       this.renderer.render(this.scene, this.camera);
       let n = t - this.last;
       ((this.last = t),
@@ -8745,7 +9693,7 @@ var _w = new W(),
       if (this.pad.width !== Math.round(w * d) || this.pad.height !== Math.round(h * d)) ((this.pad.width = Math.round(w * d)), (this.pad.height = Math.round(h * d)));
       (c.setTransform(d, 0, 0, d, 0, 0), c.clearRect(0, 0, w, h));
       c.globalAlpha = g.over === null ? 1 : Math.max(0, 1 - (t - g.over) / 0.36);
-      (g.draw(c, t), g.over === null && CBT.word(c, Math.max(w / 2, Math.min(w - 135, 424)), h - (g.id === `shells` || g.id === `sides` ? 48 : 41), g.label));
+      (g.draw(c, t), g.over === null && CBT.word(c, Math.max(w / 2, Math.min(w - 135, 590)), h - (g.id === `shells` || g.id === `sides` ? 48 : 41) - (g.up ?? 0), g.label));
       c.globalAlpha = 1;
     }
     // the two defense buttons say what works against the next hit
@@ -8845,7 +9793,7 @@ var _w = new W(),
             .filter((e) => e.side === `squad`)
             .map((n) => {
               let a = r.some((t) => t.targets.includes(n.id) && e.units.find((e) => e.id === t.foe).hp > 0),
-                o = n.hp <= 0 ? `Down` : n.jammed ? `Jammed` : this.bot === n.id ? `Bot` : a && i ? `Target` : ``,
+                o = n.hp <= 0 ? `Down` : n.jammed ? `Jammed` : this.who?.(n.id) ? this.who(n.id) : this.bot === n.id ? `Bot` : a && i ? `Target` : ``,
                 s = gw(
                   `card tap${t === n.id ? ` sel` : ``}${i && (n.acted || n.hp <= 0) ? ` spent` : ``}`,
                   () => this.onCard(n.id),
@@ -8853,6 +9801,7 @@ var _w = new W(),
                   $(`em`, ``, o),
                   this.hp(n),
                   $(`small`, ``, `${n.hp}`),
+                  $(`div`, `on`, ...(n.shield > 0 ? [$(`span`, `st k-shd`, `SHIELD`)] : []), ...(n.status.power ? [$(`span`, `st k-pow`, `POWER`)] : [])),
                 );
               return (s.style.setProperty(`--c`, nS[n.robot].color), s);
             }),
@@ -8867,10 +9816,13 @@ var _w = new W(),
           a.classList.toggle(`hide`, t.hp <= 0),
           a.classList.toggle(`sel`, n === t.id && i));
         let o = $(`div`);
-        t.stalled ? o.append($(`span`, `st`, `STALLED`)) : t.strain >= 100 && o.append($(`span`, `st ready`, `USE A SKILL`));
+        t.stalled ? o.append($(`span`, `st`, `STALLED`)) : t.strain >= 100 && o.append($(`span`, `st ready`, `BREAK IT`));
+        t.shield > 0 && o.append($(`span`, `st k-shd`, `SHIELD`));
+        t.kind === `keeper` && o.append($(`span`, `st k-hot`, `LAMPS ${CBT.lamps(t)}`), $(`span`, `st${(e.pails ?? 0) > 1 ? ` ready` : ` k-shd`}`, (e.pails ?? 0) > 1 ? `BUCKETS FULL` : `BUCKETS ${[0, 50][e.pails ?? 0]}%`));
+        t.hot > 0 && o.append($(`span`, `st k-hot`, `HOT ${t.hot}`));
         for (let e of Object.keys(t.status)) {
-          let t = $(`span`, `st`, eS[e].icon);
-          ((t.title = eS[e].name), o.append(t));
+          let t = $(`span`, `st k-${eS[e].k}`, eS[e].icon);
+          ((t.title = eS[e].text), o.append(t));
         }
         let s = i ? r.filter((e) => e.foe === t.id) : [],
           c = $(`small`, `plan`),
@@ -8885,21 +9837,36 @@ var _w = new W(),
           a.replaceChildren($(`b`, ``, t.boss ? `${t.name}, phase ${t.phase}` : t.name), this.hp(t), this.strain(t), o, c));
       }
     }
+    // your turn: four buttons, and the skills behind the second one
+    open = null;
     menu(e, t) {
-      if ((this.acts.replaceChildren(), (this.tip.textContent = ``), !t)) return;
-      let n = eC(
-          e.units.find((e) => e.id === t),
-          `skill`,
-        ),
-        me = e.units.find((e) => e.id === t),
+      CBT.unpeek();
+      if ((this.acts.replaceChildren(), (this.tip.textContent = ``), this.acts.classList.remove(`many`), this.tip.classList.remove(`many`), !t)) return void (this.open = null);
+      let me = e.units.find((e) => e.id === t),
         plain = eC(me, `basic`),
         rule = CBT.RULE[me.robot],
-        r = (n, r, i, a = ``) => {
+        add = (cls, name, small, off, go) => this.acts.append(gw(`act ${cls}${off ? ` off` : ``}`, go, $(`b`, ``, name), $(`span`, ``, small))),
+        r = (n, name, small, cls = ``) => {
           let o = tC(e, t, n);
-          this.acts.append(gw(`act ${a}${o ? ` off` : ``}`, () => this.onAct(n), $(`b`, ``, r), $(`span`, ``, o ?? i)));
+          add(cls, name, o ?? small, o, () => this.onAct(n));
         };
+      this.open !== t && (this.open = null);
+      if (this.open) {
+        me.skills.forEach((k, i) => {
+          let o = tC(e, t, `s${i}`);
+          add(`skill`, k.name, k.short ?? k.text, o, () => this.onAct(`s${i}`));
+          this.acts.lastChild.prepend($(`i`, `cost`, `${k.cost}`));
+          CBT.holds(this, this.acts.lastChild, me, k);
+        });
+        add(`back`, `Back`, `${e.compute} Compute left`, !1, () => ((this.open = null), this.menu(e, t)));
+        let many = me.skills.length > 3;
+        (this.acts.classList.toggle(`many`, many), this.tip.classList.toggle(`many`, many));
+        this.tip.replaceChildren($(`div`, ``, `The number is what it costs. Hold a button to see what it does.`));
+        return;
+      }
+      let can = me.skills.filter((k, i) => !tC(e, t, `s${i}`)).length;
       (r(`basic`, plain.name, `Gain 1 Compute`, `main`),
-        r(`skill`, n.name, `Costs ${n.cost} Compute`),
+        add(`skills`, `Skills`, can ? `${can} ready` : (tC(e, t, `s0`) ?? `None ready`), !can && me.jammed, () => ((this.open = t), this.menu(e, t))),
         r(`kit`, `Repair kit`, `${e.kits} left`),
         r(
           `merge`,
@@ -8909,7 +9876,8 @@ var _w = new W(),
             : `${Math.floor(e.merge)}% charged`,
           e.merge >= 100 ? `merge-on` : ``,
         ),
-        this.tip.replaceChildren($(`div`, ``, `${n.name}. ${n.text}`), $(`div`, ``, me.charge ? `${rule.name} ${me.charge} of 3. ${rule.text}` : rule.text)));
+        this.tip.replaceChildren($(`div`, ``, me.charge ? `${rule.name} ${me.charge} of 3. ${rule.text}` : rule.text)),
+        CBT.holds(this, this.acts.firstChild, me, plain));
     }
     guard(e, t = ``) {
       (e && (this.foe = t),
@@ -8984,7 +9952,8 @@ var _w = new W(),
   nT = document.getElementById(`view`),
   rT = document.getElementById(`ui`),
   iT = {
-    cores: { jack: null, kettle: null, patch: null },
+    cores: { jack: null, kettle: null, patch: null, dolly: null },
+    hard: `medium`,
     diff: `standard`,
     bot: !1,
     vol: 0.8,
@@ -9086,17 +10055,18 @@ function cT() {
     // Loads a newer version by itself, but only from the menu, never in the middle of a fight.
     mine = document.querySelector(`meta[name=version]`)?.content,
     fresh = async () => {
-      if (!mine || o || telling() || document.hidden) return;
+      if (!mine || o || telling() || EM.room?.busy || document.hidden) return;
       try {
         let { v: e } = await (await fetch(`version.json?${Date.now()}`, { cache: `no-store` })).json();
-        if (!e || e === mine || o || telling() || sessionStorage.getItem(`eleventh.tried`) === e) return;
-        (sessionStorage.setItem(`eleventh.tried`, e), location.replace(`./?v=${e}`));
+        if (!e || e === mine || o || telling() || EM.room?.busy || sessionStorage.getItem(`eleventh.tried`) === e) return;
+        (sessionStorage.setItem(`eleventh.tried`, e), location.replace(`./?v=${e}${location.hash}`));
       } catch {}
     };
   let sounds = t,
     p = (e, t) => e[(e.indexOf(t) + 1) % e.length];
   let telling = () => !!EM.story?.on,
-    menuDraw = null;
+    menuDraw = null,
+    page = `home`;
   function m() {
     (EM.story?.stop(), EM.place?.(`yard`), rT.replaceChildren(),
       g(),
@@ -9105,6 +10075,7 @@ function cT() {
         new f9(`jack`, `jack`, new U(-0.6, 4.6), !0),
         new f9(`kettle`, `kettle`, new U(-3, 3.4), !0),
         new f9(`patch`, `patch`, new U(1.5, 5.2), !0),
+        new f9(`dolly`, `dolly`, new U(-5.1, 4.9), !0),
         new f9(`t`, `tallyman`, new U(-1.4, -3.4), !0),
       ]));
     for (let e of s) ((e.rig.root.rotation.y = 0.2), n.scene.add(e.rig.root));
@@ -9136,41 +10107,73 @@ function cT() {
           shop = gw(
             `fight shop-open${owed ? ` has` : ``}`,
             () => rT.append(CBT.workshop(t, r)),
-            $(`div`, ``, $(`b`, ``, `Workshop: level ${CBT.squad().lvl}`), $(`span`, ``, owed ? `${owed} part${owed > 1 ? `s` : ``} to fit` : `Parts and habits for your robots`)),
+            $(`div`, ``, $(`b`, ``, `Workshop: level ${CBT.squad().lvl}`), $(`span`, ``, (EM.story ? `Save ${EM.story.saves.on}: ` : ``) + (owed ? `${owed} part${owed > 1 ? `s` : ``} to fit` : `parts and habits`))),
           );
         menuDraw = r;
+        let go = (p) => () => {
+            ((page = p), t.ui(`move`), r(), (e.scrollTop = 0));
+          },
+          card = (cls, name, text, f) => gw(`fight ${cls}`, f, $(`div`, ``, $(`b`, ``, name), $(`span`, ``, text))),
+          head = (name) => $(`h3`, `sect`, name),
+          top = (name) => $(`div`, `sect back`, gw(``, go(`home`), `Back`), $(`h3`, ``, name)),
+          beat = aS.filter((e) => iT.beaten.includes(e.id)).length,
+          story = EM.story;
         e.replaceChildren(
-          ...(EM.story ? [EM.story.card()] : []),
-          $(`div`, `duo`, shop, extra),
-          ...aS.map((e) =>
-            gw(
-              `fight${iT.beaten.includes(e.id) ? ` done` : ``}`,
-              () => void _(e),
-              $(`div`, ``, $(`b`, ``, e.name), $(`span`, ``, e.blurb)),
-            ),
-          ),
-          $(
-            `div`,
-            `opts`,
-            n(`Timing`, oS[iT.diff].name, { story: `Wide windows`, standard: `As designed`, frontier: `Tight windows` }[iT.diff], () => {
-              iT.diff = p(Object.keys(oS), iT.diff);
-            }),
-            n(`PATCH is driven by`, iT.bot ? `Bot partner` : `You`, iT.bot ? `It picks its own moves` : `You control all three`, () => {
-              iT.bot = !iT.bot;
-            }),
-            ...[`jack`, `kettle`, `patch`].map((e) => {
-              let t = iT.cores[e];
-              return n(
-                `${nS[e].name}'s Core`,
-                t ? rS[t].name : `None`,
-                t ? `${rS[t].skill.name}. ${rS[t].shift}` : `Skill: ${nS[e].skill.name}`,
-                () => {
-                  iT.cores[e] = p(i, t);
-                },
-              );
-            }),
-            n(`Sound and motion`, `Settings`, ``, () => h()),
-          ),
+          ...(page === `arena`
+            ? [
+                top(`Practice arena`),
+                ...aS.map((e) =>
+                  gw(`fight${iT.beaten.includes(e.id) ? ` done` : ``}`, () => void _(e), $(`div`, ``, $(`b`, ``, e.name), $(`span`, ``, e.blurb))),
+                ),
+                $(`div`, `duo`, shop, extra),
+              ]
+            : page === `levels` && story
+              ? [
+                  top(`Level select`),
+                  $(`p`, `note`, `For trying things out. You get a ready-made squad at the right level, and your own game and robots stay as they are.`),
+                  $(
+                    `div`,
+                    `opts`,
+                    n(`You play`, story.tryAs === `mags` ? `Mags` : `Teo`, `Tap to change`, () => {
+                      story.tryAs = story.tryAs === `mags` ? `teo` : `mags`;
+                    }),
+                  ),
+                  ...story.levels(),
+                  $(`p`, `note`, `Chapters 1 to 8 show up here as they are built.`),
+                ]
+              : page === `saves` && story
+              ? [
+                  top(`Saved games`),
+                  $(`p`, `note`, story.saves.free() ? `Your place is saved on this phone each time you reach a new room.` : `All slots are in use. Delete one to start a new game.`),
+                  ...story.slots(r),
+                ]
+              : page === `setup`
+                ? [
+                    top(`Settings`),
+                    $(
+                      `div`,
+                      `opts`,
+                      n(`Timing`, oS[iT.diff].name, { story: `Wide windows`, standard: `As designed`, frontier: `Tight windows` }[iT.diff], () => {
+                        iT.diff = p(Object.keys(oS), iT.diff);
+                      }),
+                      n(`PATCH is driven by`, iT.bot ? `Bot partner` : `You`, iT.bot ? `It picks its own moves` : `You control all four`, () => {
+                        iT.bot = !iT.bot;
+                      }),
+                      n(`Sound and motion`, `Settings`, ``, () => h()),
+                      ...[`jack`, `kettle`, `patch`, `dolly`].map((e) => {
+                        let t = iT.cores[e];
+                        return n(`${nS[e].name}'s Core`, t ? rS[t].name : `None`, t ? `Adds ${rS[t].skill.name}. ${rS[t].shift}` : `No extra skill`, () => {
+                          iT.cores[e] = p(i, t);
+                        });
+                      }),
+                    ),
+                  ]
+                : [
+                    ...(story ? [head(`Story`), ...story.cards({ saves: go(`saves`) }), $(`div`, `duo`, EM.room.card(), card(`pick`, `Level select`, `Try any part that is built`, go(`levels`)))] : []),
+                    head(`Practice`),
+                    card(`arena`, `Practice arena`, beat ? `${beat} of ${aS.length} fights beaten` : `Three fights to learn the timing`, go(`arena`)),
+                    $(`div`, `duo`, shop, card(`setup`, `Settings`, `Timing, Cores, sound`, go(`setup`))),
+                  ]),
         );
       };
     (r(),
@@ -9182,7 +10185,7 @@ function cT() {
             `div`,
             `brand`,
             $(`h1`, ``, `The`, $(`br`), `Eleventh`, $(`br`), `Model`),
-            $(`p`, ``, `Start with the prologue. The arena below has three fights in one rainy yard full of things that used to belong to people.`),
+            $(`p`, ``, `Sable Point, the night the lights went out. Two people, three robots and a storm drain.`),
           ),
           e,
           fullKey(`full`, ``, `Full screen`),
@@ -9238,8 +10241,9 @@ function cT() {
     for (let e of s) e.rig.dispose();
     s = [];
   }
+  let bout = null;
   async function _(s, opt) {
-    (EM.place?.(s.place ?? `yard`), t.start(), matchMedia(`(pointer:coarse)`).matches && iT.full && full(), g(), rT.replaceChildren());
+    ((bout = [s, opt]), EM.place?.(s.place ?? `yard`), t.start(), matchMedia(`(pointer:coarse)`).matches && iT.full && full(), g(), rT.replaceChildren());
     let l = (a = new eT(tT));
     (fingers.clear(),
       (i.hand = !1),
@@ -9253,9 +10257,9 @@ function cT() {
     let u = (o = new lw(
       {
         fight: s,
-        cores: iT.cores,
+        cores: opt?.plain ? { jack: null, kettle: null, patch: null, dolly: null } : iT.cores,
         k: oS[iT.diff].k * (1 + Math.min(0.3, c * 0.1)),
-        bot: iT.bot ? `patch` : null,
+        bot: iT.bot && !opt?.plain ? `patch` : null,
         seed: (Date.now() ^ 0x5bd1e995) >>> 0,
         teach: opt ? opt.teach : !iT.beaten.includes(`hounds`),
         rank: opt ? 0 : CBT.squad().rank,
@@ -9268,11 +10272,11 @@ function cT() {
       t,
       l,
     ));
-    opt && ((u.s.kits = opt.kits), EM.drop(u));
+    opt && ((u.s.kits = opt.kits), opt.begin?.(u), EM.drop(u));
     d();
     try {
       let e = await u.run();
-      ((c = e.won ? 0 : c + 1), e.won && !opt && !iT.beaten.includes(s.id) && (iT.beaten.push(s.id), aT()), o === u && v(s, e, CBT.award(s, e, u), opt));
+      ((c = e.won ? 0 : c + 1), e.won && !opt && !iT.beaten.includes(s.id) && (iT.beaten.push(s.id), aT()), o === u && opt?.over?.(e.won), o === u && v(s, e, CBT.award(s, e, u), opt));
     } catch (e) {
       if (e !== i5) throw e;
     }
@@ -9310,12 +10314,41 @@ function cT() {
             `row`,
             opt && t.won
               ? gw(`main`, () => (g(), rT.replaceChildren(), opt.done(!0)), `Go on`)
-              : gw(a ? `` : `main`, () => void _(e, opt), t.won ? `Fight again` : `Try again`),
+              : gw(a ? `` : `main`, () => (opt?.again ? opt.again() : void _(e, opt)), t.won ? `Fight again` : `Try again`),
             ...(a ? [gw(`main`, () => void _(a), `Next: ${a.name}`)] : []),
             shopKey,
             gw(``, m, `Menu`),
           ),
         ),
+      ),
+    );
+  }
+  /* For when something has gone wrong: ways out that don't lose the game. */
+  function stuck(n) {
+    let on = (f) => () => {
+        (n.remove(), t.sleep(!1), e.resume(), f());
+      },
+      way = telling() ? EM.story.rescue() : { text: `Start this fight again.`, ways: [] },
+      again = o && !o.co;
+    return $(
+      `div`,
+      `box`,
+      $(`h2`, ``, `Unstuck`),
+      $(`p`, ``, again && telling() ? `Start this fight again, or this whole part of the story.` : way.text),
+      $(
+        `div`,
+        `row`,
+        ...(again
+          ? [
+              gw(
+                `main`,
+                on(() => (o.stop(), void _(...bout))),
+                `Start this fight again`,
+              ),
+            ]
+          : []),
+        ...way.ways.map(([name, f]) => gw(``, on(f), name)),
+        gw(``, () => (n.remove(), t.sleep(!1), e.resume(), y()), `Back`),
       ),
     );
   }
@@ -9345,12 +10378,27 @@ function cT() {
             o ? `Keep fighting` : `Keep going`,
           ),
           fullKey(``, `Full screen: on`, `Full screen: off`),
+          hardKey(),
           gw(``, h, `Settings`),
+          gw(``, () => n.replaceChildren(stuck(n)), `Unstuck`),
+          ...(EM.story?.loose
+            ? [
+                gw(
+                  ``,
+                  (ev) => {
+                    let n = EM.story.keepTry();
+                    ev.currentTarget.textContent = n ? `Saved in slot ${n}` : `All save slots are full`;
+                  },
+                  `Keep in a save slot`,
+                ),
+              ]
+            : []),
           gw(
             ``,
             () => {
-              let n = o;
-              (e.resume(), t.sleep(!1), n?.stop(), m());
+              let n = o,
+                go = () => (e.resume(), t.sleep(!1), n?.stop(), m());
+              telling() ? EM.story.leaving(go) : go();
             },
             telling() ? `Main menu` : `Leave fight`,
           ),
@@ -9374,6 +10422,22 @@ function cT() {
   /* Thumbs. One dragging turns the camera, two pinch to zoom or slide together to move it, and a short press is a tap.
      An attack press in the good window counts at once. Any other press waits a moment, so that a thumb landing for the
      camera never costs a hit. */
+  // the difficulty button in the pause menu
+  let hardKey = () => {
+    let name = () => `Difficulty: ${(CBT.HARD[iT.hard] ?? CBT.HARD.medium).name}`,
+      b = gw(
+        ``,
+        () => {
+          let l = Object.keys(CBT.HARD);
+          iT.hard = l[(l.indexOf(iT.hard) + 1) % l.length];
+          (aT(), t.ui(`move`), (b.textContent = name()));
+          // with a friend both phones have to agree, so it waits for the next fight
+          o && !o.co && !o.s.over && (CBT.tune(o.s, iT.hard), o.show());
+        },
+        name(),
+      );
+    return b;
+  };
   let fingers = new Map(),
     SLOP = 9,
     held = null,
@@ -9501,6 +10565,8 @@ function cT() {
     (EM.app = {
       clock: e, snd: t, stage: n, fx: r, cam: i, ui: rT, prefs: iT, spot, menu: m, pause: y, resize: d,
       fight: (e, t) => void _(e, t),
+      // out of a fight without a result
+      out: () => (o?.stop(), g(), rT.replaceChildren()),
       refresh: () => o || telling() || (rT.querySelector(`.menu`) && menuDraw?.()),
       // from the menu into the story
       begin: () => (t.start(), matchMedia(`(pointer:coarse)`).matches && iT.full && full(), g(), rT.replaceChildren()),
@@ -9541,10 +10607,10 @@ function cT() {
 }
 /* What prologue.js uses. It loads after this file and adds `story`, `place` and `drop`. */
 var EM = (window.eleventh = {
-  three: { Group: ao, Mesh: lf, Vector2: U, Vector3: W, Color: q, MeshBasicMaterial: cd, MeshStandardMaterial: a_, PlaneGeometry: lg, PointLight: s0, DirectionalLight: u0, PerspectiveCamera: a0, FogExp2: mo, Scene: ho },
+  three: { BoxGeometry: rh, Group: ao, Mesh: lf, Vector2: U, Vector3: W, Color: q, MeshBasicMaterial: cd, MeshStandardMaterial: a_, PlaneGeometry: lg, PointLight: s0, DirectionalLight: u0, PerspectiveCamera: a0, FogExp2: mo, Scene: ho },
   kit: { rbox: Z, cyl: Q, ball: f7, ring: p7, cable: m7, glow: d7, PAINT: a7, STEEL: X, CHROME: o7, RUBBER: s7, CERAMIC: c7, PropBuilder: _7, Rig: e9, texture: h5, glowDot: e7, signCanvas: t7, towerCanvas: n7 },
-  tables: { robots: s9, foes: iS, body: BODY, songs: m9, moves: CBT.MOVES, lead: CBT.LEAD, tough: CBT.TOUGH, xp: CBT.XP, before: rw },
-  dom: $, btn: gw, quit: i5, walls: null,
+  tables: { robots: s9, foes: iS, body: BODY, songs: m9, moves: CBT.MOVES, lead: CBT.LEAD, tough: CBT.TOUGH, xp: CBT.XP, before: rw, words: CBT.WORDS },
+  dom: $, btn: gw, lend: CBT.lend, keepSquad: CBT.keep, quit: i5, lite: LITE, walls: null, sim: { unit: lS, alive: uS, bot: fC },
 });
 try {
   cT();
