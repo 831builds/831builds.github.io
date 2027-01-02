@@ -127,6 +127,16 @@ window.PROJECTS = [
     icon: `<path fill="#fff" d="M30 8h40a7 7 0 0 1 7 7v5H23v-5a7 7 0 0 1 7-7zM22 25h56a7 7 0 0 1 7 7v6H15v-6a7 7 0 0 1 7-7z"/><rect x="6" y="43" width="88" height="49" rx="12" fill="#fff"/><rect x="25" y="54" width="50" height="27" rx="13.500" fill="KEY"/><circle cx="61.500" cy="67.500" r="9" fill="#fff"/>`
   },
   {
+    name: "AI Wire",
+    text: "AI news from dozens of sources on one page, refreshed every hour, plus AI stock and crypto prices.",
+    go: "Read it in your browser",
+    url: "https://831builds.github.io/ai-wire/",
+    img: "img/ai-wire.jpg",
+    color: "#9427a3",
+    // a newspaper with a lightning bolt as its front page picture
+    icon: `<path fill="#fff" d="M14 10h58a7 7 0 0 1 7 7v66c0 3 1 5 2 7H19A12 12 0 0 1 7 78V17a7 7 0 0 1 7-7z"/><path fill="#fff" d="M84 31h4a6 6 0 0 1 6 6v46a5 5 0 0 1-10 0z"/><rect x="17" y="20" width="52" height="10" rx="3" fill="KEY"/><path fill="KEY" d="M37 37L18 62h11l-5 19 20-26H33z"/><path fill="none" stroke="KEY" stroke-width="6" stroke-linecap="round" d="M53 43h13M53 58h13M53 73h13"/>`
+  },
+  {
     name: "831builds on GitHub",
     text: "Where the code and downloads for these projects live.",
     go: "Open GitHub",
